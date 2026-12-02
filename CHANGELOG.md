@@ -2,6 +2,12 @@
 
 本项目的所有重要变更均记录于此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+- Web：Liquid Glass 的全局材质扩展到气泡卡片、对话框、底部面板和抽屉，浮层保留原有投影层级。
+- Web：Glisse 的材质变量改由 Tessera 令牌驱动（底色、投影、边线、文字、强调色与焦点环），玻璃随主题和矿物色一起切换。
+- Glisse 改从 [DeepShawn/LiquidUI](https://github.com/DeepShawn/LiquidUI) 以提交锁定引入，与 LiquidUI 展示应用使用同一份源码。
+
 ## [0.6.2] - 2026-12-02
 
 - Web 新增 Liquid Glass 材质，可全局应用于导航栏、标签栏、菜单和提示消息，也可为单个容器启用。实现基于 [DeepShawn/glisse](https://github.com/DeepShawn/glisse)。

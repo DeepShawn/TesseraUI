@@ -39,7 +39,7 @@ import { slider, datePicker } from './dist/modules/forms.js';
 
 ## Liquid Glass
 
-用 `Tessera.setMaterial('liquid-glass')` 或 `<html data-material="liquid-glass">` 为导航栏、标签栏、菜单和 Toast 启用液态玻璃。它可以与拼贴、圆融、流韵任一外观搭配。`setMaterial('glass')` 切换到原有毛玻璃，`setMaterial('solid')` 恢复默认全局材质。原有的 `true` 和 `false` 参数仍可使用。
+用 `Tessera.setMaterial('liquid-glass')` 或 `<html data-material="liquid-glass">` 为导航栏、标签栏、菜单、Toast、气泡卡片、对话框、底部面板和抽屉启用液态玻璃。它可以与拼贴、圆融、流韵任一外观搭配。`setMaterial('glass')` 切换到原有毛玻璃，`setMaterial('solid')` 恢复默认全局材质。原有的 `true` 和 `false` 参数仍可使用。
 
 单个容器可用 `data-liquid-glass="regular"`，在底图上使用透明度更高的材质时可选 `clear`。给位于玻璃后方的同源图像或容器加 `data-glisse-backdrop`，供 Glisse 计算边缘折射。下面的例子在调用 `Tessera.init()` 后生效。
 
@@ -52,7 +52,7 @@ import { slider, datePicker } from './dist/modules/forms.js';
 </section>
 ```
 
-材质跟随 TesseraUI 的浅色和深色主题。开启增强对比度、系统降低透明度或强制颜色时，界面回退到实色。浏览器支持决定折射方式。Liquid Glass 使用以提交锁定的 [DeepShawn/glisse](https://github.com/DeepShawn/glisse)。
+Glisse 的 `--lg-*` 变量在 `.ts-liquid-pane` 上映射到 Tessera 令牌（`--ts-material-glass`、`--ts-shadow-color`、`--ts-text-primary`、`--ts-accent-solid`、`--ts-focus-ring` 等），所以材质跟随 TesseraUI 的浅色、深色主题和三种外观的圆角。开启增强对比度、系统降低透明度或强制颜色时，界面回退到实色。浏览器支持决定折射方式。Liquid Glass 使用以提交锁定的 [DeepShawn/LiquidUI](https://github.com/DeepShawn/LiquidUI)，即 Glisse 及其跨平台展示应用所在的仓库。
 
 ## 声明式组件
 

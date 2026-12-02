@@ -249,8 +249,8 @@ Token 分三层：
 
 **材质：Web 液态玻璃**
 
-- 通过 `data-material="liquid-glass"` 为导航栏、标签栏、菜单和提示消息启用 Glisse 的液态玻璃。单个容器可用 `data-liquid-glass="regular"` 或 `data-liquid-glass="clear"`。
-- Glisse 根据宿主圆角绘制边缘高光，并对底图进行折射。常规材质使用 `material.glass` 底色，降低透明度或增强对比度时采用实色。接入示例见 [Web 端文档](../platforms/web/README.md#liquid-glass)。
+- 通过 `data-material="liquid-glass"` 为导航栏、标签栏、菜单、提示消息、气泡卡片、对话框、底部面板和抽屉启用 Glisse 的液态玻璃。单个容器可用 `data-liquid-glass="regular"` 或 `data-liquid-glass="clear"`。
+- Glisse 根据宿主圆角绘制边缘高光，并对底图进行折射。Glisse 的材质变量由 Tessera 令牌驱动：底色取 `material.glass`，投影取 `shadow.color`，边线与文字取文字色，填充取强调色，焦点环取 `focus.ring`，所以浅色、深色与三种外观无需另配。浮层保留各自的投影层级。降低透明度或增强对比度时采用实色。接入示例见 [Web 端文档](../platforms/web/README.md#liquid-glass)。
 
 **层级**（从下往上）
 

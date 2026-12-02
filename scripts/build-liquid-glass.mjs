@@ -23,6 +23,6 @@ await build({
   jsx: 'automatic',
   minify: true,
   banner: {
-    js: `/* 由 scripts/build-liquid-glass.mjs 生成，请勿手改。\n\nGlisse (DeepShawn/glisse)\n${glisseLicense}\n\nReact、React DOM、Scheduler\n${reactLicense}\n*/`,
+    js: `/* 由 scripts/build-liquid-glass.mjs 生成，请勿手改。\n\nGlisse (DeepShawn/LiquidUI)\n${glisseLicense}\n\nReact、React DOM、Scheduler\n${reactLicense}\n*/`,
   },
 });

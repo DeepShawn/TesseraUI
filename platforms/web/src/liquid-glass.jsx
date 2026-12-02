@@ -4,11 +4,10 @@ import { Glass } from 'glisse-source/glass.tsx';
 import { insertStyles } from 'glisse-source/internal/styles.ts';
 
 const localSurfaces = '[data-liquid-glass]';
-const globalSurfaces = `${localSurfaces}, .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast`;
-const paneStyle = {
-  position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', pointerEvents: 'none',
-  '--lg-glass': 'var(--ts-material-glass)',
-};
+// 全局材质覆盖栏和全部浮层：导航栏、标签栏、菜单、Toast、气泡卡片、对话框、底部面板和抽屉。
+const globalSurfaces = `${localSurfaces}, .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast, .ts-popover, dialog.ts-dialog, .ts-sheet, .ts-drawer`;
+// 颜色由 90-liquid-glass.css 把 Tessera 令牌映射到 Glisse 变量，这里只管几何。
+const paneStyle = { position: 'absolute', inset: 0, zIndex: -1, borderRadius: 'inherit', pointerEvents: 'none' };
 
 export function observeLiquidGlass() {
   const canBlur = CSS.supports('backdrop-filter', 'blur(1px)') || CSS.supports('-webkit-backdrop-filter', 'blur(1px)');

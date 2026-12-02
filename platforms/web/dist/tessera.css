@@ -2456,13 +2456,30 @@ img[data-viewer] { cursor: zoom-in; }
 :where([data-liquid-glass]) { background-color: var(--ts-bg-elevated); }
 :where([data-liquid-glass], .ts-tabbar, .ts-toast):has(> :where(.ts-liquid-pane)) { position: relative; }
 
-:root :is([data-liquid-glass], .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast):has(> .ts-liquid-pane) {
+/* 令牌桥：Glisse 的材质变量取自 Tessera 令牌，随浅色、深色主题与矿物色一起切换。
+   圆角由 border-radius: inherit 从宿主继承，所以拼贴、圆融、流韵三种外观无需另配。 */
+.ts-liquid-pane {
+  --lg-glass: var(--ts-material-glass);
+  --lg-glass-clear: color-mix(in srgb, var(--ts-material-glass) 24%, transparent);
+  --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 10%, transparent);
+  --lg-edge: color-mix(in srgb, var(--ts-text-primary) 8%, transparent);
+  --lg-foreground: var(--ts-text-primary);
+  --lg-muted: var(--ts-text-secondary);
+  --lg-fill: var(--ts-accent-solid);
+  --lg-ring: var(--ts-focus-ring);
+}
+
+:root :is([data-liquid-glass], .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast, .ts-popover, dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) {
   isolation: isolate;
   background: transparent;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* 浮层保留 Tessera 的投影层级，只去掉实色描边，玻璃边缘由 Glisse 绘制。 */
+:root .ts-popover:has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-2); }
+:root :is(dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-3); }
 
 .ts-toast:has(> .ts-liquid-pane) { color: var(--ts-text-primary); }
 .ts-toast:has(> .ts-liquid-pane) .ts-button.ts-text { color: var(--ts-accent-text); }

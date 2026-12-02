@@ -757,6 +757,14 @@ async function check(name, fn) {
       await ip.locator('#open-toast').click();
       await ip.locator('.ts-toast > .ts-liquid-pane').waitFor({ timeout: 4000 });
     });
+    await check('Liquid Glass 应用于对话框，材质颜色取自 Tessera 令牌', async () => {
+      await ip.locator('#settings > .ts-liquid-pane').waitFor({ state: 'attached', timeout: 4000 });
+      const [glass, token] = await ip.locator('header.ts-navbar > .ts-liquid-pane').evaluate((pane) => [
+        getComputedStyle(pane).getPropertyValue('--lg-glass').trim(),
+        getComputedStyle(document.documentElement).getPropertyValue('--ts-material-glass').trim(),
+      ]);
+      assert.equal(glass, token);
+    });
     await check('Liquid Glass 在增强对比度时回退，并可切回毛玻璃', async () => {
       await ip.locator('#contrast').setChecked(true);
       await panes.first().waitFor({ state: 'detached', timeout: 4000 });
