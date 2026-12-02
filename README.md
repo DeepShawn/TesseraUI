@@ -229,7 +229,7 @@ TesseraUI/
 | `npm run app:dev` | 在 `http://localhost:5174` 启动应用的网页版（Vue 3 + Vite） |
 | `npm run app:build` | 构建应用的网页版，产物在 `apps/tessera/dist/` |
 | `npm run tauri -- dev` | 以桌面应用运行（Tauri 2，Rust 后端）；`npm run tauri -- android dev`、`ios dev` 在模拟器中运行（先各运行一次 `android init` / `ios init`） |
-| `npm run tauri -- build` | 打包桌面安装包：`--bundles nsis`（Windows）、`--bundles dmg`（macOS）、`--bundles deb`（Linux）。GitHub Actions 会构建全部平台，见 `.github/workflows/app.yml` |
+| `npm run tauri -- build` | 打包桌面安装包：`--bundles nsis`（Windows）、`--bundles dmg`（macOS）、`--bundles deb`（Linux）。平时 CI 只构建网页版；发布完整版时在 Actions 里手动运行“构建 TesseraUI 应用”并勾选“完整版”，构建全部平台 |
 | `npm run test:e2e` | 端到端交互测试（需要 Playwright 与 Chromium，并先启动 `npm run demo`）；每一项都截图，`TESSERA_SHAPE=round` / `flow` 切换外观 |
 | `npm run test:a11y` | 无障碍扫描（axe-core）：两页 × 三种外观与两种风格 × 浅色 / 深色 / 增强对比度 × 桌面 / 手机，严重与重要问题必须为 0 |
 | `npm run test:visual` | 视觉回归（三种外观与两种风格）：组件计算样式与 `tests/e2e/visual-baseline.json` 比对；有意修改外观后加 `-- --update` |
