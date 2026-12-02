@@ -48,6 +48,12 @@
   .mosaic i[class^="c-"]:not(.c-sur) { background-image: var(--ts-layer-sheen), var(--ts-layer-edge-solid); }
   .mosaic i.r-tl { border-top-left-radius: 26px; } .mosaic i.r-tr { border-top-right-radius: 26px; }
   .mosaic i.r-bl { border-bottom-left-radius: 26px; } .mosaic i.r-br { border-bottom-right-radius: 26px; }
+  .hero-art { position: relative; min-width: 0; }
+  .liquid-demo { position: absolute; inset: 0; pointer-events: none; }
+  .liquid-lens { position: absolute; inset-block-start: 19%; inset-inline-start: 19%; width: 30%; aspect-ratio: 1; border-radius: 50%; }
+  .liquid-lens:not(:has(> .ts-liquid-pane)) { visibility: hidden; }
+  .liquid-card { position: absolute; inset-block-end: 10%; inset-inline-end: 8%; width: min(240px, 74%); display: grid; gap: var(--ts-space-2); }
+  .liquid-card p { margin: 0; }
 
   /* 区块 */
   section { margin-top: 96px; }
@@ -148,6 +154,7 @@
   .phone-status { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; font: 600 14px/1 var(--ts-font-sans); }
   .phone-body { overflow: auto; padding: 4px 14px 16px; }
   .phone .ts-navbar { position: static; height: 48px; padding: 0 6px; box-shadow: none; }
+  .phone .ts-navbar:has(> .ts-liquid-pane) { position: relative; }
   .phone-hero { padding: 6px 6px 18px; }
   .phone-hero h3 { margin: 4px 0 0; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
@@ -199,13 +206,19 @@
       <label><input type="radio" name="shape" value="round"><span>圆融</span></label>
       <label><input type="radio" name="shape" value="flow"><span>流韵</span></label>
     </div>
+    <div class="ts-input ts-select ts-sm">
+      <select id="material" aria-label="材质">
+        <option value="solid">实色</option>
+        <option value="glass">毛玻璃</option>
+        <option value="liquid-glass">Liquid Glass</option>
+      </select>
+    </div>
     <div class="ts-segmented ts-sm" role="radiogroup" aria-label="主题" id="theme">
       <label><input type="radio" name="theme" value="system" checked><span>跟随系统</span></label>
       <label><input type="radio" name="theme" value="light"><span>石灰</span></label>
       <label><input type="radio" name="theme" value="dark"><span>夜窑</span></label>
     </div>
     <label class="ts-check"><input type="checkbox" role="switch" class="ts-switch ts-sm" id="contrast">增强对比度</label>
-    <label class="ts-check"><input type="checkbox" role="switch" class="ts-switch ts-sm" id="glass">毛玻璃</label>
     <label class="ts-check"><input type="checkbox" role="switch" class="ts-switch ts-sm" id="motion">减弱动态</label>
   </div>
 </header>
@@ -222,7 +235,18 @@
         <a class="ts-button ts-lg ts-text ts-pressable ts-state" href="components.html" style="text-decoration:none">全部 84 个组件 <i data-icon="arrow-right"></i></a>
       </div>
     </div>
-    <div class="mosaic" id="mosaic" aria-hidden="true"></div>
+    <div class="hero-art">
+      <div class="mosaic" id="mosaic" data-glisse-backdrop aria-hidden="true"></div>
+      <template id="liquid-demo">
+        <div class="liquid-demo">
+          <div class="liquid-lens" data-liquid-glass="clear" aria-hidden="true"></div>
+          <div class="ts-card liquid-card" data-liquid-glass="regular">
+            <h2 class="card-title">Liquid Glass</h2>
+            <p class="ts-body-sm ts-secondary">边缘折射与高光</p>
+          </div>
+        </div>
+      </template>
+    </div>
   </div>
 
   <!-- 设计语言 -->
@@ -527,7 +551,7 @@
 
 <dialog class="ts-dialog" id="dialog" aria-labelledby="dlg-title">
   <h2 class="ts-dialog-title" id="dlg-title">发布 v0.6？</h2>
-  <p class="ts-dialog-body">发布后会生成 0.6.1 标签和更新日志，四端产物同步打包。这一步可以随时回滚。</p>
+  <p class="ts-dialog-body">发布后会生成 0.6.2 标签和更新日志，四端产物同步打包。这一步可以随时回滚。</p>
   <div class="ts-dialog-actions ts-tiles">
     <button class="ts-button ts-pressable ts-state" data-close>再想想</button>
     <button class="ts-button ts-primary ts-pressable ts-state" data-close="ok">发布</button>
@@ -647,11 +671,29 @@ document.getElementById('indet').indeterminate = true;
 // 主题、对比度、减弱动态
 document.getElementById('theme').addEventListener('change', (e) => { T.setTheme(e.target.value); setTimeout(refreshSwatches, 30); });
 document.getElementById('contrast').addEventListener('change', (e) => { T.setContrast(e.target.checked); setTimeout(refreshSwatches, 30); });
-document.getElementById('glass').addEventListener('change', (e) => T.setMaterial(e.target.checked));
+const params = new URLSearchParams(location.search);
+const material = document.getElementById('material');
+const liquidDemo = document.getElementById('liquid-demo');
+let liquidPreview;
+function applyMaterial() {
+  if (material.value === 'liquid-glass') {
+    liquidPreview ??= liquidDemo.content.firstElementChild.cloneNode(true);
+    liquidDemo.after(liquidPreview);
+  } else {
+    liquidPreview?.remove();
+    liquidPreview = null;
+  }
+  T.setMaterial(material.value);
+}
+material.addEventListener('change', applyMaterial);
+if (params.get('material') === 'liquid-glass' || params.get('material') === 'glass') {
+  material.value = params.get('material');
+  applyMaterial();
+}
 // 外观：拼贴 / 圆融；地址栏 ?shape=round 直接打开圆融
 const shapeEl = document.getElementById('shape');
 // 流韵只在性能较好的设备上启用；不满足时自动改用圆融。地址栏加 &force 可强制打开
-const force = new URLSearchParams(location.search).has('force');
+const force = params.has('force');
 shapeEl.addEventListener('change', (e) => {
   const applied = T.setShape(e.target.value, { force });
   if (applied !== e.target.value) {
@@ -659,7 +701,7 @@ shapeEl.addEventListener('change', (e) => {
     T.toast('当前设备不适合流韵的持续动效，已改用圆融外观');
   }
 });
-{ const want = new URLSearchParams(location.search).get('shape'); if (want === 'round' || want === 'flow') shapeEl.querySelector(`[value="${want}"]`).click(); }
+{ const want = params.get('shape'); if (want === 'round' || want === 'flow') shapeEl.querySelector(`[value="${want}"]`).click(); }
 document.getElementById('motion').addEventListener('change', (e) => { if (e.target.checked) document.documentElement.dataset.motion = 'reduce'; else delete document.documentElement.dataset.motion; });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshSwatches);
 refreshSwatches();
@@ -671,7 +713,7 @@ T.onCommittedInput(document.getElementById('f-name'), (v) => (document.getElemen
 T.menu(document.getElementById('menu-trigger'), document.getElementById('menu'));
 const dlg = document.getElementById('dialog');
 document.getElementById('open-dialog').onclick = () => T.openDialog(dlg);
-dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => { T.closeDialog(dlg, b.dataset.close); if (b.dataset.close === 'ok') setTimeout(() => T.toast('已发布 v0.6.1', { type: 'success' }), 160); }));
+dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => { T.closeDialog(dlg, b.dataset.close); if (b.dataset.close === 'ok') setTimeout(() => T.toast('已发布 v0.6.2', { type: 'success' }), 160); }));
 document.getElementById('open-toast').onclick = () => T.toast('已保存到相册', { type: 'success' });
 document.getElementById('open-toast-action').onclick = () => T.toast('已删除 3 个文件', { iconName: 'trash', action: { label: '撤销', onClick: () => T.toast('已恢复') } });
 const sheet = T.bottomSheet(document.getElementById('sheet'));
@@ -681,7 +723,7 @@ document.getElementById('open-sheet').onclick = sheet.open;
 const tabbar = document.getElementById('tabbar');
 tabbar.addEventListener('click', (e) => {
   const item = e.target.closest('.ts-tabbar-item'); if (!item) return;
-  for (const t of tabbar.children) {
+  for (const t of tabbar.querySelectorAll('.ts-tabbar-item')) {
     const on = t === item; t.setAttribute('aria-selected', on);
     const n = t.dataset.iconName + (on && icons[t.dataset.iconName + '-fill'] ? '-fill' : '');
     t.querySelector('.ts-icon').innerHTML = icons[n];

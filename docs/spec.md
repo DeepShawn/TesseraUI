@@ -247,6 +247,11 @@ Token 分三层：
 - 系统开启“降低透明度”时自动退回不透明底色；浏览器不支持 `backdrop-filter` 时同样退回。
 - 各平台对应：Apple 用 `.ultraThinMaterial` / `.regularMaterial`；Windows 用 Acrylic（浮层）、Mica（窗口底）；Android 12+ 用 `RenderEffect` 模糊，更低版本退回不透明底色。
 
+**材质：Web 液态玻璃**
+
+- 通过 `data-material="liquid-glass"` 为导航栏、标签栏、菜单和提示消息启用 Glisse 的液态玻璃。单个容器可用 `data-liquid-glass="regular"` 或 `data-liquid-glass="clear"`。
+- Glisse 根据宿主圆角绘制边缘高光，并对底图进行折射。常规材质使用 `material.glass` 底色，降低透明度或增强对比度时采用实色。接入示例见 [Web 端文档](../platforms/web/README.md#liquid-glass)。
+
 **层级**（从下往上）
 
 | Token | 值 | 用在 |

@@ -1,12 +1,12 @@
 {
   "name": "tesseraui",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "TesseraUI：面向 Apple、Android、Windows 与 Web 的跨平台 UI 设计标准库",
   "type": "module",
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "node scripts/build.mjs && node scripts/build-icons.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-icons.mjs && node scripts/build-liquid-glass.mjs",
     "check:contrast": "node scripts/check-contrast.mjs --report docs/contrast-report.md",
     "check:icons": "node scripts/check-icons.mjs",
     "test": "npm run build && npm run check:contrast && npm run check:icons && node --test tests/*.test.mjs",
@@ -18,6 +18,12 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "glisse": "https://codeload.github.com/DeepShawn/glisse/tar.gz/91ea5e93786588b57c952ba28add1a4192caecc0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "repository": {
     "type": "git",

@@ -1,4 +1,4 @@
-/* TesseraUI v0.6.1 — 由 scripts/build.mjs 从 tokens/*.json 生成，请勿手改。 */
+/* TesseraUI v0.6.2 — 由 scripts/build.mjs 从 tokens/*.json 生成，请勿手改。 */
 
 /* ---------- 非颜色 token ---------- */
 :root {
@@ -2446,5 +2446,25 @@ img[data-viewer] { cursor: zoom-in; }
 }
 :root[data-shape="flow"][data-motion="reduce"] .ts-flow-ink, :root[data-shape="flow"][data-motion="reduce"] .ts-flow-splash { display: none; }
 :root[data-shape="flow"][data-motion="reduce"] * { animation-name: none !important; }
+
+}
+
+/* ===== 90-liquid-glass.css ===== */
+@layer tessera {
+
+/* Glisse 画装饰层，Tessera 宿主继续决定圆角、布局和交互。 */
+:where([data-liquid-glass]) { background-color: var(--ts-bg-elevated); }
+:where([data-liquid-glass], .ts-tabbar, .ts-toast):has(> :where(.ts-liquid-pane)) { position: relative; }
+
+:root :is([data-liquid-glass], .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast):has(> .ts-liquid-pane) {
+  isolation: isolate;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.ts-toast:has(> .ts-liquid-pane) { color: var(--ts-text-primary); }
+.ts-toast:has(> .ts-liquid-pane) .ts-button.ts-text { color: var(--ts-accent-text); }
 
 }
