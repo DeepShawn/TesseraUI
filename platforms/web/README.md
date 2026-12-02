@@ -1,6 +1,6 @@
 # TesseraUI · Web
 
-TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规范所列的全部 84 个组件，有 TesseraUI、LiquidUI 与结合版三种风格。可选的 Liquid Glass 材质与 LiquidUI 的 React 组件随 `dist/` 提供，均由内置的 LiquidUI（Glisse）源码构建。
+TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规范所列的全部 84 个组件，有 TesseraUI、LiquidUI 与结合版三种风格。可选的 Liquid Glass 材质与 LiquidUI 的 Vue 3 组件随 `dist/` 提供，均由内置的 LiquidUI（Glisse）源码构建。
 
 ## 文件
 
@@ -10,8 +10,8 @@ TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规�
 | `dist/tokens.css` | 仅包含设计令牌 |
 | `dist/tessera.js` | 入口：汇总核心与全部组件模块，提供 `init()` |
 | `dist/core.js` | 核心：弹簧动画、手势工具、浮层定位、主题切换、输入法保护，以及 v0.1 的组件交互 |
-| `dist/liquid-glass.js` | 可选的 Liquid Glass 材质，包含折射、边缘高光和样式；自带 React，按需加载 |
-| `dist/liquid-ui.js`、`dist/liquid-ui.css` | LiquidUI 的 React 组件（React 18+ 由使用方提供），导入即插入样式 |
+| `dist/liquid-glass.js` | 可选的 Liquid Glass 材质，包含折射、边缘高光和样式；自带 Vue 运行时，按需加载，页面本身不必用 Vue |
+| `dist/liquid-ui.js`、`dist/liquid-ui.css` | LiquidUI 的 Vue 3 组件（Vue 3.5+ 由使用方提供），导入即插入样式 |
 | `dist/modules/*.js` | 组件模块：`forms`、`pickers`、`navigation`、`data`、`feedback`、`layout`、`gestures` |
 | `dist/tokens.mjs`、`dist/tokens.json` | 已解析的设计令牌，供脚本与工具读取 |
 | `dist/icons.mjs` | 图标 SVG 字符串与分类表 |
@@ -51,16 +51,32 @@ Tessera.setDesign('tessera'); // 默认：拼贴外观，实色
 
 ### LiquidUI 组件
 
-LiquidUI 的 23 个 React 组件随库提供，API 与原 `glisse` 包相同，说明见 [`liquid/skill/components.md`](liquid/skill/components.md)：
+LiquidUI 的 23 个组件是 Vue 3 组件，说明见 [`liquid/skill/components.md`](liquid/skill/components.md)。在 Vue 里：
 
-```jsx
-import { Button, Switch } from './platforms/web/dist/liquid-ui.js';
+- `value`、`checked`、`open` 用 `v-model`：Switch、Checkbox 的 `v-model` 是 `checked`，Dialog、Sheet、Modal 用 `v-model:open`，其余是 `value`。也可以用 `default-value` 等不受控写法，或监听 `@value-change`、`@checked-change`、`@open-change`。
+- 要渲染的内容（`icon`、`title`、`actions` 等）可以传字符串、VNode，或写成同名插槽：`<template #actions>…</template>`。
+- 组件上的 `ref` 拿到的是组件实例，`.element` 是它的 DOM 元素。
 
-<Switch aria-label="Wi-Fi" defaultChecked />
-<Button variant="filled">继续</Button>
+```vue
+<script setup>
+import { ref } from 'vue';
+import { Button, Switch, Dialog } from 'tesseraui/platforms/web/dist/liquid-ui.js';
+const wifi = ref(true);
+const open = ref(false);
+</script>
+
+<template>
+  <Switch v-model="wifi" aria-label="Wi-Fi" />
+  <Button variant="filled" @click="open = true">删除…</Button>
+  <Dialog v-model:open="open" title="删除文件？">
+    <template #actions><Button @click="open = false">取消</Button></template>
+  </Dialog>
+</template>
 ```
 
-在结合版下，它们的 `--lg-*` 变量取自 Tessera 令牌，和 Tessera 组件放在同一页面也协调。[`demo/liquid.html`](../../demo/liquid.html) 展示全部组件。开发 LiquidUI 时运行 `npm run test:liquid` 与 `npm run typecheck:liquid`。
+在结合版下，它们的 `--lg-*` 变量取自 Tessera 令牌，和 Tessera 组件放在同一页面也协调。[`demo/liquid.html`](../../demo/liquid.html) 展示全部组件，完整的应用示例见 [`apps/tessera`](../../apps/tessera)。
+
+组件的光学与动画逻辑沿用 LiquidUI 原有实现：`liquid/src/internal/hooks.ts` 在 Vue 的响应式与生命周期上提供 `useState`、`useEffect` 等原有写法所需的语义，组件对外仍是标准的 Vue 组件。开发 LiquidUI 时运行 `npm run test:liquid` 与 `npm run typecheck:liquid`。
 
 ## Liquid Glass
 

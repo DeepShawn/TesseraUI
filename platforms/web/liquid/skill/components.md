@@ -1,6 +1,6 @@
 # Components
 
-Every component is imported from `"glisse"` and forwards a `ref`. Unless noted, other props (`className`, `style`, `id`, `data-*`, `aria-*`, DOM events) pass through to the component's element. Live examples: `https://glisse.kelvinzhang.ca/docs/components/<slug>`.
+Every component is a Vue 3 component, imported from `"glisse"` (in TesseraUI, `platforms/web/dist/liquid-ui.js`); a `ref` on it reaches its element as `.element`. Where a type below says `ReactNode`, pass a string, a VNode or a named slot of that name; `value` / `checked` / `open` also work with `v-model`. Unless noted, other props (`className`, `style`, `id`, `data-*`, `aria-*`, DOM events) pass through to the component's element. Live examples: `https://glisse.kelvinzhang.ca/docs/components/<slug>`.
 
 Shared conventions:
 

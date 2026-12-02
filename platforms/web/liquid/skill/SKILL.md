@@ -1,27 +1,40 @@
 ---
 name: glisse
-description: Builds React UI with Glisse, a faithful implementation of Apple's Liquid Glass for the web — glass surfaces, buttons, switches, sliders, segmented controls, tab bars, menus, sheets, dialogs, modals, sidebars, toolbars and form controls. Applies when a project depends on `glisse`, imports from "glisse", or asks for Liquid Glass, iOS 26 / macOS Tahoe style, or Apple-style glass UI in React. Covers choosing components, composing them, controlled state, theming with --lg-* custom properties, backdrops, dark mode and accessibility.
+description: Builds Vue 3 UI with Glisse (LiquidUI, built into TesseraUI), a faithful implementation of Apple's Liquid Glass for the web — glass surfaces, buttons, switches, sliders, segmented controls, tab bars, menus, sheets, dialogs, modals, sidebars, toolbars and form controls. Applies when a project depends on `glisse`, imports from "glisse", or asks for Liquid Glass, iOS 26 / macOS Tahoe style, or Apple-style glass UI in Vue. Covers choosing components, composing them, controlled state, theming with --lg-* custom properties, backdrops, dark mode and accessibility.
 ---
 
 # Glisse
 
-Glisse is Apple's Liquid Glass for the web: React components whose glass bends, frosts and lights what's behind it. Every control is made of the same material as the `Glass` component. Docs with live examples: https://glisse.kelvinzhang.ca (each component at `/docs/components/<slug>`, e.g. `/docs/components/tab-bar`).
+Glisse is Apple's Liquid Glass for the web: Vue 3 components whose glass bends, frosts and lights what's behind it. Every control is made of the same material as the `Glass` component. Docs with live examples: https://glisse.kelvinzhang.ca (each component at `/docs/components/<slug>`, e.g. `/docs/components/tab-bar`).
 
 ## Setup
 
-In TesseraUI, Glisse (LiquidUI) is built in. Import it from the bundle, and read `"glisse"` in the rest of this skill as that path:
+In TesseraUI, Glisse (LiquidUI) is built in as Vue 3 components. Import it from the bundle, and read `"glisse"` in the rest of this skill as that path:
 
-```tsx
+```vue
+<script setup>
+import { ref } from "vue";
 import { Button, Switch } from "tesseraui/platforms/web/dist/liquid-ui.js";
+const wifi = ref(true);
+</script>
+
+<template>
+  <Switch v-model="wifi" aria-label="Wi-Fi" />
+  <Button variant="filled">Continue</Button>
+</template>
 ```
 
-Outside TesseraUI, install the published package with `npm install glisse` and import from `"glisse"`.
+The props in this skill are the same in Vue, with these differences:
+
+- `value` / `checked` / `open` take `v-model` (`v-model:open` for Dialog, Sheet and Modal). `onValueChange` and the other callbacks are also events: `@value-change`.
+- A prop typed `ReactNode` takes a string, a VNode, or a named slot of the same name: `<template #actions>`.
+- A `ref` on a component is its instance; `.element` is its DOM element.
 
 To give Glisse TesseraUI's colours, set `data-design="fusion"` on `<html>`, or call `Tessera.setDesign('fusion')`. TesseraUI then sets the `--lg-*` properties from its own tokens.
 
 - **Styles come with the components.** Importing `glisse` inserts its stylesheet once, first in `<head>`, so the app's own CSS wins ties. No CSS import, provider or Tailwind plugin is needed.
-- **Server rendering:** the bundle is marked `"use client"`, so components can be used directly from Next.js server components. To have the styles in the first paint before hydration, also import `glisse/styles.css` once in the root layout.
-- Requires React 18 or later.
+- **Server rendering:** the components measure and draw in the browser. Render them on the client; to have the styles in the first paint, also import `liquid-ui.css` once.
+- Requires Vue 3.5 or later.
 
 ## Principles
 

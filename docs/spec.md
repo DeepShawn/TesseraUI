@@ -86,7 +86,7 @@ LiquidUI（Glisse）是一套忠实还原 Apple Liquid Glass 的 Web 组件库�
 | 开关 | 52×30 方圆轨道，带开 / 关标记 | 62×28 胶囊轨道、38×24 胶囊滑块；按住时滑块放大成玻璃透镜；无开 / 关标记 | 同 LiquidUI，保留开 / 关标记 |
 | 分段控制 | 墨色选中砖 | 白色胶囊，拖动时抬起成玻璃 | 同 LiquidUI |
 | 滑块 | 方圆手柄 | 胶囊手柄，拖动时变成玻璃 | 同 LiquidUI |
-| LiquidUI React 组件 | 原样 | 原样 | 改用 Tessera 的颜色、文字色与焦点环 |
+| LiquidUI 的 Vue 组件 | 原样 | 原样 | 改用 Tessera 的颜色、文字色与焦点环 |
 
 - 数值来源：`tokens/design.json` 写明每种风格的默认外观与材质，以及 LiquidUI 的语义颜色（引用 `color.primitives.json` 的 `system` 色板）与字体。构建时生成 `:root[data-design="liquid"]` 下的全部颜色，四种主题（浅色、深色及其增强对比度）各一套；对比度检查对两套配色各跑 300 项。
 - 打开方式：Web 用 `Tessera.setDesign('tessera' | 'liquid' | 'fusion')`，返回实际使用的 `{ design, shape, material }`；之后仍可用 `setShape`、`setMaterial` 单独修改。只在 `<html>` 上写 `data-design` 时，`Tessera.init()` 会补上没写的外观与材质。
