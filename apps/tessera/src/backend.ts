@@ -2,6 +2,7 @@
 // 偏好退回到 localStorage，应用信息只给出浏览器能知道的部分。
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Design, Material, Shape } from "@tessera/tessera.js";
+import { appPreferencesKey, readMaterial } from "../../../demo/preview-material.js";
 
 export interface Preferences {
   design: Design;
@@ -20,22 +21,21 @@ export interface AppInfo {
 }
 
 export const native = isTauri();
-const KEY = "tesseraui-app-preferences";
 const DEFAULTS: Preferences = { design: "tessera", theme: "system", shape: null, material: null };
 
 export async function loadPreferences(): Promise<Preferences> {
   if (native) return invoke<Preferences>("load_preferences");
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(appPreferencesKey) ?? "{}"), material: readMaterial() };
   } catch {
-    return { ...DEFAULTS };
+    return { ...DEFAULTS, material: readMaterial() };
   }
 }
 
 export async function savePreferences(preferences: Preferences): Promise<Preferences> {
   if (native) return invoke<Preferences>("save_preferences", { preferences });
   try {
-    localStorage.setItem(KEY, JSON.stringify(preferences));
+    localStorage.setItem(appPreferencesKey, JSON.stringify(preferences));
   } catch {
     // 浏览器不让存时照常切换，只是下次不记得。
   }

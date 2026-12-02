@@ -1,4 +1,5 @@
 import "@tessera/tessera.css";
+import "../../../demo/liquid-preview.css";
 import "./app.css";
 
 import { createApp } from "vue";

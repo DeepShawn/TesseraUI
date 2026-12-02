@@ -3030,9 +3030,9 @@ img[data-viewer] { cursor: zoom-in; }
 /* 令牌桥：Glisse 的材质变量取自 Tessera 令牌，随浅色、深色主题与矿物色一起切换。
    圆角由 border-radius: inherit 从宿主继承，所以拼贴、圆融、流韵三种外观无需另配。 */
 .ts-liquid-pane {
-  --lg-glass: var(--ts-material-glass);
-  --lg-glass-clear: color-mix(in srgb, var(--ts-material-glass) 24%, transparent);
-  --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 10%, transparent);
+  --lg-glass: color-mix(in srgb, var(--ts-material-glass) 80%, transparent);
+  --lg-glass-clear: color-mix(in srgb, var(--ts-material-glass) 20%, transparent);
+  --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 22%, transparent);
   --lg-edge: color-mix(in srgb, var(--ts-text-primary) 8%, transparent);
   --lg-foreground: var(--ts-text-primary);
   --lg-muted: var(--ts-text-secondary);
@@ -3057,13 +3057,22 @@ img[data-viewer] { cursor: zoom-in; }
 
 }
 
+/* 缩短导航与卡片的模糊半径，保留 Glisse 在边缘折射出的轮廓。 */
+.ts-liquid-pane[data-variant="regular"] {
+  --lg-blur: var(--ts-liquid-blur, 7px);
+}
+
+.ts-liquid-pane {
+  --lg-rim-shine: var(--ts-liquid-shine, .48);
+}
+
 /* 结合版：页面上的 LiquidUI Vue 组件（dist/liquid-ui.js）也用 Tessera 的矿物色、文字色与焦点环。
    LiquidUI 风格不改这些变量，保持 LiquidUI 原样。
    写在 @layer 之外：LiquidUI 的样式在运行时插入且不分层，层内规则会输给它。 */
 :root[data-design="fusion"] {
   --lg-foreground: var(--ts-text-primary);
   --lg-muted: var(--ts-text-secondary);
-  --lg-glass: var(--ts-material-glass);
+  --lg-glass: color-mix(in srgb, var(--ts-material-glass) 80%, transparent);
   --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 10%, transparent);
   --lg-fill: var(--ts-accent-solid);
   --lg-on: var(--ts-accent-control);

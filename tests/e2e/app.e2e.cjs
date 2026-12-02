@@ -26,6 +26,7 @@ const APP = process.env.TESSERA_APP_URL || `${BASE}/apps/tessera/dist/`;
     }, group, { timeout: 5000 });
 
     await page.locator('main.app-page').waitFor();
+    assert.equal(await page.locator('.overview-glass').count(), 0);
     await choose('风格', 'liquid');
     await page.waitForFunction(() => document.documentElement.dataset.design === 'liquid');
     await aligned('外观');
@@ -105,10 +106,24 @@ const APP = process.env.TESSERA_APP_URL || `${BASE}/apps/tessera/dist/`;
     await page.locator('header > .ts-liquid-pane').waitFor();
     await page.reload();
     await page.locator('header > .ts-liquid-pane').waitFor();
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.overview-glass');
+      const bar = stage?.querySelector('.glass-preview-clear > .ts-liquid-pane[data-rim]');
+      const backdrop = stage?.querySelector('.glass-stage-backdrop');
+      return bar && backdrop?.naturalWidth
+        && (bar.dataset.drawn === 'whole' || getComputedStyle(backdrop).filter.includes('#glisse-lens-'));
+    });
     await page.getByRole('button', { name: '设置', exact: true }).click();
     await material.selectOption('solid');
     await settings.getByRole('button', { name: '完成' }).click();
     await page.locator('.ts-liquid-pane').first().waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.overview-glass').count(), 0);
+    await page.goto(`${BASE}/demo/liquid.html#settings`);
+    await settings.waitFor();
+    assert.equal(await material.inputValue(), 'solid');
+    await material.selectOption('liquid-glass');
+    await page.goto(APP);
+    await page.locator('.overview-glass .glass-preview-clear > .ts-liquid-pane[data-rim]').waitFor();
     assert.deepEqual(errors, []);
     console.log('✔ 应用导航、外观落点、输入与数值控件、浮层和材质设置通过');
   } finally {

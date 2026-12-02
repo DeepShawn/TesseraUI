@@ -2,7 +2,8 @@
 // 应用外壳：页头切换风格、外观、主题，下方是四个页面。偏好由 Rust 后端保存（浏览器里存在 localStorage）。
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Tessera, { type Design, type Material, type Shape } from "@tessera/tessera.js";
-import { loadPreferences, savePreferences, type Preferences } from "./backend";
+import { loadPreferences, native, savePreferences, type Preferences } from "./backend";
+import { saveMaterial } from "../../../demo/preview-material.js";
 import Overview from "./views/Overview.vue";
 import TesseraGallery from "./views/TesseraGallery.vue";
 import LiquidGallery from "./views/LiquidGallery.vue";
@@ -51,12 +52,12 @@ function chooseShape(next: Shape) {
 
 function chooseMaterial(next: Material) {
   material.value = next;
+  if (!native) saveMaterial(next);
   void save();
 }
 
 watch(material, (next) => {
-  if (next === "liquid-glass") delete document.documentElement.dataset.glisseRefraction;
-  else document.documentElement.dataset.glisseRefraction = "off";
+  document.documentElement.dataset.glisseRefraction = next === "liquid-glass" ? "on" : "off";
   Tessera.setMaterial(next);
 });
 

@@ -27,6 +27,16 @@ const designs: { id: Design; name: string; text: string; traits: string[] }[] = 
 </script>
 
 <template>
+  <section v-if="material === 'liquid-glass'" class="glass-stage overview-glass" aria-label="液态玻璃预览">
+    <img class="glass-stage-backdrop" src="../../../../demo/liquid-backdrop.webp" data-glisse-backdrop alt="" />
+    <div class="glass-preview-clear" data-liquid-glass="clear" aria-hidden="true"></div>
+    <div class="glass-stage-content">
+      <div class="ts-card glass-preview-sample" data-liquid-glass="regular">
+        <h2 class="ts-title-2">Liquid Glass</h2>
+        <p class="ts-secondary ts-body-sm">背景折射与边缘高光</p>
+      </div>
+    </div>
+  </section>
   <section class="grid">
     <article v-for="item in designs" :key="item.id" class="ts-card card" :data-liquid-glass="material === 'liquid-glass' ? 'regular' : undefined">
       <span class="ts-overline">风格</span>

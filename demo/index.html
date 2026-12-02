@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-glisse-refraction="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Instrument+Sans:wght@400;600&family=Noto+Serif+SC:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../platforms/web/dist/tessera.css">
+<link rel="stylesheet" href="liquid-preview.css">
 <style>
   body { margin: 0; }
   .page { max-width: 1200px; margin: 0 auto; padding: 0 32px 120px; }
@@ -51,9 +52,9 @@
   .mosaic i.r-bl { border-bottom-left-radius: 26px; } .mosaic i.r-br { border-bottom-right-radius: 26px; }
   .hero-art { position: relative; min-width: 0; }
   .liquid-demo { position: absolute; inset: 0; pointer-events: none; }
-  .liquid-lens { position: absolute; inset-block-start: 19%; inset-inline-start: 19%; width: 30%; aspect-ratio: 1; border-radius: 50%; }
-  .liquid-lens:not(:has(> .ts-liquid-pane)) { visibility: hidden; }
-  .liquid-card { position: absolute; inset-block-end: 10%; inset-inline-end: 8%; width: min(240px, 74%); display: grid; gap: var(--ts-space-2); }
+  .liquid-bar { position: absolute; inset-block-start: 22%; inset-inline-start: 14%; width: 74%; }
+  .liquid-bar:not(:has(> .ts-liquid-pane)) { visibility: hidden; }
+  .liquid-card { position: absolute; inset-block-end: 10%; inset-inline-end: 8%; width: min(260px, 74%); }
   .liquid-card p { margin: 0; }
 
   /* 区块 */
@@ -213,7 +214,7 @@
       <label><input type="radio" name="shape" value="flow"><span>流韵</span></label>
     </div>
     <a class="ts-button ts-sm ts-pressable ts-state" href="liquid.html">LiquidUI 组件</a>
-    <button type="button" id="open-settings" class="ts-button ts-sm ts-pressable ts-state" aria-haspopup="dialog"><i data-icon="settings"></i>设置</button>
+    <button type="button" id="open-settings" class="ts-button ts-sm ts-pressable ts-state" data-open-settings aria-haspopup="dialog"><i data-icon="settings"></i>设置</button>
     <div class="ts-segmented ts-sm" role="radiogroup" aria-label="主题" id="theme">
       <label><input type="radio" name="theme" value="system" checked><span>跟随系统</span></label>
       <label><input type="radio" name="theme" value="light"><span>石灰</span></label>
@@ -232,6 +233,7 @@
       <p class="lead">TesseraUI 取意马赛克镶嵌：每个控件都是一块打磨圆润的釉面砖，成组时留出砖缝，按下去会微微下沉。石灰白的底、孔雀釉的主色、五种矿物颜料，配一套软衬线标题——同一份 token，铺满四个平台。</p>
       <div class="row" style="margin-top:28px">
         <button class="ts-button ts-primary ts-lg ts-pressable ts-state" onclick="document.getElementById('components').scrollIntoView({behavior:'smooth'})">看组件 <i data-icon="arrow-down"></i></button>
+        <button type="button" class="ts-button ts-lg ts-pressable ts-state" data-open-settings aria-haspopup="dialog">体验液态玻璃</button>
         <button class="ts-button ts-lg ts-pressable ts-state" onclick="document.getElementById('language').scrollIntoView({behavior:'smooth'})">设计语言</button>
         <a class="ts-button ts-lg ts-text ts-pressable ts-state" href="components.html" style="text-decoration:none">全部 84 个组件 <i data-icon="arrow-right"></i></a>
       </div>
@@ -240,8 +242,8 @@
       <div class="mosaic" id="mosaic" data-glisse-backdrop aria-hidden="true"></div>
       <template id="liquid-demo">
         <div class="liquid-demo">
-          <div class="liquid-lens" data-liquid-glass="clear" aria-hidden="true"></div>
-          <div class="ts-card liquid-card" data-liquid-glass="regular">
+          <div class="liquid-bar glass-preview-clear" data-liquid-glass="clear" aria-hidden="true"></div>
+          <div class="ts-card liquid-card glass-preview-sample" data-liquid-glass="regular">
             <h2 class="card-title">Liquid Glass</h2>
             <p class="ts-body-sm ts-secondary">边缘折射与高光</p>
           </div>
@@ -593,7 +595,7 @@
 import T, { Spring } from '../platforms/web/dist/tessera.js';
 import { tokens } from '../platforms/web/dist/tokens.mjs';
 import { icons, categories } from '../platforms/web/dist/icons.mjs';
-import { readMaterial, saveMaterial } from './preview-material.js';
+import { bindMaterialSettings } from './preview-material.js';
 
 // 首屏马赛克：按对角线依次“落砖”
 {
@@ -692,30 +694,21 @@ document.getElementById('indet').indeterminate = true;
 document.getElementById('theme').addEventListener('change', (e) => { T.setTheme(e.target.value); setTimeout(refreshSwatches, 30); });
 document.getElementById('contrast').addEventListener('change', (e) => { T.setContrast(e.target.checked); setTimeout(refreshSwatches, 30); });
 const params = new URLSearchParams(location.search);
-const settings = document.getElementById('settings');
-const material = document.getElementById('material');
-const showSettings = () => T.openDialog(settings);
-document.getElementById('open-settings').addEventListener('click', showSettings);
-document.getElementById('close-settings').addEventListener('click', () => T.closeDialog(settings));
 const liquidDemo = document.getElementById('liquid-demo');
 let liquidPreview;
-function applyMaterial() {
-  if (material.value === 'liquid-glass') {
-    liquidPreview ??= liquidDemo.content.firstElementChild.cloneNode(true);
-    liquidDemo.after(liquidPreview);
-  } else {
-    liquidPreview?.remove();
-    liquidPreview = null;
-  }
-  T.setMaterial(material.value);
-}
-material.addEventListener('change', () => {
-  saveMaterial(material.value);
-  applyMaterial();
+const material = bindMaterialSettings(T, {
+  fallback: params.get('material') === 'glass' ? 'glass' : 'solid',
+  preview: '.hero-art',
+  render(enabled) {
+    if (enabled) {
+      liquidPreview ??= liquidDemo.content.firstElementChild.cloneNode(true);
+      liquidDemo.after(liquidPreview);
+    } else {
+      liquidPreview?.remove();
+      liquidPreview = null;
+    }
+  },
 });
-material.value = readMaterial() ?? (params.get('material') === 'glass' ? 'glass' : 'solid');
-if (material.value !== 'solid') applyMaterial();
-if (location.hash === '#settings' || params.get('material') === 'liquid-glass') showSettings();
 // 外观：拼贴 / 圆融；地址栏 ?shape=round 直接打开圆融
 const shapeEl = document.getElementById('shape');
 // 流韵只在性能较好的设备上启用；不满足时自动改用圆融。地址栏加 &force 可强制打开

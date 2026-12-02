@@ -19,7 +19,7 @@ import {
 } from "./lens";
 import { createDrawnLens, drawsLens } from "./drawn";
 import { createOpticLens, drawsWhole } from "./optics";
-import { container, svg } from "./svg";
+import { container, filterId, svg } from "./svg";
 
 // Glass bends what's behind it as light does through a rounded bezel (see
 // lens.ts): straight in from its rim, most at the very edge, through a band
@@ -1156,7 +1156,7 @@ function selectionLens(shape: Shape): Selection {
   if (cached) return cached;
 
   const { displacement, highlight, brightHighlight, scale } = selectionMaps(shape);
-  const id = `glisse-selection-${selections.size}`;
+  const id = filterId("selection");
   const box = { x: 0, y: 0, width, height };
   const filter = svg("filter", {
     id,

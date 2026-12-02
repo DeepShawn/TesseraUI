@@ -5,14 +5,11 @@ import {
   SegmentedControl, Sheet, Slider, Spinner, Stepper, Switch, TabBar, Toolbar,
 } from 'liquid-ui';
 
-function section(title: string, children: VNodeChild, stage = false) {
+function section(title: string, children: VNodeChild) {
   return (
     <section class="ld-section">
       <h2 class="ts-overline">{title}</h2>
-      <div class={stage ? 'ld-row ld-stage' : 'ld-row'}>
-        {stage && <div class="ld-backdrop" data-glisse-backdrop="" aria-hidden="true" />}
-        {children}
-      </div>
+      <div class="ld-row">{children}</div>
     </section>
   );
 }
@@ -26,6 +23,19 @@ const App = defineComponent({
     const tab = ref('home');
     return () => (
       <>
+        <section class="ld-section">
+          <h2 class="ts-overline">液态玻璃与导航</h2>
+          <div class="glass-stage">
+            <img class="glass-stage-backdrop" src="liquid-backdrop.webp" data-glisse-backdrop="" alt="" />
+            <TabBar class="glass-stage-navigation" aria-label="标签栏" value={tab.value} onValueChange={(next: string) => (tab.value = next)} items={[{ value: 'home', label: '首页' }, { value: 'search', label: '搜索' }, { value: 'me', label: '我的' }]} />
+            <div class="glass-stage-content">
+              <Glass class="glass-preview-sample" variant="regular">
+                <strong>Liquid Glass</strong>
+              </Glass>
+              <Toolbar aria-label="编辑" items={[[{ label: '撤销' }, { label: '重做' }]]} />
+            </div>
+          </div>
+        </section>
         {section('操作', <>
           <Button variant="filled">继续</Button>
           <Button>取消</Button>
@@ -50,12 +60,6 @@ const App = defineComponent({
           <Input aria-label="名称" placeholder="名称" />
           <SearchField aria-label="搜索" placeholder="搜索" />
         </>)}
-        {section('材质与导航', <>
-          <Glass class="ld-glass">Glass</Glass>
-          <Glass class="ld-glass" variant="clear">Clear</Glass>
-          <Toolbar aria-label="编辑" items={[[{ label: '撤销' }, { label: '重做' }]]} />
-          <TabBar aria-label="标签栏" value={tab.value} onValueChange={(next: string) => (tab.value = next)} items={[{ value: 'home', label: '首页' }, { value: 'search', label: '搜索' }, { value: 'me', label: '我的' }]} />
-        </>, true)}
         {section('浮层', <>
           <Button onClick={() => (dialog.value = true)}>打开对话框</Button>
           <Button onClick={() => (sheet.value = true)}>打开面板</Button>

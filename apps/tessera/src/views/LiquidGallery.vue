@@ -18,6 +18,18 @@ const menu = [{ label: "复制" }, { label: "分享" }, "separator", { label: "�
 
 <template>
   <section class="grid">
+    <article class="ts-card card liquid-gallery-stage">
+      <h3 class="ts-title-3">液态玻璃与导航</h3>
+      <div class="glass-stage">
+        <img class="glass-stage-backdrop" src="../../../../demo/liquid-backdrop.webp" data-glisse-backdrop alt="" />
+        <TabBar v-model="tab" class="glass-stage-navigation" aria-label="标签栏" :items="[{ value: 'home', label: '首页' }, { value: 'search', label: '搜索' }, { value: 'me', label: '我的' }]" />
+        <div class="glass-stage-content">
+          <Glass class="glass-preview-sample" variant="regular"><strong>Liquid Glass</strong></Glass>
+          <Toolbar aria-label="编辑" :items="[[{ label: '撤销' }, { label: '重做' }]]" />
+        </div>
+      </div>
+    </article>
+
     <article class="ts-card card">
       <h3 class="ts-title-3">操作</h3>
       <div class="row">
@@ -50,17 +62,6 @@ const menu = [{ label: "复制" }, { label: "分享" }, "separator", { label: "�
       </div>
       <Input v-model="name" aria-label="名称" placeholder="名称" />
       <SearchField aria-label="搜索" placeholder="搜索" />
-    </article>
-
-    <article class="ts-card card">
-      <h3 class="ts-title-3">玻璃与导航</h3>
-      <div class="stage row">
-        <div class="stage-backdrop" data-glisse-backdrop aria-hidden="true"></div>
-        <Glass style="border-radius: 20px; padding: 14px 22px; font-weight: 600">Glass</Glass>
-        <Glass variant="clear" style="border-radius: 20px; padding: 14px 22px; font-weight: 600">Clear</Glass>
-        <Toolbar aria-label="编辑" :items="[[{ label: '撤销' }, { label: '重做' }]]" />
-        <TabBar v-model="tab" aria-label="标签栏" :items="[{ value: 'home', label: '首页' }, { value: 'search', label: '搜索' }, { value: 'me', label: '我的' }]" />
-      </div>
     </article>
 
     <article class="ts-card card">

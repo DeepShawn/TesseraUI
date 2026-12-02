@@ -1,5 +1,5 @@
 import { springing, within } from "./spring";
-import { container, svg } from "./svg";
+import { container, filterId, svg } from "./svg";
 
 // A lens is glass over content of its own, like a switch's thumb over its
 // track, or a panel over the content marked as its backdrop. As in Aave's web
@@ -928,7 +928,6 @@ interface Surface {
 }
 
 const surfaces = new Map<HTMLElement, Surface>();
-let made = 0;
 
 // Filters the content for wherever its active lenses stand now, giving the
 // filter a new id whenever any of them has moved.
@@ -1231,7 +1230,7 @@ export function createLens(glass: HTMLElement, content: HTMLElement, options: Le
       content,
       lenses: 0,
       members: [],
-      name: `glisse-lens-${made++}`,
+      name: filterId("lens"),
       standIn: false,
       built: "",
       placed: "",
@@ -1296,7 +1295,7 @@ export interface BackdropLens {
  * glass's other lenses with the same options, so cost nothing more.
  */
 export function createBackdropLens(glass: HTMLElement, options: LensOptions): BackdropLens {
-  const name = `glisse-bend-${made++}`;
+  const name = filterId("bend");
   let fitted: Fit | null = null;
   let built: Graph | null = null;
   let key = "";
@@ -1353,7 +1352,7 @@ export function fitBackdropLens(glass: HTMLElement, options: LensOptions, sized:
   if (!name) {
     const built = graph([{ maps, shine }], false, false);
     place(built, [{ x: 0, y: 0, width, height, reach, dispersion, blur: 0 }], width, height, false);
-    name = `glisse-backdrop-${backdrops.size}`;
+    name = filterId("backdrop");
     built.filter.id = name;
     container().append(built.filter);
     backdrops.set(id, name);

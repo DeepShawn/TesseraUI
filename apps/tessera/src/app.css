@@ -17,12 +17,8 @@ body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var
 .card h2, .card h3 { margin: 0; }
 .card p { margin: 0; color: var(--ts-text-secondary); }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.stage { position: relative; padding: 20px; border-radius: 24px; }
-.stage-backdrop { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background:
-  radial-gradient(circle at 12% 30%, var(--ts-pigment-cinnabar) 0 9%, transparent 9.5%),
-  radial-gradient(circle at 46% 80%, var(--ts-pigment-ochre) 0 12%, transparent 12.5%),
-  radial-gradient(circle at 78% 26%, var(--ts-pigment-lapis) 0 13%, transparent 13.5%),
-  linear-gradient(135deg, var(--ts-accent-subtle), var(--ts-bg-surface)); }
+.overview-glass { margin-bottom: 16px; }
+.liquid-gallery-stage { grid-column: 1 / -1; }
 @media (max-width: 639px) {
   .app-bar { height: auto; flex-wrap: wrap; padding-block: 10px; }
   .app-bar nav, .app-controls > * { max-width: 100%; overflow-x: auto; }

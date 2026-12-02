@@ -757,7 +757,10 @@ async function check(name, fn) {
       await material.selectOption('liquid-glass');
       await closeSettings();
       await ip.locator('.liquid-card > .lg-glass[data-variant="regular"][data-rim]').waitFor({ timeout: 8000 });
-      await ip.locator('.liquid-lens > .lg-glass[data-variant="clear"][data-rim]').waitFor({ timeout: 8000 });
+      const bar = ip.locator('.liquid-bar > .lg-glass[data-variant="clear"][data-rim]');
+      await bar.waitFor({ timeout: 8000 });
+      const { width, height } = await bar.boundingBox();
+      assert.ok(width > height * 2.5, `玻璃条尺寸 ${width} × ${height}`);
       await ip.waitForFunction(() => getComputedStyle(document.getElementById('mosaic')).filter.includes('#glisse-lens-'), null, { timeout: 8000 });
     });
     await check('Liquid Glass 保留标签栏交互，并应用于新出现的提示消息', async () => {
@@ -769,11 +772,13 @@ async function check(name, fn) {
     });
     await check('Liquid Glass 应用于对话框，材质颜色取自 Tessera 令牌', async () => {
       await ip.locator('#settings > .ts-liquid-pane').waitFor({ state: 'attached', timeout: 4000 });
-      const [glass, token] = await ip.locator('header.ts-navbar > .ts-liquid-pane').evaluate((pane) => [
+      const [glass, token, blur] = await ip.locator('header.ts-navbar > .ts-liquid-pane').evaluate((pane) => [
         getComputedStyle(pane).getPropertyValue('--lg-glass').trim(),
         getComputedStyle(document.documentElement).getPropertyValue('--ts-material-glass').trim(),
+        getComputedStyle(pane).getPropertyValue('--lg-blur').trim(),
       ]);
-      assert.equal(glass, token);
+      assert.ok(glass.includes(token));
+      assert.ok(parseFloat(blur) < 16);
     });
     await check('Liquid Glass 在增强对比度时回退，并可切回毛玻璃', async () => {
       await ip.locator('#contrast').setChecked(true);
@@ -847,6 +852,44 @@ async function check(name, fn) {
       await ip.keyboard.press('Escape');
       await menu.waitFor({ state: 'hidden', timeout: 4000 });
       assert.ok(await ip.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    });
+    await check('LiquidUI 组件页可直接开启折射，窄屏标签栏与 Tessera 共用唯一滤镜编号', async () => {
+      await ip.goto(`${BASE}/demo/liquid.html#settings`);
+      await settings.waitFor();
+      assert.equal(await material.inputValue(), 'glass');
+      assert.match(await settings.textContent(), /GPU.*耗电/);
+      assert.equal(await ip.locator('.glass-stage [data-drawn]').count(), 0);
+      await material.selectOption('liquid-glass');
+      await closeSettings();
+      await ip.waitForFunction(() => {
+        const bar = document.querySelector('.glass-stage > .glass-stage-navigation > .lg-tab-bar-glass');
+        const backdrop = document.querySelector('.glass-stage-backdrop');
+        const header = document.querySelector('header > .ts-liquid-pane');
+        return bar?.hasAttribute('data-rim') && backdrop?.naturalWidth
+          && (bar.dataset.drawn === 'whole' || getComputedStyle(backdrop).filter.includes('#glisse-lens-'))
+          && header?.style.getPropertyValue('--lg-filter').includes('#glisse-backdrop-');
+      }, null, { timeout: 8000 });
+      const ids = await ip.locator('filter[id^="glisse-"]').evaluateAll((filters) => filters.map((filter) => filter.id));
+      assert.equal(ids.length, new Set(ids).size, ids.join(', '));
+      const search = ip.getByRole('tab', { name: '搜索' });
+      await search.click();
+      assert.equal(await search.getAttribute('aria-selected'), 'true');
+      const from = await search.boundingBox();
+      const to = await ip.getByRole('tab', { name: '我的' }).boundingBox();
+      await ip.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+      await ip.mouse.down();
+      await ip.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+      await ip.mouse.up();
+      await ip.waitForFunction(() => {
+        const bar = document.querySelector('.glass-stage > .glass-stage-navigation');
+        const tab = bar.querySelector('[aria-selected="true"]');
+        const lens = bar.querySelector('.lg-tab-lens');
+        const a = tab.getBoundingClientRect(), b = lens.getBoundingClientRect();
+        return tab.textContent === '我的' && Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < 1;
+      }, null, { timeout: 4000 });
+      await ip.goto(`${BASE}/demo/#settings`);
+      await settings.waitFor();
+      assert.equal(await material.inputValue(), 'liquid-glass');
     });
   }
   await ip.close();
