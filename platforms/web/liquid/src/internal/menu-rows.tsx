@@ -1,4 +1,4 @@
-import type { JSX, ReactNode, RefObject } from "react";
+import { bind, type JSXElement, type ReactNode, type RefObject, component } from "./hooks";
 
 import { stretches } from "./press";
 import { useRefraction } from "./refraction";
@@ -17,33 +17,33 @@ export type MenuEntry = MenuItem | "separator";
 
 // A menu card's glass, there only while the menu is: it bends what's behind
 // it as any glass does (see refraction.ts).
-export function Surface({ at }: { at: RefObject<HTMLSpanElement | null> }): JSX.Element {
+export const Surface = component("LgSurface", {}, function Surface({ at }: { at: RefObject<HTMLSpanElement | null> }) {
   useRefraction(at);
-  return <span ref={at} className="lg-glass lg-menu-surface" aria-hidden />;
-}
+  return <span ref={bind(at)} class="lg-glass lg-menu-surface" aria-hidden />;
+});
 
 /** What a menu's card lists, over the plate that lights the row under the pointer. */
-export function Rows({ items, plate }: { items: MenuEntry[]; plate: RefObject<HTMLSpanElement | null> }): JSX.Element {
+export function Rows({ items, plate }: { items: MenuEntry[]; plate: RefObject<HTMLSpanElement | null> }): JSXElement {
   // As in a macOS menu, one icon gives every row the icons' column.
   const icons = items.some((item) => item !== "separator" && item.icon != null);
   return (
     <>
-      <span ref={plate} className="lg-menu-plate" aria-hidden />
+      <span ref={bind(plate)} class="lg-menu-plate" aria-hidden />
       {items.map((item, index) =>
         item === "separator" ? (
-          <div key={index} role="separator" className="lg-menu-separator" />
+          <div key={index} role="separator" class="lg-menu-separator" />
         ) : (
           <button
             key={index}
             type="button"
             role="menuitem"
-            className="lg-menu-item"
+            class="lg-menu-item"
             data-index={index}
             data-destructive={item.destructive ? "" : undefined}
             disabled={item.disabled}
           >
             {icons && (
-              <span className="lg-menu-icon" aria-hidden>
+              <span class="lg-menu-icon" aria-hidden>
                 {item.icon}
               </span>
             )}

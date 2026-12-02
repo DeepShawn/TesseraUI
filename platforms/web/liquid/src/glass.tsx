@@ -3,10 +3,7 @@ import {
   useImperativeHandle,
   useRef,
   type CSSProperties,
-  type ForwardRefExoticComponent,
-  type HTMLAttributes,
-  type RefAttributes,
-} from "react";
+  type HTMLAttributes, bind } from "./internal/hooks";
 
 import { cx } from "./internal/cx";
 import { usePress } from "./internal/press";
@@ -30,18 +27,15 @@ export interface GlassProps extends HTMLAttributes<HTMLDivElement> {
  * The material itself, as SwiftUI's `glassEffect`: a surface that bends,
  * frosts and lights what's behind it, in the shape its border radius gives it.
  */
-export const Glass: ForwardRefExoticComponent<GlassProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  GlassProps
->(function Glass({ variant, interactive = false, tint, className, style, ...props }, forwardedRef) {
+export const Glass = /* @__PURE__ */ forwardRef<GlassProps, HTMLDivElement>("LgGlass", { props: ["variant", "tint"], booleans: ["interactive"] }, function Glass({ variant, interactive = false, tint, className, style, ...props }, forwardedRef) {
   const ref = useRef<HTMLDivElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current!);
   usePress(ref, interactive);
   useRefraction(ref);
   return (
     <div
-      ref={ref}
-      className={cx("lg-glass", className)}
+      ref={bind(ref)}
+      class={cx("lg-glass", className)}
       data-variant={variant}
       data-interactive={interactive ? "" : undefined}
       data-tint={tint ? "" : undefined}

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, bind, cleanup, fireEvent, render, screen } from "./utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Button, Dialog, Input, Modal, SegmentedControl, Select, Stepper } from "../src";
@@ -12,15 +12,15 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const settle = () => act(() => vi.advanceTimersByTimeAsync(2000));
+const settle = async () => await act(() => vi.advanceTimersByTimeAsync(2000));
 const modal = () => document.querySelector<HTMLDialogElement>("dialog.lg-modal")!;
 
 test("closed, it holds nothing; open, it's a modal dialog named by its title, what it holds ahead of its footer and its bar", async () => {
-  const { rerender } = render(<Modal title="New project" footer={<button>Create</button>}>Fields</Modal>);
+  const { rerender } = await render(<Modal title="New project" footer={<button>Create</button>}>Fields</Modal>);
   expect(modal().open).toBe(false);
   expect(screen.queryByText("New project")).toBeNull();
 
-  rerender(<Modal open title="New project" footer={<button>Create</button>}>Fields</Modal>);
+  await rerender(<Modal open title="New project" footer={<button>Create</button>}>Fields</Modal>);
   expect(modal().open).toBe(true);
   expect(screen.getByRole("dialog", { name: "New project" })).toBe(modal());
   const card = document.querySelector(".lg-modal-card")!;
@@ -29,58 +29,58 @@ test("closed, it holds nothing; open, it's a modal dialog named by its title, wh
   expect(screen.getByRole("button", { name: "Create" }).parentElement!.className).toBe("lg-modal-footer");
   expect(document.documentElement.style.overflow).toBe("hidden");
 
-  rerender(<Modal open={false} title="New project" />);
+  await rerender(<Modal open={false} title="New project" />);
   await settle();
   expect(modal().open).toBe(false);
   expect(screen.queryByText("New project")).toBeNull();
   expect(document.documentElement.style.overflow).toBe("");
 });
 
-test("its close button, Escape and a press outside ask it to close; not dismissible, only its close button does", () => {
+test("its close button, Escape and a press outside ask it to close; not dismissible, only its close button does", async () => {
   const onOpenChange = vi.fn();
-  const { rerender } = render(<Modal open onOpenChange={onOpenChange} title="New project" />);
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  const { rerender } = await render(<Modal open onOpenChange={onOpenChange} title="New project" />);
+  await fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(onOpenChange).toHaveBeenCalledTimes(1);
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
   const escape = new Event("cancel", { cancelable: true });
-  act(() => void modal().dispatchEvent(escape));
+  await act(() => void modal().dispatchEvent(escape));
   expect(escape.defaultPrevented).toBe(true);
-  fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
+  await fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
   expect(onOpenChange).toHaveBeenCalledTimes(3);
 
-  rerender(<Modal open onOpenChange={onOpenChange} title="New project" dismissible={false} />);
-  act(() => void modal().dispatchEvent(new Event("cancel", { cancelable: true })));
-  fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
+  await rerender(<Modal open onOpenChange={onOpenChange} title="New project" dismissible={false} />);
+  await act(() => void modal().dispatchEvent(new Event("cancel", { cancelable: true })));
+  await fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
   expect(onOpenChange).toHaveBeenCalledTimes(3);
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(onOpenChange).toHaveBeenCalledTimes(4);
 });
 
-test("its close button is in the far corner, and the near one beside an action; without either or a title it has no bar", () => {
-  const { rerender } = render(<Modal open title="New project" />);
+test("its close button is in the far corner, and the near one beside an action; without either or a title it has no bar", async () => {
+  const { rerender } = await render(<Modal open title="New project" />);
   expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-side")).toBe("far");
 
-  rerender(<Modal open title="New project" action={<button>Done</button>} />);
+  await rerender(<Modal open title="New project" action={<button>Done</button>} />);
   expect(screen.getByRole("button", { name: "Close" }).getAttribute("data-side")).toBe("near");
   expect(screen.getByRole("button", { name: "Done" }).parentElement!.className).toBe("lg-sheet-action");
 
-  rerender(<Modal open closeButton={false} aria-label="Photo" />);
+  await rerender(<Modal open closeButton={false} aria-label="Photo" />);
   expect(document.querySelector(".lg-modal-bar")).toBeNull();
   expect(screen.getByRole("dialog", { name: "Photo" })).toBe(modal());
 });
 
 test("uncontrolled, it closes itself and leaves once it has shrunk away", async () => {
-  render(<Modal defaultOpen title="New project" />);
+  await render(<Modal defaultOpen title="New project" />);
   await settle();
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.getByText("New project")).toBeTruthy();
   await settle();
   expect(modal().open).toBe(false);
   expect(screen.queryByText("New project")).toBeNull();
 });
 
-test("what it holds softens under the bar once it's scrolled under it", () => {
-  render(
+test("what it holds softens under the bar once it's scrolled under it", async () => {
+  await render(
     <Modal open title="Notes">
       Text
     </Modal>,
@@ -94,22 +94,22 @@ test("what it holds softens under the bar once it's scrolled under it", () => {
 
   // A little way down it softens by as much, and here (WebKit) by blurring the backdrop.
   body.scrollTop = 12;
-  fireEvent.scroll(body);
+  await fireEvent.scroll(body);
   expect(around.dataset.under).toBe("");
   expect(around.style.getPropertyValue("--lg-edge-top")).toBe("0.5");
   expect(around.style.filter).toBe("");
 
   body.scrollTop = 300;
-  fireEvent.scroll(body);
+  await fireEvent.scroll(body);
   expect(around.style.getPropertyValue("--lg-edge-top")).toBe("1");
 
   body.scrollTop = 0;
-  fireEvent.scroll(body);
+  await fireEvent.scroll(body);
   expect(around.dataset.under).toBeUndefined();
 });
 
-test("with no bar over it, what it holds softens as it does with none", () => {
-  render(
+test("with no bar over it, what it holds softens as it does with none", async () => {
+  await render(
     <Modal open closeButton={false}>
       Text
     </Modal>,
@@ -118,7 +118,7 @@ test("with no bar over it, what it holds softens as it does with none", () => {
   expect(document.querySelectorAll(".lg-scroll-edge[data-bar]").length).toBe(0);
 });
 
-test("where a backdrop stops at the glass around it, what scrolls is blurred itself, for as long as there's anything to scroll", () => {
+test("where a backdrop stops at the glass around it, what scrolls is blurred itself, for as long as there's anything to scroll", async () => {
   const agent = vi
     .spyOn(navigator, "userAgent", "get")
     .mockReturnValue("Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36");
@@ -136,7 +136,7 @@ test("where a backdrop stops at the glass around it, what scrolls is blurred its
     if (name === "lg-scroll-edge") return { ...style, height: "60px" } as CSSStyleDeclaration;
     return name === "lg-modal-body" ? ({ ...style, overflowY: "auto" } as CSSStyleDeclaration) : style;
   });
-  const { unmount } = render(
+  const { unmount } = await render(
     <Modal open title="Notes">
       Text
     </Modal>,
@@ -161,7 +161,7 @@ test("where a backdrop stops at the glass around it, what scrolls is blurred its
   expect(filter.querySelector("feFlood")!.getAttribute("height")).toBe("60");
   const before = filter.outerHTML + around.getAttribute("style");
   body.scrollTop = 120;
-  fireEvent.scroll(body);
+  await fireEvent.scroll(body);
   expect(filter.outerHTML + around.getAttribute("style")).toBe(before);
   // Only the line at the bar's foot comes with the first of it.
   expect(around.dataset.under).toBe("");
@@ -171,11 +171,11 @@ test("where a backdrop stops at the glass around it, what scrolls is blurred its
   for (const spy of [agent, tall, view, styled]) spy.mockRestore();
 });
 
-test("with nothing to scroll, what it holds isn't filtered", () => {
+test("with nothing to scroll, what it holds isn't filtered", async () => {
   const agent = vi
     .spyOn(navigator, "userAgent", "get")
     .mockReturnValue("Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36");
-  render(
+  await render(
     <Modal open title="Notes">
       Text
     </Modal>,
@@ -186,7 +186,7 @@ test("with nothing to scroll, what it holds isn't filtered", () => {
   expect(around.style.filter).toBe("");
 });
 
-test("its scroller is one of its own that starts under the bar, and each follows the other", () => {
+test("its scroller is one of its own that starts under the bar, and each follows the other", async () => {
   // 400px of text in a 100px view; the scroller is 80px tall, so 320px long: each of its px is 1.25 of the view's.
   const tall = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
     return this.className === "lg-modal-body" ? 400 : this.className === "lg-scroller" ? 320 : 0;
@@ -199,7 +199,7 @@ test("its scroller is one of its own that starts under the bar, and each follows
     const style = computed(element, pseudo);
     return (element as Element).className === "lg-modal-body" ? ({ ...style, overflowY: "auto" } as CSSStyleDeclaration) : style;
   });
-  render(
+  await render(
     <Modal open title="Notes">
       Text
     </Modal>,
@@ -212,20 +212,20 @@ test("its scroller is one of its own that starts under the bar, and each follows
   expect((scroller.firstElementChild as HTMLElement).style.height).toBe("320px");
 
   body.scrollTop = 150;
-  fireEvent.scroll(body);
+  await fireEvent.scroll(body);
   expect(scroller.scrollTop).toBe(120);
   // Following isn't leading: the view stays where it was put.
-  fireEvent.scroll(scroller);
+  await fireEvent.scroll(scroller);
   expect(body.scrollTop).toBe(150);
 
   scroller.scrollTop = 240;
-  fireEvent.scroll(scroller);
+  await fireEvent.scroll(scroller);
   expect(body.scrollTop).toBe(300);
   for (const spy of [tall, view, styled]) spy.mockRestore();
 });
 
-test("its size is every control's inside that sets none; a control's own is its own", () => {
-  render(
+test("its size is every control's inside that sets none; a control's own is its own", async () => {
+  await render(
     <Modal open size="sm">
       <Button>Go</Button>
       <Button size="lg">Big</Button>
@@ -246,14 +246,14 @@ test("its size is every control's inside that sets none; a control's own is its 
 });
 
 test("a dialog opened over it is marked as over another, to take a surface of its own; one on its own isn't", async () => {
-  const { rerender } = render(
+  const { rerender } = await render(
     <>
       <Modal open title="Network" />
       <Dialog open={false} title="Forget?" />
     </>,
   );
   expect(modal().hasAttribute("data-over")).toBe(false);
-  rerender(
+  await rerender(
     <>
       <Modal open title="Network" />
       <Dialog open title="Forget?" />
@@ -263,9 +263,9 @@ test("a dialog opened over it is marked as over another, to take a surface of it
   expect(document.querySelector("dialog.lg-dialog:not(.lg-modal)")!.hasAttribute("data-over")).toBe(true);
 });
 
-test("takes its header, body and footer as parts, in the order its props would put them, and a close part closes it", () => {
+test("takes its header, body and footer as parts, in the order its props would put them, and a close part closes it", async () => {
   const onOpenChange = vi.fn();
-  render(
+  await render(
     <Modal open onOpenChange={onOpenChange}>
       <Modal.Header>
         <Modal.Title>Print</Modal.Title>
@@ -290,14 +290,14 @@ test("takes its header, body and footer as parts, in the order its props would p
   expect(card.querySelectorAll(".lg-modal-bar .lg-sheet-close").length).toBe(1);
   const cancel = [...card.querySelectorAll<HTMLElement>(".lg-modal-footer button")].find((button) => button.textContent === "Cancel")!;
   expect(cancel.classList.contains("lg-sheet-close")).toBe(false);
-  fireEvent.click(cancel);
+  await fireEvent.click(cancel);
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
-  fireEvent.click(card.querySelector(".lg-sheet-close")!);
+  await fireEvent.click(card.querySelector(".lg-sheet-close")!);
   expect(onOpenChange).toHaveBeenCalledTimes(2);
 });
 
-test("with a header part its props make no bar, and what isn't a part is what it holds", () => {
-  render(
+test("with a header part its props make no bar, and what isn't a part is what it holds", async () => {
+  await render(
     <Modal open title="Ignored" footer={<button>Create</button>}>
       <Modal.Header>
         <Modal.Title>Shown</Modal.Title>

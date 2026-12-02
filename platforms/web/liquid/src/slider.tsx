@@ -4,10 +4,7 @@ import {
   useImperativeHandle,
   useRef,
   type CSSProperties,
-  type ForwardRefExoticComponent,
-  type InputHTMLAttributes,
-  type RefAttributes,
-} from "react";
+  type InputHTMLAttributes, bind, useKept } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -123,10 +120,7 @@ function rehearse(root: HTMLElement, busy: () => boolean): Rehearsal {
   return rehearsing(run, end, () => kindOf(root, root.querySelector(".lg-slider-thumb")!), root);
 }
 
-export const Slider: ForwardRefExoticComponent<SliderProps & RefAttributes<HTMLInputElement>> = /* @__PURE__ */ forwardRef<
-  HTMLInputElement,
-  SliderProps
->(function Slider(
+export const Slider = /* @__PURE__ */ forwardRef<SliderProps, HTMLInputElement>("LgSlider", { props: ["defaultValue", "min", "max", "step"], models: {value: "onValueChange"} }, function Slider(
   { value: valueProp, defaultValue, onValueChange, min = 0, max = 100, step = 1, className, style, ...props },
   forwardedRef,
 ) {
@@ -141,6 +135,7 @@ export const Slider: ForwardRefExoticComponent<SliderProps & RefAttributes<HTMLI
   const faceRef = useRef<HTMLSpanElement>(null);
   const rehearsal = useRef<Rehearsal | null>(null);
   const [value, setValue] = useControllable(valueProp, defaultValue ?? min, onValueChange);
+  const keep = useKept(inputRef, valueProp);
   const progress = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
   useImperativeHandle(forwardedRef, () => inputRef.current!);
 
@@ -215,29 +210,34 @@ export const Slider: ForwardRefExoticComponent<SliderProps & RefAttributes<HTMLI
   }, [progress]);
 
   return (
-    <div ref={rootRef} className={cx("lg-slider", className)} style={{ ...style, "--lg-progress": progress } as CSSProperties}>
-      <span ref={bedRef} className="lg-slider-bed" aria-hidden>
-        <span className="lg-slider-track">
-          <span className="lg-slider-fill" />
+    <div ref={bind(rootRef)} class={cx("lg-slider", className)} style={{ ...style, "--lg-progress": progress } as CSSProperties}>
+      <span ref={bind(bedRef)} class="lg-slider-bed" aria-hidden>
+        <span class="lg-slider-track">
+          <span class="lg-slider-fill" />
         </span>
       </span>
-      <span ref={magnifiedRef} className="lg-slider-bed lg-slider-magnified" aria-hidden>
-        <span ref={trackRef} className="lg-slider-track">
-          <span ref={fillRef} className="lg-slider-fill" />
+      <span ref={bind(magnifiedRef)} class="lg-slider-bed lg-slider-magnified" aria-hidden>
+        <span ref={bind(trackRef)} class="lg-slider-track">
+          <span ref={bind(fillRef)} class="lg-slider-fill" />
         </span>
       </span>
-      <span ref={thumbRef} className="lg-slider-thumb" aria-hidden>
-        <span ref={faceRef} className="lg-thumb-face" />
+      <span ref={bind(thumbRef)} class="lg-slider-thumb" aria-hidden>
+        <span ref={bind(faceRef)} class="lg-thumb-face" />
       </span>
       <input
-        ref={inputRef}
+        ref={bind(inputRef)}
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
-        onChange={(event) => setValue(event.currentTarget.valueAsNumber)}
         {...props}
+        // After the attributes it's given, so a listener among them is called as well rather than in place of this.
+        onInput={(event: Event) => {
+          props.onInput?.(event);
+          setValue((event.currentTarget as HTMLInputElement).valueAsNumber);
+          keep();
+        }}
       />
     </div>
   );

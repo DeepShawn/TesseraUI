@@ -1,4 +1,4 @@
-import { forwardRef, type ElementType, type ForwardRefExoticComponent, type HTMLAttributes, type ReactNode, type RefAttributes } from "react";
+import { forwardRef, type ElementType, type HTMLAttributes, type ReactNode, bind } from "./internal/hooks";
 
 import { Segments } from "./internal/segments";
 
@@ -26,9 +26,6 @@ export interface TabBarProps extends Omit<HTMLAttributes<HTMLDivElement>, "defau
  * them, follows a drag, and lifts into a lens while held. Tabs with an `href`
  * are links, and the bar is then navigation.
  */
-export const TabBar: ForwardRefExoticComponent<TabBarProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  TabBarProps
->(function TabBar(props, ref) {
-  return <Segments ref={ref} kind="tab-bar" {...props} />;
+export const TabBar = /* @__PURE__ */ forwardRef<TabBarProps, HTMLDivElement>("LgTabBar", { props: ["items", "defaultValue", "link"], models: {value: "onValueChange"} }, function TabBar(props, ref) {
+  return <Segments ref={bind(ref)} kind="tab-bar" {...props} />;
 });

@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef, type CSSProperties, type ForwardRefExoticComponent, type HTMLAttributes, type RefAttributes } from "react";
+import { forwardRef, useImperativeHandle, useRef, type CSSProperties, type HTMLAttributes, bind } from "./internal/hooks";
 
 import { cx } from "./internal/cx";
 import { ScrollEdges } from "./internal/scroll";
@@ -24,7 +24,9 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
  * and `style` size the area; everything else, and the ref, is the view's
  * that scrolls.
  */
-export const ScrollArea: ForwardRefExoticComponent<ScrollAreaProps & RefAttributes<HTMLDivElement>> = forwardRef<HTMLDivElement, ScrollAreaProps>(
+export const ScrollArea = forwardRef<ScrollAreaProps, HTMLDivElement>(
+  "LgScrollArea",
+  { props: ["bar", "foot"] },
   function ScrollArea({ bar, foot, className, style, children, ...props }, ref) {
     const view = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => view.current!, []);
@@ -35,12 +37,12 @@ export const ScrollArea: ForwardRefExoticComponent<ScrollAreaProps & RefAttribut
     } as CSSProperties;
     return (
       <div
-        className={cx("lg-scroll lg-scroll-area", className)}
+        class={cx("lg-scroll lg-scroll-area", className)}
         data-bar={bar == null ? undefined : ""}
         data-foot={foot == null ? undefined : ""}
         style={{ ...depth, ...style }}
       >
-        <div {...props} ref={view} className="lg-scroll-view">
+        <div {...props} ref={bind(view)} class="lg-scroll-view">
           {children}
         </div>
         <ScrollEdges view={view} bar={bar != null} foot={foot != null} />

@@ -1,4 +1,4 @@
-import { forwardRef, type ForwardRefExoticComponent, type HTMLAttributes, type RefAttributes } from "react";
+import { forwardRef, type HTMLAttributes, bind } from "./internal/hooks";
 
 import { cx } from "./internal/cx";
 
@@ -10,16 +10,13 @@ export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
 const SPOKES = [0, 1, 2, 3, 4, 5, 6, 7];
 
 /** Spokes that light in turn while something of unknown length goes on, as a macOS spinning progress indicator. */
-export const Spinner: ForwardRefExoticComponent<SpinnerProps & RefAttributes<HTMLSpanElement>> = /* @__PURE__ */ forwardRef<
-  HTMLSpanElement,
-  SpinnerProps
->(function Spinner({ size, className, ...props }, ref) {
+export const Spinner = /* @__PURE__ */ forwardRef<SpinnerProps, HTMLSpanElement>("LgSpinner", { props: ["size"] }, function Spinner({ size, className, ...props }, ref) {
   return (
     <span
-      ref={ref}
+      ref={bind(ref)}
       role="progressbar"
       aria-label={props["aria-labelledby"] ? undefined : "Loading"}
-      className={cx("lg-spinner", className)}
+      class={cx("lg-spinner", className)}
       data-size={size}
       {...props}
     >

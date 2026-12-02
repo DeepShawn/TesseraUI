@@ -2,11 +2,8 @@ import {
   forwardRef,
   useImperativeHandle,
   useRef,
-  type ForwardRefExoticComponent,
   type InputHTMLAttributes,
-  type ReactNode,
-  type RefAttributes,
-} from "react";
+  type ReactNode, bind, useKept } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -26,60 +23,68 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   size?: "sm" | "md" | "lg";
 }
 
-export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>> = /* @__PURE__ */ forwardRef<
-  HTMLInputElement,
-  InputProps
->(function Input(
+export const Input = /* @__PURE__ */ forwardRef<InputProps, HTMLInputElement>("LgInput", { props: ["defaultValue", "icon", "trailing", "size"], booleans: ["clearable"], models: {value: "onValueChange"} }, function Input(
   { value: valueProp, defaultValue = "", onValueChange, icon, trailing, clearable, size, className, style, ...props },
   forwardedRef,
 ) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
+  const keep = useKept(inputRef, valueProp);
   const pressed = useRef(false);
   useImperativeHandle(forwardedRef, () => inputRef.current!);
   useRefraction(rootRef);
 
   return (
     <div
-      ref={rootRef}
-      className={cx("lg-glass lg-input", className)}
+      ref={bind(rootRef)}
+      class={cx("lg-glass lg-input", className)}
       style={style}
       data-size={size}
       // Reached by the keyboard it shows a ring, as any control does. Pressed, the caret says enough.
-      onPointerDownCapture={() => (pressed.current = true)}
-      onFocus={(event) => {
+      onPointerdownCapture={() => (pressed.current = true)}
+      onFocusin={(event: FocusEvent) => {
         if (event.target === inputRef.current) rootRef.current?.toggleAttribute("data-focus-ring", !pressed.current);
         pressed.current = false;
       }}
-      onBlur={(event) => {
+      onFocusout={(event: FocusEvent) => {
         if (event.target === inputRef.current) rootRef.current?.removeAttribute("data-focus-ring");
         pressed.current = false;
       }}
       // A press on the icon or the field's edge is a press on the field. Left to itself the press
       // would take the focus straight back off the input.
-      onMouseDown={(event) => {
+      onMousedown={(event) => {
         const at = event.target as Element;
         if (at === inputRef.current || at.closest("button")) return;
         event.preventDefault();
         inputRef.current?.focus();
       }}
     >
-      {icon == null ? null : <span className="lg-input-icon">{icon}</span>}
-      <input ref={inputRef} value={value} onChange={(event) => setValue(event.currentTarget.value)} {...props} />
-      {trailing == null || trailing === false ? null : <span className="lg-input-trailing">{trailing}</span>}
+      {icon == null ? null : <span class="lg-input-icon">{icon}</span>}
+      <input
+        ref={bind(inputRef)}
+        value={value}
+        {...props}
+        // After the attributes it's given, so a listener among them is called as well rather than in place of this.
+        onInput={(event: Event) => {
+          props.onInput?.(event);
+          setValue((event.currentTarget as HTMLInputElement).value);
+          keep();
+        }}
+      />
+      {trailing == null || trailing === false ? null : <span class="lg-input-trailing">{trailing}</span>}
       {(clearable ?? props.type === "search") && value && !props.disabled ? (
         <button
           type="button"
-          className="lg-input-clear"
+          class="lg-input-clear"
           aria-label="Clear"
-          onPointerDown={(event) => event.preventDefault()}
+          onPointerdown={(event) => event.preventDefault()}
           onClick={() => {
             setValue("");
             inputRef.current?.focus();
           }}
         >
-          <svg viewBox="0 0 16 16" fill="currentColor" fillRule="evenodd" aria-hidden>
+          <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden>
             <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1ZM8.00 8.99 9.80 10.79 10.79 9.80 8.99 8.00 10.79 6.20 9.80 5.21 8.00 7.01 6.20 5.21 5.21 6.20 7.01 8.00 5.21 9.80 6.20 10.79Z" />
           </svg>
         </button>

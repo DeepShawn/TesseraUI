@@ -4,12 +4,9 @@ import {
   useImperativeHandle,
   useRef,
   useState,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type MouseEvent as ReactMouseEvent,
-  type RefAttributes,
-} from "react";
-import { createPortal } from "react-dom";
+  type MouseEvent as ReactMouseEvent, bind, px } from "./internal/hooks";
+import { createPortal } from "./internal/hooks";
 
 import { cx } from "./internal/cx";
 import { quiet, unseen } from "./internal/lens";
@@ -42,10 +39,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
  * An area whose own menu opens where it's right-clicked, or pressed and held
  * by a finger: a card of glass as a menu's, grown out of the point.
  */
-export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttributes<HTMLDivElement>> = forwardRef<
-  HTMLDivElement,
-  ContextMenuProps
->(function ContextMenu({ items, "aria-label": label, disabled = false, onOpenChange, className, children, onContextMenu, ...props }, ref) {
+export const ContextMenu = forwardRef<ContextMenuProps, HTMLDivElement>("LgContextMenu", { props: ["items", "aria-label"], booleans: ["disabled"], models: {open: "onOpenChange"} }, function ContextMenu({ items, "aria-label": label, disabled = false, onOpenChange, className, children, onContextmenu, ...props }, ref) {
   const [phase, setPhase] = useState<Phase>("closed");
   // Counts its openings: each is a card of its own, grown from its own point.
   const [run, setRun] = useState(0);
@@ -56,6 +50,9 @@ export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttrib
   const plateRef = useRef<HTMLSpanElement>(null);
   const springRef = useRef<Spring | null>(null);
   const point = useRef({ x: 0, y: 0, keys: false });
+  // Where the card was put once it was measured. Vue sets every key of an element's style on each render,
+  // so the card is rendered where it was put, not back on the point.
+  const placed = useRef<{ left: string; top: string } | null>(null);
   const before = useRef<Element | null>(null);
   const held = useRef(-Infinity);
   const pressed = useRef<Element | null>(null);
@@ -70,6 +67,7 @@ export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttrib
 
   const openAt = (x: number, y: number, keys = false) => {
     point.current = { x, y, keys };
+    placed.current = null;
     // A pointer's press has taken the focus from what had it by the time the menu is asked for.
     const had = !keys && pressed.current?.isConnected ? pressed.current : document.activeElement;
     if (phaseNow.current !== "open") before.current = had;
@@ -155,7 +153,7 @@ export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttrib
   }, [disabled]);
 
   const asked = (event: ReactMouseEvent<HTMLDivElement>) => {
-    onContextMenu?.(event);
+    onContextmenu?.(event);
     if (disabled || event.defaultPrevented) return;
     event.preventDefault();
     // Its own card has no menu of its own, nor the browser's.
@@ -164,7 +162,7 @@ export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttrib
     if (performance.now() - held.current < 1000) return;
     // From the keyboard (the Menu key, Shift F10) there's no pointer to open at: it opens on what has
     // the focus, with its first action lit. A Control click is a pointer's, though not its right button.
-    const pointer = (event.nativeEvent as Partial<PointerEvent>).pointerType;
+    const pointer = (event as Partial<PointerEvent>).pointerType;
     const keys = event.button !== 2 && !event.ctrlKey && pointer !== "mouse" && pointer !== "touch" && pointer !== "pen";
     if (keys) {
       const focused = document.activeElement;
@@ -260,6 +258,7 @@ export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttrib
     card.style.transformOrigin = `${back ? "100%" : "0"} ${up ? "100%" : "0"}`;
     card.style.left = `${Math.max(EDGE, Math.min(back ? x - width : x, innerWidth - EDGE - width))}px`;
     card.style.top = `${Math.max(EDGE, Math.min(up ? y - height : y, innerHeight - EDGE - height))}px`;
+    placed.current = { left: card.style.left, top: card.style.top };
 
     springRef.current = {
       ...spring,
@@ -323,7 +322,7 @@ export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttrib
   }, [phase]);
 
   return (
-    <div {...props} ref={areaRef} className={cx("lg-context-menu", className)} onContextMenu={asked}>
+    <div {...props} ref={bind(areaRef)} class={cx("lg-context-menu", className)} onContextmenu={asked}>
       {children}
       {mounted &&
         // Out of whatever the area is in, which could cut it off or be all its glass sees behind it,
@@ -331,21 +330,21 @@ export const ContextMenu: ForwardRefExoticComponent<ContextMenuProps & RefAttrib
         createPortal(
           <div
             key={run}
-            ref={cardRef}
+            ref={bind(cardRef)}
             role="menu"
             tabIndex={-1}
             aria-label={label}
             aria-hidden={ahead || undefined}
-            className="lg-menu-card lg-context-menu-card"
+            class="lg-menu-card lg-context-menu-card"
             data-phase={phase}
             data-lg-extent=""
             // At the point from its first layout, where it stays unless an edge of the window turns it: its glass
             // looks for what's behind it before this is placed, and would begin without it.
-            style={ahead ? undefined : { left: point.current.x, top: point.current.y }}
+            style={ahead ? undefined : (placed.current ?? px({ left: point.current.x, top: point.current.y }))}
             data-theme={areaRef.current?.closest("[data-theme]")?.getAttribute("data-theme") ?? undefined}
           >
             <Surface at={surfaceRef} />
-            <div ref={contentRef} role="none" className="lg-menu-content">
+            <div ref={bind(contentRef)} role="none" class="lg-menu-content">
               <Rows items={items} plate={plateRef} />
             </div>
           </div>,

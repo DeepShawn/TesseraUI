@@ -3,10 +3,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
-  type ButtonHTMLAttributes,
-  type ForwardRefExoticComponent,
-  type RefAttributes,
-} from "react";
+  type ButtonHTMLAttributes, bind } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -88,10 +85,7 @@ function rehearse(el: HTMLButtonElement, travel: () => number, busy: () => boole
   return rehearsing(run, end, () => kindOf(el, el.querySelector(".lg-switch-thumb")!), el);
 }
 
-export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLButtonElement>> = /* @__PURE__ */ forwardRef<
-  HTMLButtonElement,
-  SwitchProps
->(function Switch(
+export const Switch = /* @__PURE__ */ forwardRef<SwitchProps, HTMLButtonElement>("LgSwitch", { booleans: ["checked", "defaultChecked"], models: {checked: "onCheckedChange"} }, function Switch(
   { checked: checkedProp, defaultChecked = false, onCheckedChange, className, ...props },
   forwardedRef,
 ) {
@@ -280,25 +274,25 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLB
 
   return (
     <button
-      ref={ref}
+      ref={bind(ref)}
       type="button"
       role="switch"
       aria-checked={checked}
-      className={cx("lg-switch", className)}
+      class={cx("lg-switch", className)}
       {...props}
     >
-      <span ref={bedRef} className="lg-switch-bed" aria-hidden>
-        <span ref={trackRef} className="lg-switch-track">
-          <span ref={fillRef} className="lg-switch-fill" />
+      <span ref={bind(bedRef)} class="lg-switch-bed" aria-hidden>
+        <span ref={bind(trackRef)} class="lg-switch-track">
+          <span ref={bind(fillRef)} class="lg-switch-fill" />
         </span>
       </span>
-      <span ref={insetRef} className="lg-switch-bed lg-switch-inset" aria-hidden>
-        <span className="lg-switch-track">
-          <span ref={insetFillRef} className="lg-switch-fill" />
+      <span ref={bind(insetRef)} class="lg-switch-bed lg-switch-inset" aria-hidden>
+        <span class="lg-switch-track">
+          <span ref={bind(insetFillRef)} class="lg-switch-fill" />
         </span>
       </span>
-      <span ref={thumbRef} className="lg-switch-thumb" aria-hidden>
-        <span ref={faceRef} className="lg-thumb-face" />
+      <span ref={bind(thumbRef)} class="lg-switch-thumb" aria-hidden>
+        <span ref={bind(faceRef)} class="lg-thumb-face" />
       </span>
     </button>
   );

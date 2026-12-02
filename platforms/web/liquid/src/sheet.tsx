@@ -5,12 +5,9 @@ import {
   useImperativeHandle,
   useRef,
   useState,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
   type ReactNode,
-  type RefAttributes,
-  type RefObject,
-} from "react";
+  type RefObject, bind, component } from "./internal/hooks";
 
 import { Button } from "./button";
 import { cx } from "./internal/cx";
@@ -87,7 +84,7 @@ interface Latest {
   drawn(): void;
 }
 
-function Panel({
+const Panel = component("LgPanel", {}, function Panel({
   dialog,
   latest,
   ahead,
@@ -451,55 +448,52 @@ function Panel({
 
   return (
     <>
-      <div ref={scrimRef} className="lg-sheet-scrim" />
-      <div ref={panelRef} className="lg-glass lg-sheet-panel" data-full-width={fullWidth ? "" : undefined}>
-        {handle && !resizes && <div className="lg-sheet-handle" aria-hidden="true" />}
-        <div className="lg-scroll lg-sheet-scroll">
-          <div ref={bodyRef} className="lg-sheet-body">
+      <div ref={bind(scrimRef)} class="lg-sheet-scrim" />
+      <div ref={bind(panelRef)} class="lg-glass lg-sheet-panel" data-full-width={fullWidth ? "" : undefined}>
+        {handle && !resizes && <div class="lg-sheet-handle" aria-hidden="true" />}
+        <div class="lg-scroll lg-sheet-scroll">
+          <div ref={bind(bodyRef)} class="lg-sheet-body">
             {children}
           </div>
           {!ahead && <ScrollEdges view={bodyRef} bar={title != null || closeButton || action != null} />}
         </div>
         {/* After what it holds, though drawn above it, so focus goes to that first as it opens. */}
         {handle && resizes && (
-          <button type="button" className="lg-sheet-handle" aria-label="Resize" onClick={() => sheet.current?.next()} />
+          <button type="button" class="lg-sheet-handle" aria-label="Resize" onClick={() => sheet.current?.next()} />
         )}
         {!ahead && (title != null || closeButton || action != null) && (
-          <div className="lg-sheet-bar">
+          <div class="lg-sheet-bar">
             {title != null && (
-              <h2 id={titleId} className="lg-sheet-title">
+              <h2 id={titleId} class="lg-sheet-title">
                 {title}
               </h2>
             )}
             {closeButton && (
               <Button
-                className="lg-sheet-close"
+                class="lg-sheet-close"
                 data-side={action != null ? "near" : "far"}
                 aria-label="Close"
                 icon={
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                     <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
                   </svg>
                 }
                 onClick={() => latest.current.open && latest.current.ask(false)}
               />
             )}
-            {action != null && <div className="lg-sheet-action">{action}</div>}
+            {action != null && <div class="lg-sheet-action">{action}</div>}
           </div>
         )}
       </div>
     </>
   );
-}
+});
 
 /**
  * A sheet of glass that slides up over the page from its bottom edge, as
  * iOS 26's does: dragged between the heights it rests at, and down to close.
  */
-export const Sheet: ForwardRefExoticComponent<SheetProps & RefAttributes<HTMLDialogElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDialogElement,
-  SheetProps
->(function Sheet(
+export const Sheet = /* @__PURE__ */ forwardRef<SheetProps, HTMLDialogElement>("LgSheet", { props: ["snapPoints", "activeSnapPoint", "setActiveSnapPoint", "fadeFromIndex", "title", "action"], booleans: ["open", "defaultOpen", "dismissible", "handle", "closeButton", "fullWidth"], models: {open: "onOpenChange"} }, function Sheet(
   {
     open: controlled,
     defaultOpen = false,
@@ -548,8 +542,8 @@ export const Sheet: ForwardRefExoticComponent<SheetProps & RefAttributes<HTMLDia
 
   return (
     <dialog
-      ref={ref}
-      className={cx("lg-sheet", className)}
+      ref={bind(ref)}
+      class={cx("lg-sheet", className)}
       aria-labelledby={title != null && shown && props["aria-label"] === undefined ? titleId : undefined}
       {...props}
     >

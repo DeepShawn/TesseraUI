@@ -1,4 +1,4 @@
-import { forwardRef, type ForwardRefExoticComponent, type HTMLAttributes, type ReactNode, type RefAttributes } from "react";
+import { forwardRef, type HTMLAttributes, type ReactNode, bind } from "./internal/hooks";
 
 import { Segments } from "./internal/segments";
 
@@ -21,9 +21,6 @@ export interface SegmentedControlProps extends Omit<HTMLAttributes<HTMLDivElemen
  * A choice between a few options, as iOS 26's segmented control: a thumb on a
  * track that, held or dragged, lifts into a lens over the labels.
  */
-export const SegmentedControl: ForwardRefExoticComponent<SegmentedControlProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  SegmentedControlProps
->(function SegmentedControl({ size, ...props }, ref) {
-  return <Segments ref={ref} kind="segmented" data-size={size} {...props} />;
+export const SegmentedControl = /* @__PURE__ */ forwardRef<SegmentedControlProps, HTMLDivElement>("LgSegmentedControl", { props: ["items", "defaultValue", "size"], models: {value: "onValueChange"} }, function SegmentedControl({ size, ...props }, ref) {
+  return <Segments ref={bind(ref)} kind="segmented" data-size={size} {...props} />;
 });

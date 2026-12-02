@@ -6,10 +6,7 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
-  type ForwardRefExoticComponent,
-  type ReactNode,
-  type RefAttributes,
-} from "react";
+  type ReactNode, bind } from "./internal/hooks";
 
 import { cx } from "./internal/cx";
 import { useLayout } from "./internal/layout";
@@ -36,10 +33,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 /** How wide it's laid out, to the fraction of a pixel, whatever a press has scaled it to. */
 const widthOf = (el: HTMLElement): number => parseFloat(getComputedStyle(el).width) || el.offsetWidth;
 
-export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>> = /* @__PURE__ */ forwardRef<
-  HTMLButtonElement,
-  ButtonProps
->(function Button(
+export const Button = /* @__PURE__ */ forwardRef<ButtonProps, HTMLButtonElement>("LgButton", { props: ["icon", "variant", "tint", "size"], booleans: ["destructive", "loading"] }, function Button(
   { icon, variant = "glass", destructive, tint, loading, size, children, className, style, type = "button", onClick, ...props },
   forwardedRef,
 ) {
@@ -54,7 +48,7 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
   const [spin, setSpin] = useState<"in" | "out" | null>(loading ? "in" : null);
   if (loading && spin !== "in") setSpin("in");
   else if (!loading && spin === "in") setSpin(slides ? "out" : null);
-  if (spin) icon = <Spinner size="sm" aria-hidden className="lg-button-spinner" data-slide={slides ? "" : undefined} />;
+  if (spin) icon = <Spinner size="sm" aria-hidden class="lg-button-spinner" data-slide={slides ? "" : undefined} />;
 
   // How far its spinner has come in, from 0 to 1, and how wide it's drawn
   // while its width is on the way to what it now holds.
@@ -147,9 +141,9 @@ export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLB
 
   return (
     <button
-      ref={ref}
+      ref={bind(ref)}
       type={type}
-      className={cx("lg-glass lg-button", className)}
+      class={cx("lg-glass lg-button", className)}
       data-icon={icon == null ? undefined : children == null ? "only" : ""}
       data-variant={variant === "glass" ? undefined : variant}
       data-destructive={destructive ? "" : undefined}

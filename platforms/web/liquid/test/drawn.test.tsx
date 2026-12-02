@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "./utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Glass } from "../src";
@@ -106,7 +106,7 @@ test("in Safari, content scrolled under the glass is bent without painting it ag
     picture: new DOMRect(0, 0, 1300, 1300),
   };
   loaded(2600, 2600);
-  render(
+  await render(
     <div>
       <div data-testid="wallpaper" data-glisse-backdrop>
         <img data-testid="picture" alt="" />
@@ -133,9 +133,9 @@ test("in Safari, content scrolled under the glass is bent without painting it ag
   expect(uploads()).toHaveLength(2);
 });
 
-test("content that changes every frame is painted only under the glass, with a margin for its reach", () => {
+test("content that changes every frame is painted only under the glass, with a margin for its reach", async () => {
   boxes = { glass: new DOMRect(40, 40, 200, 100) };
-  render(
+  await render(
     <div>
       <div data-glisse-backdrop>
         <canvas width={400} height={300} />
@@ -150,10 +150,10 @@ test("content that changes every frame is painted only under the glass, with a m
   expect(uploads()).toHaveLength(2);
 });
 
-test("in Safari, glass draws its own bent rim over the marked content, and leaves the content alone", () => {
+test("in Safari, glass draws its own bent rim over the marked content, and leaves the content alone", async () => {
   boxes = { glass: new DOMRect(40, 40, 200, 100) };
   loaded(800, 600);
-  const { unmount } = render(
+  const { unmount } = await render(
     <div>
       <div data-glisse-backdrop style={{ backgroundColor: "rgb(0, 0, 255)" }}>
         <img data-testid="picture" alt="" />
@@ -236,7 +236,7 @@ test("leaves out what's from another origin, and draws the rest", async () => {
     return made as never;
   });
   loaded(800, 600);
-  render(
+  await render(
     <div>
       <div data-glisse-backdrop>
         <img data-testid="picture" alt="" />
@@ -253,10 +253,10 @@ test("leaves out what's from another origin, and draws the rest", async () => {
   expect(count("drawArrays")).toBe(4);
 });
 
-test("a marked drawing is drawn from a copy at its size on the page, without the scale that gave it that size", () => {
+test("a marked drawing is drawn from a copy at its size on the page, without the scale that gave it that size", async () => {
   boxes = { glass: new DOMRect(40, 40, 200, 100) };
   loaded(400, 300);
-  render(
+  await render(
     <div>
       <svg data-glisse-backdrop style={{ width: 200, height: 150, transform: "scale(2)", color: "rgb(255, 0, 0)" }}>
         <rect width="10" height="10" />

@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { act, fireEvent, render, screen } from "./utils";
+import { component, type ReactNode } from "../src/internal/hooks";
 import { afterEach, expect, test, vi } from "vitest";
 
 import {
@@ -59,7 +59,7 @@ const rows = (
   </SidebarContent>
 );
 
-const App = ({ provider, children = rows, ...props }: SidebarProps & { provider?: SidebarProviderProps; children?: ReactNode }) => (
+const App = component("App", {}, ({ provider, children = rows, ...props }: SidebarProps & { provider?: SidebarProviderProps; children?: ReactNode }) => (
   <SidebarProvider {...provider}>
     <Sidebar aria-label="Mailboxes" {...props}>
       {children}
@@ -68,7 +68,7 @@ const App = ({ provider, children = rows, ...props }: SidebarProps & { provider?
       <SidebarTrigger />
     </SidebarInset>
   </SidebarProvider>
-);
+));
 
 const room = () => document.querySelector(".lg-sidebar")!;
 const trigger = () => screen.getByRole("button", { name: "Toggle Sidebar" });
@@ -78,8 +78,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("lists its rows under their headings, and marks the one that's open", () => {
-  render(<App defaultValue="inbox" />);
+test("lists its rows under their headings, and marks the one that's open", async () => {
+  await render(<App defaultValue="inbox" />);
   expect(screen.getByRole("navigation", { name: "Mailboxes" })).toBeTruthy();
   expect(screen.getByText("Mail")).toBeTruthy();
   expect(screen.getByText("12").className).toContain("lg-sidebar-menu-badge");
@@ -87,33 +87,33 @@ test("lists its rows under their headings, and marks the one that's open", () =>
   expect(screen.getByRole("button", { name: "Sent" }).getAttribute("aria-current")).toBeNull();
 });
 
-test("draws a row as the element it's given", () => {
-  render(<App />);
+test("draws a row as the element it's given", async () => {
+  await render(<App />);
   const help = screen.getByRole("link", { name: "Help" });
   expect(help.getAttribute("href")).toBe("/help");
   expect(help.className).toContain("lg-sidebar-menu-button");
 });
 
-test("opens the row that's pressed", () => {
+test("opens the row that's pressed", async () => {
   const changed = vi.fn();
-  render(<App defaultValue="inbox" onValueChange={changed} />);
-  fireEvent.click(screen.getByRole("button", { name: "Sent" }));
+  await render(<App defaultValue="inbox" onValueChange={changed} />);
+  await fireEvent.click(screen.getByRole("button", { name: "Sent" }));
   expect(changed).toHaveBeenCalledWith("sent");
   expect(screen.getByRole("button", { name: "Sent" }).getAttribute("aria-current")).toBe("page");
-  fireEvent.click(screen.getByRole("link", { name: "Help" }));
+  await fireEvent.click(screen.getByRole("link", { name: "Help" }));
   expect(screen.getByRole("link", { name: "Help" }).getAttribute("aria-current")).toBe("page");
 });
 
-test("leaves the open row to its owner when controlled", () => {
+test("leaves the open row to its owner when controlled", async () => {
   const changed = vi.fn();
-  render(<App value="inbox" onValueChange={changed} />);
-  fireEvent.click(screen.getByRole("button", { name: "Sent" }));
+  await render(<App value="inbox" onValueChange={changed} />);
+  await fireEvent.click(screen.getByRole("button", { name: "Sent" }));
   expect(changed).toHaveBeenCalledWith("sent");
   expect(screen.getByRole("button", { name: "Inbox" }).getAttribute("aria-current")).toBe("page");
 });
 
-test("marks a row open by isActive, without a value", () => {
-  render(
+test("marks a row open by isActive, without a value", async () => {
+  await render(
     <Sidebar>
       <SidebarMenu>
         <SidebarMenuItem>
@@ -125,118 +125,118 @@ test("marks a row open by isActive, without a value", () => {
   expect(screen.getByRole("button", { name: "Here" }).getAttribute("aria-current")).toBe("page");
 });
 
-test("moves between rows with the arrows, across groups", () => {
-  render(<App />);
+test("moves between rows with the arrows, across groups", async () => {
+  await render(<App />);
   const inbox = screen.getByText("Inbox");
   const sent = screen.getByText("Sent");
   const help = screen.getByText("Help");
   inbox.focus();
-  fireEvent.keyDown(inbox, { key: "ArrowDown" });
+  await fireEvent.keyDown(inbox, { key: "ArrowDown" });
   expect(document.activeElement).toBe(sent);
-  fireEvent.keyDown(sent, { key: "ArrowDown" });
+  await fireEvent.keyDown(sent, { key: "ArrowDown" });
   expect(document.activeElement).toBe(help);
-  fireEvent.keyDown(help, { key: "ArrowDown" });
+  await fireEvent.keyDown(help, { key: "ArrowDown" });
   expect(document.activeElement).toBe(help);
-  fireEvent.keyDown(help, { key: "Home" });
+  await fireEvent.keyDown(help, { key: "Home" });
   expect(document.activeElement).toBe(inbox);
-  fireEvent.keyDown(inbox, { key: "End" });
+  await fireEvent.keyDown(inbox, { key: "End" });
   expect(document.activeElement).toBe(help);
-  fireEvent.keyDown(help, { key: "ArrowUp" });
+  await fireEvent.keyDown(help, { key: "ArrowUp" });
   expect(document.activeElement).toBe(sent);
 });
 
-test("starts open, and its trigger shows and hides it", () => {
+test("starts open, and its trigger shows and hides it", async () => {
   const changed = vi.fn();
-  render(<App provider={{ onOpenChange: changed }} />);
+  await render(<App provider={{ onOpenChange: changed }} />);
   expect(room().getAttribute("data-state")).toBe("expanded");
   expect(room().getAttribute("data-collapsible")).toBe("offcanvas");
   expect(trigger().getAttribute("aria-expanded")).toBe("true");
   expect(trigger().getAttribute("aria-controls")).toBe(screen.getByRole("navigation").id);
-  fireEvent.click(trigger());
+  await fireEvent.click(trigger());
   expect(changed).toHaveBeenLastCalledWith(false);
   expect(room().getAttribute("data-state")).toBe("collapsed");
   expect(trigger().getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(trigger());
+  await fireEvent.click(trigger());
   expect(room().getAttribute("data-state")).toBe("expanded");
 });
 
-test("starts closed with defaultOpen false", () => {
-  render(<App provider={{ defaultOpen: false }} />);
+test("starts closed with defaultOpen false", async () => {
+  await render(<App provider={{ defaultOpen: false }} />);
   expect(room().getAttribute("data-state")).toBe("collapsed");
 });
 
-test("leaves whether it's open to its owner when controlled", () => {
+test("leaves whether it's open to its owner when controlled", async () => {
   const changed = vi.fn();
-  render(<App provider={{ open: true, onOpenChange: changed }} />);
-  fireEvent.click(trigger());
+  await render(<App provider={{ open: true, onOpenChange: changed }} />);
+  await fireEvent.click(trigger());
   expect(changed).toHaveBeenCalledWith(false);
   expect(room().getAttribute("data-state")).toBe("expanded");
 });
 
-test("⌘B and Ctrl+B show and hide it, and no other chord does", () => {
-  render(<App />);
-  fireEvent.keyDown(window, { key: "b", metaKey: true });
+test("⌘B and Ctrl+B show and hide it, and no other chord does", async () => {
+  await render(<App />);
+  await fireEvent.keyDown(window, { key: "b", metaKey: true });
   expect(room().getAttribute("data-state")).toBe("collapsed");
-  fireEvent.keyDown(window, { key: "B", ctrlKey: true });
+  await fireEvent.keyDown(window, { key: "B", ctrlKey: true });
   expect(room().getAttribute("data-state")).toBe("expanded");
-  fireEvent.keyDown(window, { key: "b" });
-  fireEvent.keyDown(window, { key: "b", metaKey: true, shiftKey: true });
+  await fireEvent.keyDown(window, { key: "b" });
+  await fireEvent.keyDown(window, { key: "b", metaKey: true, shiftKey: true });
   expect(room().getAttribute("data-state")).toBe("expanded");
 });
 
-test("takes another shortcut, or none", () => {
-  const { unmount } = render(<App provider={{ shortcut: "\\" }} />);
-  fireEvent.keyDown(window, { key: "b", metaKey: true });
+test("takes another shortcut, or none", async () => {
+  const { unmount } = await render(<App provider={{ shortcut: "\\" }} />);
+  await fireEvent.keyDown(window, { key: "b", metaKey: true });
   expect(room().getAttribute("data-state")).toBe("expanded");
-  fireEvent.keyDown(window, { key: "\\", metaKey: true });
+  await fireEvent.keyDown(window, { key: "\\", metaKey: true });
   expect(room().getAttribute("data-state")).toBe("collapsed");
   unmount();
-  render(<App provider={{ shortcut: false }} />);
-  fireEvent.keyDown(window, { key: "b", metaKey: true });
+  await render(<App provider={{ shortcut: false }} />);
+  await fireEvent.keyDown(window, { key: "b", metaKey: true });
   expect(room().getAttribute("data-state")).toBe("expanded");
 });
 
-test("useSidebar reaches the provider, and throws without one", () => {
+test("useSidebar reaches the provider, and throws without one", async () => {
   const Probe = () => {
     const { state, toggleSidebar } = useSidebar();
     return <button onClick={toggleSidebar}>{state}</button>;
   };
-  render(
+  await render(
     <SidebarProvider>
       <Probe />
     </SidebarProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "expanded" }));
+  await fireEvent.click(screen.getByRole("button", { name: "expanded" }));
   expect(screen.getByRole("button", { name: "collapsed" })).toBeTruthy();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  expect(() => render(<Probe />)).toThrow(/SidebarProvider/);
+  await expect(render(<Probe />)).rejects.toThrow(/SidebarProvider/);
 });
 
-test("stays open when it doesn't collapse, or has no provider", () => {
-  render(<App collapsible="none" />);
-  fireEvent.click(trigger());
+test("stays open when it doesn't collapse, or has no provider", async () => {
+  await render(<App collapsible="none" />);
+  await fireEvent.click(trigger());
   expect(room().getAttribute("data-state")).toBe("expanded");
   expect(room().getAttribute("data-collapsible")).toBe("none");
-  render(<Sidebar aria-label="Alone">{rows}</Sidebar>);
+  await render(<Sidebar aria-label="Alone">{rows}</Sidebar>);
   expect(screen.getByRole("navigation", { name: "Alone" }).parentElement!.getAttribute("data-collapsible")).toBe("none");
 });
 
-test("down to its icons, a row's tooltip names it while the pointer or the keyboard is on it", () => {
-  render(<App collapsible="icon" provider={{ defaultOpen: false }} />);
+test("down to its icons, a row's tooltip names it while the pointer or the keyboard is on it", async () => {
+  await render(<App collapsible="icon" provider={{ defaultOpen: false }} />);
   expect(room().getAttribute("data-collapsible")).toBe("icon");
   expect(room().getAttribute("data-state")).toBe("collapsed");
   const inbox = screen.getByRole("button", { name: "Inbox" });
   expect(screen.queryByRole("tooltip")).toBeNull();
-  fireEvent.pointerEnter(inbox);
+  await fireEvent.pointerEnter(inbox);
   expect(screen.getByRole("tooltip").textContent).toBe("Inbox");
-  fireEvent.pointerLeave(inbox);
+  await fireEvent.pointerLeave(inbox);
   expect(screen.queryByRole("tooltip")).toBeNull();
-  fireEvent.focus(inbox);
+  await fireEvent.focus(inbox);
   expect(screen.getByRole("tooltip")).toBeTruthy();
-  fireEvent.blur(inbox);
+  await fireEvent.blur(inbox);
   // Open, the label is there to read.
-  fireEvent.click(trigger());
-  fireEvent.pointerEnter(inbox);
+  await fireEvent.click(trigger());
+  await fireEvent.pointerEnter(inbox);
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
@@ -269,58 +269,58 @@ const nested = (
 
 const closed = (name: string) => !!screen.getByText(name).closest("[data-lg-collapsed]");
 
-test("a collapsible group's label shows and hides its content", () => {
+test("a collapsible group's label shows and hides its content", async () => {
   const added = vi.fn();
-  render(<App>{nested}</App>);
+  await render(<App>{nested}</App>);
   const label = screen.getByRole("button", { name: "Playlists" });
   expect(label.getAttribute("aria-expanded")).toBe("true");
   expect(document.getElementById(label.getAttribute("aria-controls")!)).toBeTruthy();
   expect(closed("All")).toBe(false);
-  fireEvent.click(label);
+  await fireEvent.click(label);
   expect(label.getAttribute("aria-expanded")).toBe("false");
   expect(closed("All")).toBe(true);
   screen.getByRole("button", { name: "New Playlist" }).onclick = added;
-  fireEvent.click(screen.getByRole("button", { name: "New Playlist" }));
+  await fireEvent.click(screen.getByRole("button", { name: "New Playlist" }));
   expect(added).toHaveBeenCalled();
   expect(label.getAttribute("aria-expanded")).toBe("false");
 });
 
-test("a row that holds others shows them on → and a press, hides them on ←, and ← from one of them goes back to it", () => {
+test("a row that holds others shows them on → and a press, hides them on ←, and ← from one of them goes back to it", async () => {
   const changed = vi.fn();
-  render(<App onValueChange={changed}>{nested}</App>);
+  await render(<App onValueChange={changed}>{nested}</App>);
   const focus = screen.getByText("Focus");
   const deep = screen.getByText("Deep Work");
   expect(focus.getAttribute("aria-expanded")).toBe("false");
   expect(closed("Deep Work")).toBe(true);
   focus.focus();
   // Closed, its rows are passed over.
-  fireEvent.keyDown(focus, { key: "ArrowDown" });
+  await fireEvent.keyDown(focus, { key: "ArrowDown" });
   expect(document.activeElement).toBe(screen.getByText("All"));
-  fireEvent.keyDown(focus, { key: "ArrowRight" });
+  await fireEvent.keyDown(focus, { key: "ArrowRight" });
   expect(focus.getAttribute("aria-expanded")).toBe("true");
   expect(closed("Deep Work")).toBe(false);
   focus.focus();
-  fireEvent.keyDown(focus, { key: "ArrowDown" });
+  await fireEvent.keyDown(focus, { key: "ArrowDown" });
   expect(document.activeElement).toBe(deep);
-  fireEvent.keyDown(deep, { key: "ArrowLeft" });
+  await fireEvent.keyDown(deep, { key: "ArrowLeft" });
   expect(document.activeElement).toBe(focus);
-  fireEvent.keyDown(focus, { key: "ArrowLeft" });
+  await fireEvent.keyDown(focus, { key: "ArrowLeft" });
   expect(focus.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(focus);
+  await fireEvent.click(focus);
   expect(focus.getAttribute("aria-expanded")).toBe("true");
-  fireEvent.click(deep);
+  await fireEvent.click(deep);
   expect(changed).toHaveBeenCalledWith("deep");
   expect(deep.getAttribute("aria-current")).toBe("page");
   // Its chevron is named by the row, and does the same.
   const chevron = screen.getAllByRole("button", { name: "Focus" }).find((button) => button !== focus)!;
-  fireEvent.click(chevron);
+  await fireEvent.click(chevron);
   expect(focus.getAttribute("aria-expanded")).toBe("false");
   expect(screen.getByRole("button", { name: "Share Focus" }).getAttribute("data-hover")).toBe("");
 });
 
-test("a row's own open state can be controlled", () => {
+test("a row's own open state can be controlled", async () => {
   const changed = vi.fn();
-  render(
+  await render(
     <Sidebar>
       <SidebarMenu>
         <SidebarMenuItem collapsible open={false} onOpenChange={changed}>
@@ -334,41 +334,41 @@ test("a row's own open state can be controlled", () => {
       </SidebarMenu>
     </Sidebar>,
   );
-  fireEvent.click(screen.getByText("Focus"));
+  await fireEvent.click(screen.getByText("Focus"));
   expect(changed).toHaveBeenCalledWith(true);
   expect(closed("Deep Work")).toBe(true);
 });
 
-test("gives the keyboard to its trigger when it goes off the edge with it", () => {
-  render(<App />);
+test("gives the keyboard to its trigger when it goes off the edge with it", async () => {
+  await render(<App />);
   screen.getByText("Sent").focus();
-  fireEvent.keyDown(window, { key: "b", metaKey: true });
+  await fireEvent.keyDown(window, { key: "b", metaKey: true });
   expect(document.activeElement).toBe(trigger());
 });
 
-test("in a narrow provider it lies over the content, closed, and Escape, its scrim or a row closes it", () => {
+test("in a narrow provider it lies over the content, closed, and Escape, its scrim or a row closes it", async () => {
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
-  render(<App />);
+  await render(<App />);
   expect(room().hasAttribute("data-mobile")).toBe(true);
   expect(room().getAttribute("data-state")).toBe("collapsed");
   trigger().focus();
-  fireEvent.click(trigger());
+  await fireEvent.click(trigger());
   expect(room().getAttribute("data-state")).toBe("expanded");
   expect(trigger().getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByRole("navigation").contains(document.activeElement)).toBe(true);
-  act(() => void fireEvent.keyDown(document, { key: "Escape" }));
+  await act(async () => void await fireEvent.keyDown(document, { key: "Escape" }));
   expect(room().getAttribute("data-state")).toBe("collapsed");
   expect(document.activeElement).toBe(trigger());
-  fireEvent.click(trigger());
-  fireEvent.click(document.querySelector(".lg-sidebar-scrim")!);
+  await fireEvent.click(trigger());
+  await fireEvent.click(document.querySelector(".lg-sidebar-scrim")!);
   expect(room().getAttribute("data-state")).toBe("collapsed");
-  fireEvent.click(trigger());
-  fireEvent.click(screen.getByText("Sent"));
+  await fireEvent.click(trigger());
+  await fireEvent.click(screen.getByText("Sent"));
   expect(room().getAttribute("data-state")).toBe("collapsed");
   expect(screen.getByText("Sent").getAttribute("aria-current")).toBe("page");
 });
 
-test("crossing its breakpoint as it's resized changes the layout at once, without the slide", () => {
+test("crossing its breakpoint as it's resized changes the layout at once, without the slide", async () => {
   const observers: ResizeObserverCallback[] = [];
   vi.stubGlobal(
     "ResizeObserver",
@@ -383,13 +383,15 @@ test("crossing its breakpoint as it's resized changes the layout at once, withou
   const frames: FrameRequestCallback[] = [];
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
   const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(900);
-  render(<App />);
+  await render(<App />);
   const wrapper = room().parentElement!;
   expect(room().hasAttribute("data-mobile")).toBe(false);
 
   width.mockReturnValue(400);
-  for (const observer of observers) observer([], {} as ResizeObserver);
-  // No act(): the layout is already the narrow one when the observer returns.
+  // Vue applies the change in a microtask: still ahead of the paint, as an observer's callback runs before it.
+  await act(() => {
+    for (const observer of observers) observer([], {} as ResizeObserver);
+  });
   expect(room().hasAttribute("data-mobile")).toBe(true);
   expect(room().getAttribute("data-state")).toBe("collapsed");
   expect(wrapper.hasAttribute("data-resizing")).toBe(true);
@@ -403,8 +405,8 @@ test("crossing its breakpoint as it's resized changes the layout at once, withou
   expect(wrapper.hasAttribute("data-resizing")).toBe(false);
 });
 
-test("keeps a trigger written in the sidebar out of the panel that slides away", () => {
-  render(
+test("keeps a trigger written in the sidebar out of the panel that slides away", async () => {
+  await render(
     <SidebarProvider>
       <Sidebar aria-label="Mail">
         <SidebarHeader>
@@ -421,9 +423,9 @@ test("keeps a trigger written in the sidebar out of the panel that slides away",
   expect(panel.parentElement!.contains(trigger)).toBe(true);
   // Its room in the header stays.
   expect(panel.querySelector(".lg-sidebar-trigger-slot")).not.toBeNull();
-  fireEvent.click(trigger);
+  await fireEvent.click(trigger);
   expect(panel.parentElement!.getAttribute("data-state")).toBe("collapsed");
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(trigger);
+  await fireEvent.click(trigger);
   expect(panel.parentElement!.getAttribute("data-state")).toBe("expanded");
 });

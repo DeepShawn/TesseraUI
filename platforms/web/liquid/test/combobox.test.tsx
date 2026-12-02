@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "./utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Combobox } from "../src";
@@ -12,7 +12,7 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const settle = () => act(() => vi.advanceTimersByTimeAsync(2000));
+const settle = async () => await act(() => vi.advanceTimersByTimeAsync(2000));
 const items = [
   { value: "apple", label: "Apple" },
   { value: "apricot", label: "Apricot" },
@@ -23,18 +23,18 @@ const field = () => screen.getByRole("combobox", { name: "Fruit" }) as HTMLInput
 const options = () => screen.queryAllByRole("option").map((option) => option.textContent);
 const active = () => document.getElementById(field().getAttribute("aria-activedescendant") ?? "")?.textContent ?? null;
 
-test("closed, it has no list; typing opens the list of what matches, the first of it active", () => {
-  render(<Combobox aria-label="Fruit" items={items} />);
+test("closed, it has no list; typing opens the list of what matches, the first of it active", async () => {
+  await render(<Combobox aria-label="Fruit" items={items} />);
   expect(field().getAttribute("aria-expanded")).toBe("false");
   expect(screen.queryByRole("listbox")).toBeNull();
 
-  fireEvent.change(field(), { target: { value: "ap" } });
+  await fireEvent.input(field(), { target: { value: "ap" } });
   expect(field().getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByRole("listbox", { name: "Fruit" }).id).toBe(field().getAttribute("aria-controls"));
   expect(options()).toEqual(["Apple", "Apricot"]);
   expect(active()).toBe("Apple");
 
-  fireEvent.change(field(), { target: { value: "zz" } });
+  await fireEvent.input(field(), { target: { value: "zz" } });
   expect(options()).toEqual([]);
   expect(screen.getByText("No results")).toBeTruthy();
   expect(active()).toBeNull();
@@ -42,19 +42,19 @@ test("closed, it has no list; typing opens the list of what matches, the first o
 
 test("arrows open it and move through what can be chosen, round its ends; Enter chooses, and it closes", async () => {
   const onValueChange = vi.fn();
-  render(<Combobox aria-label="Fruit" items={items} onValueChange={onValueChange} name="fruit" />);
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await render(<Combobox aria-label="Fruit" items={items} onValueChange={onValueChange} name="fruit" />);
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
   expect(options()).toEqual(["Apple", "Apricot", "Banana", "Cherry"]);
   expect(active()).toBe("Apple");
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
   expect(active()).toBe("Cherry");
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
   expect(active()).toBe("Apple");
-  fireEvent.keyDown(field(), { key: "ArrowUp" });
+  await fireEvent.keyDown(field(), { key: "ArrowUp" });
   expect(active()).toBe("Cherry");
 
-  fireEvent.keyDown(field(), { key: "Enter" });
+  await fireEvent.keyDown(field(), { key: "Enter" });
   expect(onValueChange).toHaveBeenLastCalledWith("cherry");
   expect(field().value).toBe("Cherry");
   expect(field().getAttribute("aria-expanded")).toBe("false");
@@ -64,122 +64,122 @@ test("arrows open it and move through what can be chosen, round its ends; Enter 
   expect(screen.queryByRole("listbox")).toBeNull();
 
   // Opened on a choice, it lists everything, the choice active and marked.
-  fireEvent.keyDown(field(), { key: "ArrowUp" });
+  await fireEvent.keyDown(field(), { key: "ArrowUp" });
   expect(options()).toEqual(["Apple", "Apricot", "Banana", "Cherry"]);
   expect(active()).toBe("Cherry");
   expect(screen.getByRole("option", { name: "Cherry" }).getAttribute("aria-selected")).toBe("true");
 });
 
-test("a press on an option chooses it without taking focus from the field; one that's disabled can't be chosen", () => {
+test("a press on an option chooses it without taking focus from the field; one that's disabled can't be chosen", async () => {
   const onValueChange = vi.fn();
-  render(<Combobox aria-label="Fruit" items={items} onValueChange={onValueChange} />);
-  fireEvent.click(field());
+  await render(<Combobox aria-label="Fruit" items={items} onValueChange={onValueChange} />);
+  await fireEvent.click(field());
   expect(options().length).toBe(4);
   const banana = screen.getByRole("option", { name: "Banana" });
   expect(banana.getAttribute("aria-disabled")).toBe("true");
-  expect(fireEvent.mouseDown(banana)).toBe(false);
-  fireEvent.click(banana);
+  expect(await fireEvent.mouseDown(banana)).toBe(false);
+  await fireEvent.click(banana);
   expect(onValueChange).not.toHaveBeenCalled();
 
-  fireEvent.pointerMove(screen.getByRole("option", { name: "Apricot" }));
+  await fireEvent.pointerMove(screen.getByRole("option", { name: "Apricot" }));
   expect(active()).toBe("Apricot");
-  fireEvent.click(screen.getByRole("option", { name: "Apricot" }));
+  await fireEvent.click(screen.getByRole("option", { name: "Apricot" }));
   expect(onValueChange).toHaveBeenLastCalledWith("apricot");
   expect(field().value).toBe("Apricot");
 });
 
-test("Escape closes the list and keeps to itself; left without a choice the field goes back to the one it had, and emptied it has none", () => {
+test("Escape closes the list and keeps to itself; left without a choice the field goes back to the one it had, and emptied it has none", async () => {
   const onValueChange = vi.fn();
   const outer = vi.fn();
-  render(
-    <div onKeyDown={outer}>
+  await render(
+    <div onKeydown={outer}>
       <Combobox aria-label="Fruit" items={items} defaultValue="apple" onValueChange={onValueChange} />
     </div>,
   );
   expect(field().value).toBe("Apple");
-  fireEvent.change(field(), { target: { value: "ch" } });
-  const escape = fireEvent.keyDown(field(), { key: "Escape" });
+  await fireEvent.input(field(), { target: { value: "ch" } });
+  const escape = await fireEvent.keyDown(field(), { key: "Escape" });
   expect(escape).toBe(false);
   expect(outer).not.toHaveBeenCalled();
   expect(field().getAttribute("aria-expanded")).toBe("false");
   expect(field().value).toBe("Apple");
   // Closed, Escape is whatever it's in's.
-  fireEvent.keyDown(field(), { key: "Escape" });
+  await fireEvent.keyDown(field(), { key: "Escape" });
   expect(outer).toHaveBeenCalledTimes(1);
 
-  fireEvent.change(field(), { target: { value: "ch" } });
-  fireEvent.blur(field());
+  await fireEvent.input(field(), { target: { value: "ch" } });
+  await fireEvent.blur(field());
   expect(field().value).toBe("Apple");
   expect(onValueChange).not.toHaveBeenCalled();
 
-  fireEvent.change(field(), { target: { value: "" } });
-  fireEvent.blur(field());
+  await fireEvent.input(field(), { target: { value: "" } });
+  await fireEvent.blur(field());
   expect(onValueChange).toHaveBeenLastCalledWith(null);
   expect(field().value).toBe("");
 });
 
-test("its button opens and closes the list, and isn't a stop for Tab; controlled, the field reads as the value it's given", () => {
-  const { rerender } = render(<Combobox aria-label="Fruit" items={items} value="apple" />);
+test("its button opens and closes the list, and isn't a stop for Tab; controlled, the field reads as the value it's given", async () => {
+  const { rerender } = await render(<Combobox aria-label="Fruit" items={items} value="apple" />);
   const toggle = screen.getByRole("button", { name: "Show options" });
   expect(toggle.tabIndex).toBe(-1);
-  fireEvent.click(toggle);
+  await fireEvent.click(toggle);
   expect(field().getAttribute("aria-expanded")).toBe("true");
   expect(document.activeElement).toBe(field());
-  fireEvent.click(toggle);
+  await fireEvent.click(toggle);
   expect(field().getAttribute("aria-expanded")).toBe("false");
 
-  rerender(<Combobox aria-label="Fruit" items={items} value="cherry" />);
+  await rerender(<Combobox aria-label="Fruit" items={items} value="cherry" />);
   expect(field().value).toBe("Cherry");
-  rerender(<Combobox aria-label="Fruit" items={items} value={null} />);
+  await rerender(<Combobox aria-label="Fruit" items={items} value={null} />);
   expect(field().value).toBe("");
 });
 
 test("given a value before its item, the field reads as the choice once the item arrives", async () => {
   const onInputValueChange = vi.fn();
-  const { rerender } = render(<Combobox aria-label="Fruit" items={[]} value="cherry" onInputValueChange={onInputValueChange} />);
+  const { rerender } = await render(<Combobox aria-label="Fruit" items={[]} value="cherry" onInputValueChange={onInputValueChange} />);
   expect(field().value).toBe("");
-  rerender(<Combobox aria-label="Fruit" items={items} value="cherry" onInputValueChange={onInputValueChange} />);
+  await rerender(<Combobox aria-label="Fruit" items={items} value="cherry" onInputValueChange={onInputValueChange} />);
   expect(field().value).toBe("Cherry");
   expect(onInputValueChange).toHaveBeenLastCalledWith("Cherry");
   // And follows the item's label, should it change.
-  rerender(<Combobox aria-label="Fruit" items={[{ value: "cherry", label: "Kirsche" }]} value="cherry" />);
+  await rerender(<Combobox aria-label="Fruit" items={[{ value: "cherry", label: "Kirsche" }]} value="cherry" />);
   expect(field().value).toBe("Kirsche");
 });
 
-test("keys pressed while text is being composed are the input method's", () => {
+test("keys pressed while text is being composed are the input method's", async () => {
   const onValueChange = vi.fn();
-  render(<Combobox aria-label="Fruit" items={items} onValueChange={onValueChange} />);
-  fireEvent.change(field(), { target: { value: "ap" } });
+  await render(<Combobox aria-label="Fruit" items={items} onValueChange={onValueChange} />);
+  await fireEvent.input(field(), { target: { value: "ap" } });
   expect(active()).toBe("Apple");
-  expect(fireEvent.keyDown(field(), { key: "ArrowDown", isComposing: true })).toBe(true);
+  expect(await fireEvent.keyDown(field(), { key: "ArrowDown", isComposing: true })).toBe(true);
   expect(active()).toBe("Apple");
-  expect(fireEvent.keyDown(field(), { key: "Enter", isComposing: true })).toBe(true);
-  expect(fireEvent.keyDown(field(), { key: "Enter", keyCode: 229 })).toBe(true);
+  expect(await fireEvent.keyDown(field(), { key: "Enter", isComposing: true })).toBe(true);
+  expect(await fireEvent.keyDown(field(), { key: "Enter", keyCode: 229 })).toBe(true);
   expect(onValueChange).not.toHaveBeenCalled();
   expect(field().value).toBe("ap");
-  fireEvent.keyDown(field(), { key: "Enter" });
+  await fireEvent.keyDown(field(), { key: "Enter" });
   expect(onValueChange).toHaveBeenLastCalledWith("apple");
 });
 
 test("a form's reset puts it back to the value it started with", async () => {
   const onValueChange = vi.fn();
-  render(
+  await render(
     <form>
       <Combobox aria-label="Fruit" name="fruit" items={items} defaultValue="apple" onValueChange={onValueChange} />
       <button type="reset">Reset</button>
     </form>,
   );
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
-  fireEvent.click(screen.getByRole("option", { name: "Cherry" }));
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.click(screen.getByRole("option", { name: "Cherry" }));
   expect(field().value).toBe("Cherry");
-  fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+  await fireEvent.click(screen.getByRole("button", { name: "Reset" }));
   await settle();
   expect(field().value).toBe("Apple");
   expect(document.querySelector<HTMLInputElement>('input[name="fruit"]')!.value).toBe("apple");
   expect(onValueChange).toHaveBeenLastCalledWith("apple");
 });
 
-test("the active option is lit by a plate that moves to it, as a menu's, and unlit with nothing active", () => {
+test("the active option is lit by a plate that moves to it, as a menu's, and unlit with nothing active", async () => {
   // jsdom has no layout: each option is 32px tall, under the one before.
   const top = vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
     return this.getAttribute("role") === "option" ? 6 + 32 * [...this.parentElement!.querySelectorAll("[role=option]")].indexOf(this) : 0;
@@ -187,20 +187,20 @@ test("the active option is lit by a plate that moves to it, as a menu's, and unl
   const tall = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
     return this.getAttribute("role") === "option" ? 32 : 0;
   });
-  render(<Combobox aria-label="Fruit" items={items} />);
-  fireEvent.change(field(), { target: { value: "a" } });
+  await render(<Combobox aria-label="Fruit" items={items} />);
+  await fireEvent.input(field(), { target: { value: "a" } });
   const plate = screen.getByRole("listbox").querySelector<HTMLElement>(".lg-menu-plate")!;
   expect(plate.getAttribute("aria-hidden")).toBe("true");
   // The first lights up in place, on the first of what's listed.
   expect(active()).toBe("Apple");
   expect([plate.style.opacity, plate.style.transform, plate.style.height]).toEqual(["1", "translateY(6px)", "32px"]);
 
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
   expect(active()).toBe("Apricot");
   expect(plate.style.transform).toBe("translateY(38px)");
 
   // Nothing matches: nothing is active, and the plate is gone.
-  fireEvent.change(field(), { target: { value: "zzz" } });
+  await fireEvent.input(field(), { target: { value: "zzz" } });
   expect(active()).toBeNull();
   expect(plate.style.opacity).toBe("0");
   top.mockRestore();
@@ -216,7 +216,7 @@ async function ahead(): Promise<HTMLElement> {
 }
 
 test("its list is drawn once ahead of its first opening, out of sight and out of reach", async () => {
-  render(<Combobox aria-label="Fruit" items={items} />);
+  await render(<Combobox aria-label="Fruit" items={items} />);
   expect(document.querySelector(".lg-combobox-card")).toBeNull();
 
   const card = await ahead();
@@ -231,9 +231,9 @@ test("its list is drawn once ahead of its first opening, out of sight and out of
 });
 
 test("it opens as usual while its list is being drawn ahead", async () => {
-  render(<Combobox aria-label="Fruit" items={items} />);
+  await render(<Combobox aria-label="Fruit" items={items} />);
   expect((await ahead()).dataset.phase).toBe("ahead");
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
 
   const card = document.querySelector<HTMLElement>(".lg-combobox-card")!;
   expect(card.dataset.phase).toBe("open");
@@ -245,23 +245,23 @@ test("it opens as usual while its list is being drawn ahead", async () => {
 });
 
 test("it closes all the same when the first frame of its closing finds no time has passed", async () => {
-  render(<Combobox aria-label="Fruit" items={items} />);
+  await render(<Combobox aria-label="Fruit" items={items} />);
   await act(() => vi.runAllTimersAsync());
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
   await settle();
 
   // A browser may hand a frame the very time the spring was set at, or one before it.
   const now = vi.spyOn(performance, "now").mockReturnValue(performance.now() + 1000);
-  fireEvent.keyDown(field(), { key: "Escape" });
+  await fireEvent.keyDown(field(), { key: "Escape" });
   now.mockRestore();
   await settle();
   expect(document.querySelector(".lg-combobox-card")).toBeNull();
 });
 
 test("it comes out of the field as one, its glass faint and it and what it lists at one scale, and ends whole and its own size", async () => {
-  render(<Combobox aria-label="Fruit" items={items} />);
+  await render(<Combobox aria-label="Fruit" items={items} />);
   await act(() => vi.runAllTimersAsync());
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  await fireEvent.keyDown(field(), { key: "ArrowDown" });
 
   const surface = document.querySelector<HTMLElement>(".lg-combobox-card > .lg-menu-surface")!;
   const list = document.querySelector<HTMLElement>(".lg-combobox-list")!;

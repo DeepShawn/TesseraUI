@@ -6,12 +6,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
   type ReactNode,
-  type RefAttributes,
-  type RefObject,
-} from "react";
+  type RefObject, bind, component } from "./internal/hooks";
 
 import { cx } from "./internal/cx";
 import { AHEAD, hide, lock, useAhead } from "./internal/modal";
@@ -44,7 +41,7 @@ export interface Latest {
   drawn(): void;
 }
 
-export function Card({
+export const Card = component("LgCard", {}, function Card({
   dialog,
   latest,
   ahead,
@@ -59,7 +56,7 @@ export function Card({
   open: boolean;
   className?: string;
   children: ReactNode;
-}): ReactNode {
+}) {
   const cardRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const shown = useRef<((open: boolean) => void) | null>(null);
@@ -155,22 +152,19 @@ export function Card({
 
   return (
     <>
-      <div ref={scrimRef} className="lg-dialog-scrim" />
-      <div ref={cardRef} className={cx("lg-glass lg-dialog-card", className)}>
+      <div ref={bind(scrimRef)} class="lg-dialog-scrim" />
+      <div ref={bind(cardRef)} class={cx("lg-glass lg-dialog-card", className)}>
         {children}
       </div>
     </>
   );
-}
+});
 
 /**
  * A card of glass in the middle of the window that asks or says one thing,
  * as a macOS alert does, and holds the page until it's answered.
  */
-export const Dialog: ForwardRefExoticComponent<DialogProps & RefAttributes<HTMLDialogElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDialogElement,
-  DialogProps
->(function Dialog(
+export const Dialog = /* @__PURE__ */ forwardRef<DialogProps, HTMLDialogElement>("LgDialog", { props: ["title", "description", "actions"], booleans: ["open", "defaultOpen", "dismissible"], models: {open: "onOpenChange"} }, function Dialog(
   { open: controlled, defaultOpen = false, onOpenChange, title, description, actions, dismissible = true, children, className, ...props },
   forwardedRef,
 ) {
@@ -198,28 +192,28 @@ export const Dialog: ForwardRefExoticComponent<DialogProps & RefAttributes<HTMLD
 
   return (
     <dialog
-      ref={ref}
+      ref={bind(ref)}
       role={dismissible ? undefined : "alertdialog"}
       aria-labelledby={title == null ? undefined : `${id}-title`}
       aria-describedby={description == null ? undefined : `${id}-description`}
-      className={cx("lg-dialog", className)}
+      class={cx("lg-dialog", className)}
       {...props}
     >
       {ahead && <Card key="ahead" dialog={ref} latest={latest} ahead open={false} children={null} />}
       {shown && (
         <Card key="shown" dialog={ref} latest={latest} ahead={false} open={open}>
           {title != null && (
-            <h2 id={`${id}-title`} className="lg-dialog-title">
+            <h2 id={`${id}-title`} class="lg-dialog-title">
               {title}
             </h2>
           )}
           {description != null && (
-            <p id={`${id}-description`} className="lg-dialog-description">
+            <p id={`${id}-description`} class="lg-dialog-description">
               {description}
             </p>
           )}
           {children}
-          {actions != null && <div className="lg-dialog-actions">{actions}</div>}
+          {actions != null && <div class="lg-dialog-actions">{actions}</div>}
         </Card>
       )}
     </dialog>

@@ -3,11 +3,8 @@ import {
   useEffect,
   useRef,
   useState,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type ReactNode,
-  type RefAttributes,
-} from "react";
+  type ReactNode, bind } from "./internal/hooks";
 
 import { Button } from "./button";
 import { cx } from "./internal/cx";
@@ -57,10 +54,7 @@ const ellipsis = (
   </svg>
 );
 
-export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  MenuProps
->(function Menu({ items, "aria-label": label, icon = ellipsis, align = "end", className, ...props }, ref) {
+export const Menu = /* @__PURE__ */ forwardRef<MenuProps, HTMLDivElement>("LgMenu", { props: ["items", "aria-label", "icon", "align"] }, function Menu({ items, "aria-label": label, icon = ellipsis, align = "end", className, ...props }, ref) {
   const [phase, setPhase] = useState<Phase>("closed");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -267,9 +261,9 @@ export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivEl
   const open = phase === "open";
 
   return (
-    <div ref={ref} className={cx("lg-menu", className)} {...props}>
+    <div ref={bind(ref)} class={cx("lg-menu", className)} {...props}>
       <Button
-        ref={triggerRef}
+        ref={bind(triggerRef)}
         icon={icon}
         aria-label={label}
         aria-haspopup="menu"
@@ -278,20 +272,20 @@ export const Menu: ForwardRefExoticComponent<MenuProps & RefAttributes<HTMLDivEl
       />
       {mounted ? (
         <div
-          ref={cardRef}
+          ref={bind(cardRef)}
           role="menu"
           aria-label={label}
           aria-hidden={ahead || undefined}
-          className="lg-menu-card"
+          class="lg-menu-card"
           data-phase={phase}
           data-lg-extent=""
           data-align={align}
         >
           <Surface at={surfaceRef} />
-          <span ref={glyphRef} className="lg-menu-glyph" aria-hidden>
+          <span ref={bind(glyphRef)} class="lg-menu-glyph" aria-hidden>
             {icon}
           </span>
-          <div ref={contentRef} role="none" className="lg-menu-content">
+          <div ref={bind(contentRef)} role="none" class="lg-menu-content">
             <Rows items={items} plate={plateRef} />
           </div>
         </div>

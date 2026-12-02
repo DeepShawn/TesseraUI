@@ -3,13 +3,10 @@ import {
   isValidElement,
   useImperativeHandle,
   useRef,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type JSX,
+
   type KeyboardEvent,
-  type ReactNode,
-  type RefAttributes,
-} from "react";
+  type ReactNode, bind, component } from "./internal/hooks";
 
 import { cx } from "./internal/cx";
 import { usePress } from "./internal/press";
@@ -52,14 +49,11 @@ export interface ToolbarTitleProps extends Omit<HTMLAttributes<HTMLDivElement>, 
  * smaller line under it if there's more to say. Too long for the room it has,
  * it's cut short.
  */
-export const ToolbarTitle: ForwardRefExoticComponent<ToolbarTitleProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  ToolbarTitleProps
->(function ToolbarTitle({ title, subtitle, className, ...props }, ref) {
+export const ToolbarTitle = /* @__PURE__ */ forwardRef<ToolbarTitleProps, HTMLDivElement>("LgToolbarTitle", { props: ["title", "subtitle"] }, function ToolbarTitle({ title, subtitle, className, ...props }, ref) {
   return (
-    <div ref={ref} className={cx("lg-toolbar-title", className)} {...props}>
-      <span className="lg-toolbar-title-text">{title}</span>
-      {subtitle != null && subtitle !== false && <span className="lg-toolbar-subtitle">{subtitle}</span>}
+    <div ref={bind(ref)} class={cx("lg-toolbar-title", className)} {...props}>
+      <span class="lg-toolbar-title-text">{title}</span>
+      {subtitle != null && subtitle !== false && <span class="lg-toolbar-subtitle">{subtitle}</span>}
     </div>
   );
 });
@@ -67,12 +61,12 @@ export const ToolbarTitle: ForwardRefExoticComponent<ToolbarTitleProps & RefAttr
 const isGroup = (entry: ToolbarEntry): entry is ToolbarItem[] =>
   Array.isArray(entry) && entry.every((item) => item != null && typeof item === "object" && !isValidElement(item) && "label" in item);
 
-function Group({ items }: { items: ToolbarItem[] }) {
+const Group = component("LgGroup", {}, function Group({ items }: { items: ToolbarItem[] }) {
   const ref = useRef<HTMLDivElement>(null);
   usePress(ref);
   useRefraction(ref);
   return (
-    <div ref={ref} role="group" className="lg-glass lg-toolbar-group">
+    <div ref={bind(ref)} role="group" class="lg-glass lg-toolbar-group">
       {items.map((item, index) => {
         const shared = {
           className: "lg-toolbar-item",
@@ -89,16 +83,13 @@ function Group({ items }: { items: ToolbarItem[] }) {
       })}
     </div>
   );
-}
+});
 
 /**
  * The bar across the top of a window, as on macOS: its buttons gathered into
  * groups that each float on their own piece of glass.
  */
-export const Toolbar: ForwardRefExoticComponent<ToolbarProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  ToolbarProps
->(function Toolbar({ items, className, onKeyDown, ...props }, forwardedRef) {
+export const Toolbar = /* @__PURE__ */ forwardRef<ToolbarProps, HTMLDivElement>("LgToolbar", { props: ["items"] }, function Toolbar({ items, className, onKeydown, ...props }, forwardedRef) {
   const ref = useRef<HTMLDivElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current!);
 
@@ -106,7 +97,7 @@ export const Toolbar: ForwardRefExoticComponent<ToolbarProps & RefAttributes<HTM
   // between them too, as in any toolbar. Fields and controls with arrows of
   // their own keep them.
   const step = (event: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(event);
+    onKeydown?.(event);
     if (event.defaultPrevented || !(event.target as Element).matches(".lg-toolbar-item")) return;
     // Towards the end of the line, which on a right-to-left page is the left.
     const forward = getComputedStyle(ref.current!).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
@@ -123,19 +114,19 @@ export const Toolbar: ForwardRefExoticComponent<ToolbarProps & RefAttributes<HTM
 
   return (
     <div
-      ref={ref}
+      ref={bind(ref)}
       role="toolbar"
-      className={cx("lg-toolbar", className)}
-      onKeyDown={step}
+      class={cx("lg-toolbar", className)}
+      onKeydown={step}
       {...props}
     >
       {items.map((entry, index) =>
         entry === "spacer" ? (
-          <span key={index} className="lg-toolbar-spacer" />
+          <span key={index} class="lg-toolbar-spacer" />
         ) : isGroup(entry) ? (
           <Group key={index} items={entry} />
         ) : (
-          <div key={index} className="lg-toolbar-slot">
+          <div key={index} class="lg-toolbar-slot">
             {entry}
           </div>
         ),

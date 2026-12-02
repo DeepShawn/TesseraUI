@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect } from "react";
+import { type ReactNode, type RefObject, useEffect, component } from "./hooks";
 import { boxUnits } from "./lens";
 import { container, svg } from "./svg";
 
@@ -115,7 +115,7 @@ export function soften(id: string, foot = false): { filter: SVGElement; fit(band
  * over its bottom. Rendered after the view, inside the `.lg-scroll` around
  * it.
  */
-export function ScrollEdges({ view, bar = false, foot = false }: { view: RefObject<HTMLElement | null>; bar?: boolean; foot?: boolean }): ReactNode {
+export const ScrollEdges = component("LgScrollEdges", {}, function ScrollEdges({ view, bar = false, foot = false }: { view: RefObject<HTMLElement | null>; bar?: boolean; foot?: boolean }) {
   useEffect(() => {
     const element = view.current;
     const around = element?.parentElement;
@@ -241,23 +241,23 @@ export function ScrollEdges({ view, bar = false, foot = false }: { view: RefObje
 
   return (
     <>
-      <div className="lg-scroll-edge" data-bar={bar ? "" : undefined} aria-hidden="true">
+      <div class="lg-scroll-edge" data-bar={bar ? "" : undefined} aria-hidden="true">
         <i />
         <i />
         <i />
         <i />
       </div>
       {foot ? (
-        <div className="lg-scroll-edge" data-foot="" aria-hidden="true">
+        <div class="lg-scroll-edge" data-foot="" aria-hidden="true">
           <i />
           <i />
           <i />
           <i />
         </div>
       ) : null}
-      <div className="lg-scroller" aria-hidden="true" tabIndex={-1}>
+      <div class="lg-scroller" aria-hidden="true" tabIndex={-1}>
         <i />
       </div>
     </>
   );
-}
+});

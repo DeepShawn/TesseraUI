@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "./utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Dialog } from "../src";
@@ -12,48 +12,48 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const settle = () => act(() => vi.advanceTimersByTimeAsync(2000));
+const settle = async () => await act(() => vi.advanceTimersByTimeAsync(2000));
 const dialog = () => document.querySelector<HTMLDialogElement>("dialog.lg-dialog")!;
 
 test("closed, it holds nothing; open, it's a modal dialog named and described by what it says", async () => {
-  const { rerender } = render(<Dialog title="Delete?" description="You can't undo this." actions={<button>Delete</button>} />);
+  const { rerender } = await render(<Dialog title="Delete?" description="You can't undo this." actions={<button>Delete</button>} />);
   expect(dialog().open).toBe(false);
   expect(screen.queryByText("Delete?")).toBeNull();
 
-  rerender(<Dialog open title="Delete?" description="You can't undo this." actions={<button>Delete</button>} />);
+  await rerender(<Dialog open title="Delete?" description="You can't undo this." actions={<button>Delete</button>} />);
   expect(dialog().open).toBe(true);
   expect(screen.getByRole("dialog", { name: "Delete?", description: "You can't undo this." })).toBe(dialog());
   expect(screen.getByRole("button", { name: "Delete" }).parentElement!.className).toBe("lg-dialog-actions");
   expect(document.documentElement.style.overflow).toBe("hidden");
 
-  rerender(<Dialog open={false} title="Delete?" />);
+  await rerender(<Dialog open={false} title="Delete?" />);
   await settle();
   expect(dialog().open).toBe(false);
   expect(screen.queryByText("Delete?")).toBeNull();
   expect(document.documentElement.style.overflow).toBe("");
 });
 
-test("Escape and a press outside ask it to close; one that isn't dismissible is an alert that neither closes", () => {
+test("Escape and a press outside ask it to close; one that isn't dismissible is an alert that neither closes", async () => {
   const onOpenChange = vi.fn();
-  const { rerender } = render(<Dialog open onOpenChange={onOpenChange} title="Delete?" />);
+  const { rerender } = await render(<Dialog open onOpenChange={onOpenChange} title="Delete?" />);
   const escape = new Event("cancel", { cancelable: true });
-  act(() => void dialog().dispatchEvent(escape));
+  await act(() => void dialog().dispatchEvent(escape));
   expect(escape.defaultPrevented).toBe(true);
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
-  fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
+  await fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
   expect(onOpenChange).toHaveBeenCalledTimes(2);
 
-  rerender(<Dialog open onOpenChange={onOpenChange} title="Delete?" dismissible={false} />);
+  await rerender(<Dialog open onOpenChange={onOpenChange} title="Delete?" dismissible={false} />);
   expect(screen.getByRole("alertdialog", { name: "Delete?" })).toBe(dialog());
-  act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
-  fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
+  await act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
+  await fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
   expect(onOpenChange).toHaveBeenCalledTimes(2);
 });
 
 test("uncontrolled, it closes itself and leaves once it has shrunk away", async () => {
-  render(<Dialog defaultOpen title="Saved" />);
+  await render(<Dialog defaultOpen title="Saved" />);
   await settle();
-  fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
+  await fireEvent.click(document.querySelector(".lg-dialog-scrim")!);
   expect(screen.getByText("Saved")).toBeTruthy();
   await settle();
   expect(dialog().open).toBe(false);
@@ -61,7 +61,7 @@ test("uncontrolled, it closes itself and leaves once it has shrunk away", async 
 });
 
 test("its first opening is drawn ahead on an empty card that can't be seen or reached", async () => {
-  render(<Dialog title="Delete?" actions={<button>Delete</button>} />);
+  await render(<Dialog title="Delete?" actions={<button>Delete</button>} />);
   let drawn = 0;
   for (let i = 0; i < 60; i++) {
     await act(() => vi.advanceTimersByTimeAsync(20));

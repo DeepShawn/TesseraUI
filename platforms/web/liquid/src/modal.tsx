@@ -2,19 +2,17 @@ import {
   Children,
   createContext,
   forwardRef,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
   isValidElement,
-  type ReactElement,
+  childrenOf,
+  type VNode,
   type ReactNode,
-  type RefAttributes,
   type RefObject,
   useContext,
   useId,
   useImperativeHandle,
   useRef,
-  useState,
-} from "react";
+  useState, bind } from "./internal/hooks";
 import { Button, type ButtonProps } from "./button";
 import { Card, type Latest } from "./dialog";
 import { cx } from "./internal/cx";
@@ -62,52 +60,40 @@ function useModal(part: string): Within {
 }
 
 /** The bar across its top, which what it holds scrolls under: a `ModalTitle`, a `ModalClose`, a `ModalAction`. */
-export const ModalHeader: ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  HTMLAttributes<HTMLDivElement>
->(function ModalHeader({ className, ...props }, ref) {
-  return <div ref={ref} className={cx("lg-sheet-bar lg-modal-bar", className)} {...props} />;
+export const ModalHeader = /* @__PURE__ */ forwardRef<HTMLAttributes<HTMLDivElement>, HTMLDivElement>("LgModalHeader", {}, function ModalHeader({ className, ...props }, ref) {
+  return <div ref={bind(ref)} class={cx("lg-sheet-bar lg-modal-bar", className)} {...props} />;
 });
 
 /** What it's for, in the middle of its header. Names the modal. */
-export const ModalTitle: ForwardRefExoticComponent<HTMLAttributes<HTMLHeadingElement> & RefAttributes<HTMLHeadingElement>> = /* @__PURE__ */ forwardRef<
-  HTMLHeadingElement,
-  HTMLAttributes<HTMLHeadingElement>
->(function ModalTitle({ className, ...props }, ref) {
+export const ModalTitle = /* @__PURE__ */ forwardRef<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>("LgModalTitle", {}, function ModalTitle({ className, ...props }, ref) {
   const modal = useModal("ModalTitle");
-  return <h2 ref={ref} id={modal.title} className={cx("lg-sheet-title", className)} {...props} />;
+  return <h2 ref={bind(ref)} id={modal.title} class={cx("lg-sheet-title", className)} {...props} />;
 });
 
 /** What sits in its header's far corner, as a Done button does. A close button beside it takes the other corner. */
-export const ModalAction: ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  HTMLAttributes<HTMLDivElement>
->(function ModalAction({ className, ...props }, ref) {
-  return <div ref={ref} className={cx("lg-sheet-action", className)} {...props} />;
+export const ModalAction = /* @__PURE__ */ forwardRef<HTMLAttributes<HTMLDivElement>, HTMLDivElement>("LgModalAction", {}, function ModalAction({ className, ...props }, ref) {
+  return <div ref={bind(ref)} class={cx("lg-sheet-action", className)} {...props} />;
 });
 
 /** A button that closes it. With nothing in it, the cross for its header's corner; with a label, a button as any other. */
-export const ModalClose: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>> = /* @__PURE__ */ forwardRef<
-  HTMLButtonElement,
-  ButtonProps
->(function ModalClose({ className, children, icon, onClick, ...props }, ref) {
+export const ModalClose = /* @__PURE__ */ forwardRef<ButtonProps, HTMLButtonElement>("LgModalClose", {  }, function ModalClose({ className, children, icon, onClick, ...props }, ref) {
   const modal = useModal("ModalClose");
   const cross = children == null && icon == null;
   return (
     <Button
-      ref={ref}
-      className={cx(cross && "lg-sheet-close", className)}
+      ref={bind(ref)}
+      class={cx(cross && "lg-sheet-close", className)}
       aria-label={cross ? "Close" : undefined}
       icon={
         cross ? (
-          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
             <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
           </svg>
         ) : (
           icon
         )
       }
-      onClick={(event) => {
+      onClick={(event: MouseEvent) => {
         onClick?.(event);
         if (!event.defaultPrevented) modal.close();
       }}
@@ -119,26 +105,20 @@ export const ModalClose: ForwardRefExoticComponent<ButtonProps & RefAttributes<H
 });
 
 /** What it holds, which scrolls under its header when it's taller than the window. */
-export const ModalBody: ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  HTMLAttributes<HTMLDivElement>
->(function ModalBody({ className, ...props }, ref) {
+export const ModalBody = /* @__PURE__ */ forwardRef<HTMLAttributes<HTMLDivElement>, HTMLDivElement>("LgModalBody", {}, function ModalBody({ className, ...props }, ref) {
   const modal = useModal("ModalBody");
   useImperativeHandle(ref, () => modal.body.current!);
   return (
-    <div className="lg-scroll lg-modal-scroll">
-      <div ref={modal.body} className={cx("lg-modal-body", className)} {...props} />
+    <div class="lg-scroll lg-modal-scroll">
+      <div ref={bind(modal.body)} class={cx("lg-modal-body", className)} {...props} />
       <ScrollEdges view={modal.body} bar={modal.bar} />
     </div>
   );
 });
 
 /** The buttons along its bottom edge, the one to press last. */
-export const ModalFooter: ForwardRefExoticComponent<HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  HTMLAttributes<HTMLDivElement>
->(function ModalFooter({ className, ...props }, ref) {
-  return <div ref={ref} className={cx("lg-modal-footer", className)} {...props} />;
+export const ModalFooter = /* @__PURE__ */ forwardRef<HTMLAttributes<HTMLDivElement>, HTMLDivElement>("LgModalFooter", {}, function ModalFooter({ className, ...props }, ref) {
+  return <div ref={bind(ref)} class={cx("lg-modal-footer", className)} {...props} />;
 });
 
 interface ModalParts {
@@ -150,15 +130,15 @@ interface ModalParts {
   Footer: typeof ModalFooter;
 }
 
-const part = (node: ReactNode, type: unknown): node is ReactElement<{ children?: ReactNode }> => isValidElement(node) && node.type === type;
+const part = (node: ReactNode, type: unknown): node is VNode => isValidElement(node) && node.type === type;
 
 /**
  * A panel of glass in the middle of the window for whatever a page needs to
  * ask for at length, as a form: it holds the page until it's closed, and
  * what it holds scrolls when it's taller than the window.
  */
-export const Modal: ForwardRefExoticComponent<ModalProps & RefAttributes<HTMLDialogElement>> & ModalParts = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDialogElement, ModalProps>(function Modal(
+export const Modal: ReturnType<typeof forwardRef<ModalProps, HTMLDialogElement>> & ModalParts = /* @__PURE__ */ Object.assign(
+  forwardRef<ModalProps, HTMLDialogElement>("LgModal", { props: ["title", "action", "footer", "size"], booleans: ["defaultOpen", "closeButton", "dismissible"], models: { open: "onOpenChange" } }, function Modal(
   {
     open: controlled,
     defaultOpen = false,
@@ -214,7 +194,7 @@ export const Modal: ForwardRefExoticComponent<ModalProps & RefAttributes<HTMLDia
   const body = held.find((node) => part(node, ModalBody)) ?? (
     <ModalBody>{held.filter((node) => !part(node, ModalHeader) && !part(node, ModalFooter))}</ModalBody>
   );
-  const named = part(header, ModalHeader) && Children.toArray(header.props.children).some((node) => part(node, ModalTitle));
+  const named = part(header, ModalHeader) && Children.toArray(childrenOf(header)).some((node) => part(node, ModalTitle));
   const within: Within = {
     title: `${id}-title`,
     body: bodyRef,
@@ -224,19 +204,19 @@ export const Modal: ForwardRefExoticComponent<ModalProps & RefAttributes<HTMLDia
 
   return (
     <dialog
-      ref={ref}
+      ref={bind(ref)}
       aria-labelledby={!named || props["aria-label"] != null ? undefined : within.title}
-      className={cx("lg-dialog lg-modal", className)}
+      class={cx("lg-dialog lg-modal", className)}
       data-size={size}
       {...props}
     >
       {ahead && (
-        <Card key="ahead" dialog={ref} latest={latest} ahead open={false} className="lg-modal-card">
-          <span className="lg-ahead-thumb" aria-hidden="true" />
+        <Card key="ahead" dialog={ref} latest={latest} ahead open={false} class="lg-modal-card">
+          <span class="lg-ahead-thumb" aria-hidden="true" />
         </Card>
       )}
       {shown && (
-        <Card key="shown" dialog={ref} latest={latest} ahead={false} open={open} className="lg-modal-card">
+        <Card key="shown" dialog={ref} latest={latest} ahead={false} open={open} class="lg-modal-card">
           <ModalContext.Provider value={within}>
             {/* The bar comes last though it's drawn first, as a sheet's: focus goes to what the modal holds. */}
             {body}

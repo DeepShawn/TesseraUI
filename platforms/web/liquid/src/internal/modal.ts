@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "./hooks";
 
 import { quiet, unseen } from "./lens";
 import { rehearsing } from "./refraction";

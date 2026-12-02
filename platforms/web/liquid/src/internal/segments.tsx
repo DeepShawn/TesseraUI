@@ -11,12 +11,9 @@ import {
   useRef,
   type CSSProperties,
   type ElementType,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type JSX,
-  type ReactNode,
-  type RefAttributes,
-} from "react";
+
+  type ReactNode, bind } from "./hooks";
 
 import { useControllable } from "./controllable";
 import { cx } from "./cx";
@@ -243,7 +240,7 @@ function attach(
     backdrop?.refit();
   };
 
-  const onPointerDown = (event: PointerEvent) => {
+  const onPointerdown = (event: PointerEvent) => {
     const tab = (event.target as Element).closest<HTMLElement>(".lg-tab");
     if (!event.isPrimary || event.button !== 0 || gesture || !tab) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -270,7 +267,7 @@ function attach(
     shown = true;
   };
 
-  const onPointerMove = (event: PointerEvent) => {
+  const onPointermove = (event: PointerEvent) => {
     if (event.pointerId !== gesture?.id) return;
     if (!gesture.moved && Math.abs(event.clientX - gesture.x) > 6) {
       gesture.moved = true;
@@ -309,7 +306,7 @@ function attach(
 
   // A quick swipe that starts on the bar still scrolls the page, but a press
   // that has rested there, or a drag already under way, keeps the touch.
-  const onTouchMove = (event: TouchEvent) => {
+  const onTouchmove = (event: TouchEvent) => {
     if (gesture && event.cancelable && held(gesture.at, gesture.moved)) event.preventDefault();
   };
 
@@ -329,7 +326,7 @@ function attach(
     select(index);
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeydown = (event: KeyboardEvent) => {
     const tab = (event.target as Element).closest<HTMLElement>(".lg-tab");
     if (!tab || tab instanceof HTMLAnchorElement || !keys.includes(event.key)) return;
     event.preventDefault();
@@ -360,15 +357,15 @@ function attach(
 
   measure();
   bar.dataset.ready = "";
-  bar.addEventListener("pointerdown", onPointerDown);
+  bar.addEventListener("pointerdown", onPointerdown);
   // A mouse isn't captured until it has moved, so follow it past the bar.
-  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointermove", onPointermove);
   window.addEventListener("pointerup", onPointerEnd);
   window.addEventListener("pointercancel", onPointerEnd);
   bar.addEventListener("lostpointercapture", onPointerEnd);
-  bar.addEventListener("touchmove", onTouchMove, { passive: false });
+  bar.addEventListener("touchmove", onTouchmove, { passive: false });
   bar.addEventListener("click", onClick, true);
-  bar.addEventListener("keydown", onKeyDown);
+  bar.addEventListener("keydown", onKeydown);
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("blur", reset);
   observer.observe(bar);
@@ -398,14 +395,14 @@ function attach(
       backdrop?.destroy();
       observer.disconnect();
       for (const key of ["ready", "hidden", "lifted", "refracting", "lensing", "away", "light", "under"]) delete bar.dataset[key];
-      bar.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
+      bar.removeEventListener("pointerdown", onPointerdown);
+      window.removeEventListener("pointermove", onPointermove);
       window.removeEventListener("pointerup", onPointerEnd);
       window.removeEventListener("pointercancel", onPointerEnd);
       bar.removeEventListener("lostpointercapture", onPointerEnd);
-      bar.removeEventListener("touchmove", onTouchMove);
+      bar.removeEventListener("touchmove", onTouchmove);
       bar.removeEventListener("click", onClick, true);
-      bar.removeEventListener("keydown", onKeyDown);
+      bar.removeEventListener("keydown", onKeydown);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("blur", reset);
     },
@@ -474,13 +471,13 @@ function rehearse(bar: HTMLElement, options: LensOptions, bendsBackdrop: boolean
 // A tab's content: its label, under its icon if it has one. A label alone is
 // boxed so it can be centred by its letters rather than its font's line box.
 function content(item: SegmentItem): ReactNode {
-  if (item.icon === undefined) return <span className="lg-tab-text">{item.label}</span>;
+  if (item.icon === undefined) return <span class="lg-tab-text">{item.label}</span>;
   return (
     <>
-      <span className="lg-tab-icon" aria-hidden>
+      <span class="lg-tab-icon" aria-hidden>
         {item.icon}
       </span>
-      <span className="lg-tab-label">{item.label}</span>
+      <span class="lg-tab-label">{item.label}</span>
     </>
   );
 }
@@ -491,17 +488,14 @@ function content(item: SegmentItem): ReactNode {
  * lens while held: a tab bar's, over glass, or a segmented control's, a thumb
  * on a track. Only TabBar and SegmentedControl use it.
  */
-export const Segments: ForwardRefExoticComponent<SegmentsProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  SegmentsProps
->(function Segments(
+export const Segments = /* @__PURE__ */ forwardRef<SegmentsProps, HTMLDivElement>("LgSegments", { props: ["kind", "items", "defaultValue", "link"], models: {value: "onValueChange"} }, function Segments(
   {
   kind,
   items,
   value: valueProp,
   defaultValue = null,
   onValueChange,
-  link: Link = "a",
+  link = "a",
   className,
   style,
   ...props
@@ -509,6 +503,8 @@ export const Segments: ForwardRefExoticComponent<SegmentsProps & RefAttributes<H
   forwardedRef,
 ) {
   const segmented = kind === "segmented";
+  // A tab with an href renders as this: an anchor, or a router's link component.
+  const Link = link as any;
   const barRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(forwardedRef, () => barRef.current!);
   const glassRef = useRef<HTMLSpanElement>(null);
@@ -570,62 +566,62 @@ export const Segments: ForwardRefExoticComponent<SegmentsProps & RefAttributes<H
 
   return (
     <div
-      ref={barRef}
+      ref={bind(barRef)}
       role={segmented ? "radiogroup" : navigation ? "navigation" : "tablist"}
       data-icons={icons ? "" : undefined}
-      className={cx(segmented ? "lg-segmented" : "lg-tab-bar", className)}
+      class={cx(segmented ? "lg-segmented" : "lg-tab-bar", className)}
       style={{ ...style, "--lg-index": Math.max(selected, 0), "--lg-tabs": items.length } as CSSProperties}
       {...props}
     >
-      <span ref={glassRef} className="lg-glass lg-tab-bar-glass" aria-hidden />
-      {segmented && <span ref={thumbRef} className="lg-segmented-thumb" aria-hidden />}
-      <span ref={labelsRef} className="lg-tab-labels" role="none">
+      <span ref={bind(glassRef)} class="lg-glass lg-tab-bar-glass" aria-hidden />
+      {segmented && <span ref={bind(thumbRef)} class="lg-segmented-thumb" aria-hidden />}
+      <span ref={bind(labelsRef)} class="lg-tab-labels" role="none">
         {items.map((item, index) =>
           item.href !== undefined ? (
             <Link
               key={item.value}
               href={item.href}
-              className="lg-tab"
+              class="lg-tab"
               data-selected={index === selected ? "" : undefined}
               aria-current={index === selected ? "page" : undefined}
               draggable={false}
             >
-              <span className="lg-tab-face">{content(item)}</span>
+              <span class="lg-tab-face">{content(item)}</span>
             </Link>
           ) : (
             <button
               key={item.value}
               type="button"
               role={segmented ? "radio" : "tab"}
-              className="lg-tab"
+              class="lg-tab"
               data-selected={index === selected ? "" : undefined}
               aria-selected={segmented ? undefined : index === selected}
               aria-checked={segmented ? index === selected : undefined}
               tabIndex={index === selected || (selected < 0 && index === 0) ? 0 : -1}
             >
-              <span className="lg-tab-face">{content(item)}</span>
+              <span class="lg-tab-face">{content(item)}</span>
             </button>
           ),
         )}
       </span>
-      <span ref={lensedRef} className="lg-tab-labels lg-tab-lensed" aria-hidden>
+      <span ref={bind(lensedRef)} class="lg-tab-labels lg-tab-lensed" aria-hidden>
         {items.map((item, index) => (
-          <span key={item.value} className="lg-tab-copy" data-selected={index === selected ? "" : undefined}>
+          <span key={item.value} class="lg-tab-copy" data-selected={index === selected ? "" : undefined}>
             {content(item)}
           </span>
         ))}
       </span>
-      <span ref={tintRef} className="lg-tab-tint" aria-hidden>
-        <span ref={rowRef} className="lg-tab-row">
+      <span ref={bind(tintRef)} class="lg-tab-tint" aria-hidden>
+        <span ref={bind(rowRef)} class="lg-tab-row">
           {items.map((item) => (
-            <span key={item.value} className="lg-tab-copy">
+            <span key={item.value} class="lg-tab-copy">
               {content(item)}
             </span>
           ))}
         </span>
       </span>
-      <span ref={lensRef} className="lg-glass lg-tab-lens" aria-hidden>
-        <span className="lg-tab-rim" />
+      <span ref={bind(lensRef)} class="lg-glass lg-tab-lens" aria-hidden>
+        <span class="lg-tab-rim" />
       </span>
     </div>
   );

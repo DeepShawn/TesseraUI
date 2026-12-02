@@ -1,5 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { act, bind, createRef, fireEvent, render, screen } from "./utils";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { SegmentedControl, TabBar } from "../src";
@@ -12,29 +11,29 @@ const items = [
   { value: "month", label: "Month" },
 ];
 
-test("is a group of radios, one checked, chosen by click", () => {
+test("is a group of radios, one checked, chosen by click", async () => {
   const onValueChange = vi.fn();
-  render(<SegmentedControl aria-label="Range" items={items} defaultValue="day" onValueChange={onValueChange} />);
+  await render(<SegmentedControl aria-label="Range" items={items} defaultValue="day" onValueChange={onValueChange} />);
   expect(screen.getByRole("radiogroup", { name: "Range" })).toBeTruthy();
   expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-checked"))).toEqual(["true", "false", "false"]);
 
-  fireEvent.click(screen.getByRole("radio", { name: "Month" }));
+  await fireEvent.click(screen.getByRole("radio", { name: "Month" }));
   expect(onValueChange).toHaveBeenLastCalledWith("month");
   expect(screen.getByRole("radio", { name: "Month" }).getAttribute("aria-checked")).toBe("true");
 });
 
-test("moves the choice with arrow keys, keeping one segment in the tab order", () => {
-  render(<SegmentedControl aria-label="Range" items={items} defaultValue="week" />);
+test("moves the choice with arrow keys, keeping one segment in the tab order", async () => {
+  await render(<SegmentedControl aria-label="Range" items={items} defaultValue="week" />);
   expect(screen.getAllByRole("radio").map((radio) => radio.tabIndex)).toEqual([-1, 0, -1]);
 
-  fireEvent.keyDown(screen.getByRole("radio", { name: "Week" }), { key: "ArrowRight" });
+  await fireEvent.keyDown(screen.getByRole("radio", { name: "Week" }), { key: "ArrowRight" });
   expect(screen.getByRole("radio", { name: "Month" }).getAttribute("aria-checked")).toBe("true");
   expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Month" }));
   expect(screen.getAllByRole("radio").map((radio) => radio.tabIndex)).toEqual([-1, -1, 0]);
 });
 
-test("sits on the tab bar's glass, with a thumb a tab bar doesn't have", () => {
-  const { container } = render(
+test("sits on the tab bar's glass, with a thumb a tab bar doesn't have", async () => {
+  const { container } = await render(
     <>
       <SegmentedControl aria-label="Range" items={items} defaultValue="day" />
       <TabBar aria-label="Tabs" items={items} defaultValue="day" />
@@ -48,15 +47,15 @@ test("sits on the tab bar's glass, with a thumb a tab bar doesn't have", () => {
   expect(bar.querySelector(".lg-segmented-thumb")).toBeNull();
 });
 
-test("boxes each label, and its copies, to centre it by its letters", () => {
-  const { container } = render(<SegmentedControl aria-label="Range" items={items} defaultValue="day" />);
+test("boxes each label, and its copies, to centre it by its letters", async () => {
+  const { container } = await render(<SegmentedControl aria-label="Range" items={items} defaultValue="day" />);
   // The label, the lens's copy and the tint's copy: the same box, so they line up.
   expect(container.querySelectorAll(".lg-tab-text")).toHaveLength(items.length * 3);
   expect(screen.getByRole("radio", { name: "Week" }).querySelector(".lg-tab-text")!.textContent).toBe("Week");
 });
 
 test("held, the thumb lifts with the lens, and the tint's labels stay in line through its inset", async () => {
-  render(<SegmentedControl aria-label="Range" items={items} defaultValue="week" />);
+  await render(<SegmentedControl aria-label="Range" items={items} defaultValue="week" />);
   const control = screen.getByRole("radiogroup");
   const thumb = control.querySelector<HTMLElement>(".lg-segmented-thumb")!;
   const lens = control.querySelector<HTMLElement>(".lg-tab-lens")!;
@@ -72,7 +71,7 @@ test("held, the thumb lifts with the lens, and the tint's labels stay in line th
   vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
   const pointer = { pointerId: 3, pointerType: "touch", isPrimary: true, button: 0, clientX: 126, clientY: 16 };
 
-  fireEvent.pointerDown(screen.getByRole("radio", { name: "Week" }), pointer);
+  await fireEvent.pointerDown(screen.getByRole("radio", { name: "Week" }), pointer);
   expect(control.hasAttribute("data-lifted")).toBe(true);
   // 80 + 24 wide and 28 + 16 tall.
   expect(lens.style.transform).toBe("translateX(84px) scale(1.3, 1.5714285714285714)");
@@ -84,7 +83,7 @@ test("held, the thumb lifts with the lens, and the tint's labels stay in line th
   expect(tx).toBeCloseTo(-84 + 0.3 * (2 + 40));
   expect(ty).toBeCloseTo((16 / 28) * (2 + 14));
 
-  fireEvent.pointerUp(screen.getByRole("radio", { name: "Week" }), pointer);
+  await fireEvent.pointerUp(screen.getByRole("radio", { name: "Week" }), pointer);
   await act(async () => {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   });
@@ -92,8 +91,8 @@ test("held, the thumb lifts with the lens, and the tint's labels stay in line th
   expect(thumb.style.transform).toBe("translateX(84px) scale(1, 1)");
 });
 
-test("hands its element to a ref", () => {
+test("hands its element to a ref", async () => {
   const ref = createRef<HTMLDivElement>();
-  render(<SegmentedControl ref={ref} items={[{ value: "a", label: "A" }]} defaultValue="a" />);
+  await render(<SegmentedControl ref={bind(ref)} items={[{ value: "a", label: "A" }]} defaultValue="a" />);
   expect(ref.current).toBe(document.querySelector(".lg-segmented"));
 });

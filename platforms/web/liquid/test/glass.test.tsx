@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import type { CSSProperties } from "../src/internal/hooks";
+import { bind, cleanup, createRef, fireEvent, render, screen } from "./utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Button, Glass, SegmentedControl } from "../src";
@@ -81,19 +81,19 @@ const filterOf = (element: HTMLElement) => {
 const marked = () => document.querySelector<HTMLElement>("[data-glisse-backdrop]")!;
 const nextFrame = () => frames.splice(0).forEach((callback) => callback(performance.now()));
 
-test("renders a glass surface and forwards its ref", () => {
+test("renders a glass surface and forwards its ref", async () => {
   const ref = createRef<HTMLDivElement>();
-  render(<Glass ref={ref} className="card" data-testid="glass" />);
+  await render(<Glass ref={bind(ref)} class="card" data-testid="glass" />);
   expect(ref.current?.className).toBe("lg-glass card");
 });
 
 test.each([
   ["Safari", SAFARI, "objectBoundingBox"],
   ["Chromium", CHROME, "userSpaceOnUse"],
-])("in %s, bends the marked content behind the glass with the switch's lens", (_, userAgent, units) => {
+])("in %s, bends the marked content behind the glass with the switch's lens", async (_, userAgent, units) => {
   browse(userAgent);
   boxes = { glass: new DOMRect(40, 40, 200, 100) };
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass">On top</Glass>
@@ -116,10 +116,10 @@ test.each([
   expect(screen.getByText("On top")).toBeTruthy();
 });
 
-test("bends each glass by its own size, reaching in twice the width of its bezel", () => {
+test("bends each glass by its own size, reaching in twice the width of its bezel", async () => {
   browse(CHROME);
   boxes = { wide: new DOMRect(20, 20, 200, 100), small: new DOMRect(250, 200, 80, 40) };
-  render(
+  await render(
     <div>
       <div data-glisse-backdrop />
       <Glass data-testid="wide" />
@@ -137,10 +137,10 @@ test("bends each glass by its own size, reaching in twice the width of its bezel
   expect([image.getAttribute("x"), image.getAttribute("y"), image.getAttribute("width")]).toEqual(["250", "200", "80"]);
 });
 
-test("follows the glass as it moves, under a new filter id each time", () => {
+test("follows the glass as it moves, under a new filter id each time", async () => {
   browse(SAFARI);
   boxes = { glass: new DOMRect(40, 40, 200, 100) };
-  render(
+  await render(
     <div>
       <div data-glisse-backdrop />
       <Glass data-testid="glass" />
@@ -158,10 +158,10 @@ test("follows the glass as it moves, under a new filter id each time", () => {
   expect(filter.querySelector('feImage[result="across-0"]')!.getAttribute("x")).toBe(String(100 / 400));
 });
 
-test("stops bending the content when the glass goes", () => {
+test("stops bending the content when the glass goes", async () => {
   browse(CHROME);
   boxes = { glass: new DOMRect(40, 40, 200, 100) };
-  const { unmount } = render(
+  const { unmount } = await render(
     <div>
       <div data-glisse-backdrop style={{ visibility: "visible" }} />
       <Glass data-testid="glass" />
@@ -182,12 +182,12 @@ test("bends the content a page puts in place of what was behind it", async () =>
       <Glass />
     </div>
   );
-  const { rerender } = render(page("first"));
+  const { rerender } = await render(page("first"));
   const first = screen.getByTestId("first");
   const filter = filterOf(first)!;
   expect(filter).not.toBeNull();
 
-  rerender(page("second"));
+  await rerender(page("second"));
   // The page's change is seen after it, and taken up with the next frame.
   await Promise.resolve();
   nextFrame();
@@ -196,10 +196,10 @@ test("bends the content a page puts in place of what was behind it", async () =>
   expect(filterOf(screen.getByTestId("second"))).not.toBeNull();
 });
 
-test("ignores marked content that isn't behind the glass", () => {
+test("ignores marked content that isn't behind the glass", async () => {
   browse(SAFARI);
   backdrop = new DOMRect(500, 500, 100, 100);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Elsewhere</p>
       <Glass data-testid="glass" />
@@ -208,10 +208,10 @@ test("ignores marked content that isn't behind the glass", () => {
   expect(marked().style.filter).toBe("");
 });
 
-test("ignores marked content the glass reaches past", () => {
+test("ignores marked content the glass reaches past", async () => {
   browse(SAFARI);
   backdrop = new DOMRect(50, 0, 400, 300);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Beside</p>
       <Glass data-testid="glass" />
@@ -220,9 +220,9 @@ test("ignores marked content the glass reaches past", () => {
   expect(marked().style.filter).toBe("");
 });
 
-test("lets go of marked content that scrolls out from under it", () => {
+test("lets go of marked content that scrolls out from under it", async () => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass" />
@@ -230,15 +230,15 @@ test("lets go of marked content that scrolls out from under it", () => {
   );
   expect(marked().style.filter).not.toBe("");
   backdrop = new DOMRect(0, 20, 400, 300);
-  fireEvent.scroll(window);
+  await fireEvent.scroll(window);
   nextFrame();
   expect(marked().style.filter).toBe("");
   expect(screen.getByTestId("glass").style.getPropertyValue("--lg-rim")).not.toBe("");
 });
 
-test("lets go of marked content that shrinks from under it, with nothing scrolled", () => {
+test("lets go of marked content that shrinks from under it, with nothing scrolled", async () => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass" />
@@ -258,9 +258,9 @@ test("lets go of marked content that shrinks from under it, with nothing scrolle
   expect(marked().style.filter).not.toBe("");
 });
 
-test("lets go of marked content it's moved past by the page's layout alone, and takes it again when moved back", () => {
+test("lets go of marked content it's moved past by the page's layout alone, and takes it again when moved back", async () => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass" />
@@ -277,10 +277,10 @@ test("lets go of marked content it's moved past by the page's layout alone, and 
   expect(marked().style.filter).not.toBe("");
 });
 
-test("lets go of marked content when a scroller closes in around it, though neither has moved", () => {
+test("lets go of marked content when a scroller closes in around it, though neither has moved", async () => {
   browse(SAFARI);
   boxes = { scroller: new DOMRect(0, 0, 400, 300) };
-  render(
+  await render(
     <div>
       <div data-testid="scroller" style={{ overflow: "hidden" }}>
         <p data-glisse-backdrop>Behind</p>
@@ -316,9 +316,9 @@ test.each([
   ["a clip path in a box turned a little", { clipPath: "inset(0px 80% 0px 0px)", transform: "matrix(0.99, 0.1, -0.1, 0.99, 0, 0)" }],
   ["paint containment in a narrower box", { contain: "paint" }],
   ["being kept from drawing its content", { contentVisibility: "hidden" }],
-])("lets go of marked content cut away from under it by %s around it", (_, style) => {
+])("lets go of marked content cut away from under it by %s around it", async (_, style) => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <div data-testid="around">
         <p data-glisse-backdrop>Behind</p>
@@ -350,9 +350,9 @@ test.each<[string, string, number, Partial<CSSStyleDeclaration>?]>([
   ["a box turned on its side", "inset(80% 0px 0px 0px)", 1, { transform: "matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)" }],
   ["a box turned by itself", "inset(0px 0px 0px 80%)", 1, { rotate: "180deg" }],
   ["a box mirrored", "inset(0px 0px 0px 80%)", 1, { scale: "-1 1" }],
-])("keeps marked content that a clip path around it leaves under it: %s", (_, clipPath, scale, turned) => {
+])("keeps marked content that a clip path around it leaves under it: %s", async (_, clipPath, scale, turned) => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <div data-testid="around">
         <p data-glisse-backdrop>Behind</p>
@@ -373,9 +373,9 @@ test.each<[string, string, number, Partial<CSSStyleDeclaration>?]>([
 test.each([
   ["lets go where the turns undo each other", "matrix(0, 1, -1, 0, 0, 0)", "matrix(0, -1, 1, 0, 0, 0)", false],
   ["keeps where two small turns make a large one", "matrix(0.866, 0.5, -0.5, 0.866, 0, 0)", "matrix(0.866, 0.5, -0.5, 0.866, 0, 0)", true],
-])("a clip path in a turned box that is itself turned: %s", (_, outer, inner, keeps) => {
+])("a clip path in a turned box that is itself turned: %s", async (_, outer, inner, keeps) => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <div data-testid="outer" style={{ transform: outer }}>
         <div data-testid="around">
@@ -394,9 +394,9 @@ test.each([
   expect(marked().style.filter === "").toBe(!keeps);
 });
 
-test("lets go of a marked picture kept from being drawn, and keeps a marked box whose own background still is", () => {
+test("lets go of a marked picture kept from being drawn, and keeps a marked box whose own background still is", async () => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <img data-glisse-backdrop alt="" />
       <Glass data-testid="glass" />
@@ -412,7 +412,7 @@ test("lets go of a marked picture kept from being drawn, and keeps a marked box 
   expect(marked().style.filter).not.toBe("");
   cleanup();
 
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass" />
@@ -425,9 +425,9 @@ test("lets go of a marked picture kept from being drawn, and keeps a marked box 
   expect(marked().style.filter).not.toBe("");
 });
 
-test("lets go of marked content whose own clip path cuts it away from under it", () => {
+test("lets go of marked content whose own clip path cuts it away from under it", async () => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass" />
@@ -445,10 +445,10 @@ test("lets go of marked content whose own clip path cuts it away from under it",
   expect(marked().style.filter).not.toBe("");
 });
 
-test("takes no part of a drawing as marked content, only the whole of one", () => {
+test("takes no part of a drawing as marked content, only the whole of one", async () => {
   browse(SAFARI);
   vi.spyOn(SVGElement.prototype, "getBoundingClientRect").mockImplementation(() => backdrop);
-  render(
+  await render(
     <div>
       <svg>
         <g data-glisse-backdrop />
@@ -462,10 +462,10 @@ test("takes no part of a drawing as marked content, only the whole of one", () =
   expect(watched.some(({ target }) => target === marked())).toBe(false);
 });
 
-test("takes a marked drawing again once back over it, though a drawing has no offset size", () => {
+test("takes a marked drawing again once back over it, though a drawing has no offset size", async () => {
   browse(SAFARI);
   vi.spyOn(SVGElement.prototype, "getBoundingClientRect").mockImplementation(() => backdrop);
-  render(
+  await render(
     <div>
       <svg data-glisse-backdrop />
       <Glass data-testid="glass" />
@@ -482,9 +482,9 @@ test("takes a marked drawing again once back over it, though a drawing has no of
   expect(marked().style.filter).not.toBe("");
 });
 
-test("stops asking after marked content it left that's no longer laid out", () => {
+test("stops asking after marked content it left that's no longer laid out", async () => {
   browse(SAFARI);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass" />
@@ -501,11 +501,11 @@ test("stops asking after marked content it left that's no longer laid out", () =
   expect(frames.length).toBe(0);
 });
 
-test("takes marked content that grows under it, once that has stopped growing", () => {
+test("takes marked content that grows under it, once that has stopped growing", async () => {
   browse(SAFARI);
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   backdrop = new DOMRect(0, 0, 60, 300);
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="glass" />
@@ -521,10 +521,10 @@ test("takes marked content that grows under it, once that has stopped growing", 
   vi.useRealTimers();
 });
 
-test("glass on glass is a layer on the glass under it, and doesn't bend the page's content itself", () => {
+test("glass on glass is a layer on the glass under it, and doesn't bend the page's content itself", async () => {
   browse(CHROME);
   boxes = { panel: new DOMRect(20, 20, 300, 200), inside: new DOMRect(40, 40, 80, 40), beside: new DOMRect(250, 240, 80, 40) };
-  render(
+  await render(
     <div>
       <div data-glisse-backdrop />
       <Glass data-testid="panel">
@@ -546,20 +546,20 @@ test("glass on glass is a layer on the glass under it, and doesn't bend the page
   expect(lenses).toEqual(["0", "20", "250"]);
 });
 
-test("finds marked content from the body, as a card shown over the page does", () => {
+test("finds marked content from the body, as a card shown over the page does", async () => {
   browse(SAFARI);
-  const { container } = render(<p data-glisse-backdrop>Behind</p>);
+  const { container } = await render(<p data-glisse-backdrop>Behind</p>);
   const over = document.body.appendChild(document.createElement("div"));
-  render(<Glass data-testid="glass" />, { container: over });
+  await render(<Glass data-testid="glass" />, { container: over });
   expect(container.querySelector<HTMLElement>("[data-glisse-backdrop]")!.style.filter).not.toBe("");
   over.remove();
 });
 
-test("ignores the part of marked content hidden by a scroller", () => {
+test("ignores the part of marked content hidden by a scroller", async () => {
   browse(SAFARI);
   backdrop = new DOMRect(0, 0, 1000, 1000);
   boxes = { scroller: new DOMRect(0, 0, 100, 100), glass: new DOMRect(0, 400, 100, 40) };
-  render(
+  await render(
     <div>
       <div data-testid="scroller" style={{ overflow: "auto" }}>
         <p data-glisse-backdrop>Wallpaper</p>
@@ -570,10 +570,10 @@ test("ignores the part of marked content hidden by a scroller", () => {
   expect(marked().style.filter).toBe("");
 });
 
-test("with nothing marked, Chromium bends the live backdrop with the same lens", () => {
+test("with nothing marked, Chromium bends the live backdrop with the same lens", async () => {
   browse(CHROME);
   boxes = { glass: new DOMRect(0, 0, 200, 100) };
-  render(<Glass data-testid="glass" />);
+  await render(<Glass data-testid="glass" />);
   const glass = screen.getByTestId("glass");
   const id = /^url\("#([^"]+)"\) var\(--lg-finish, saturate\(1\.5\)\)$/.exec(glass.style.getPropertyValue("--lg-filter"))?.[1];
   const filter = document.getElementById(id!)!;
@@ -582,7 +582,7 @@ test("with nothing marked, Chromium bends the live backdrop with the same lens",
   expect(glass.style.getPropertyValue("--lg-rim")).toMatch(/^url\("data:image\/png/);
 });
 
-test("lights its rim as iOS does: a line at the very edge, lit from the top left and bottom right", () => {
+test("lights its rim as iOS does: a line at the very edge, lit from the top left and bottom right", async () => {
   const { columns, data } = rimMap({ width: 160, height: 56, radius: 28 }, 0.65, 3);
   // Alpha at a point given in px from the top left.
   const alpha = (x: number, y: number) => data[(Math.floor(y * 3) * columns + Math.floor(x * 3)) * 4 + 3]! / 255;
@@ -621,7 +621,7 @@ test("lights its rim as iOS does: a line at the very edge, lit from the top left
   expect(lit[0]).toBeGreaterThan(220);
 });
 
-test("lights a squircle's rim along its own curve, not a circle's", () => {
+test("lights a squircle's rim along its own curve, not a circle's", async () => {
   const round = rimMap({ width: 160, height: 56, radius: 28 }, 0.65, 3);
   const squircle = rimMap({ width: 160, height: 56, radius: 28, exponent: 4 }, 0.65, 3, [0, 0, 0, 0.08]);
   const alpha = ({ columns, data }: typeof round, x: number, y: number) => data[(Math.floor(y * 3) * columns + Math.floor(x * 3)) * 4 + 3]! / 255;
@@ -651,15 +651,15 @@ test("lights a squircle's rim along its own curve, not a circle's", () => {
   expect(alpha(plain, 148, 1)).toBe(0);
 });
 
-test("glass whose corners are a squircle's is fitted with a lens of its own", () => {
+test("glass whose corners are a squircle's is fitted with a lens of its own", async () => {
   browse(CHROME);
   boxes = { round: new DOMRect(0, 0, 200, 100), squircle: new DOMRect(0, 0, 200, 100), named: new DOMRect(0, 0, 200, 100) };
-  render(
+  await render(
     <div>
       <style>{`.cornered { border-top-left-radius: 24px } .squircle { corner-top-left-shape: superellipse(2) }`}</style>
-      <Glass data-testid="round" className="cornered" />
-      <Glass data-testid="squircle" className="cornered squircle" />
-      <Glass data-testid="named" className="cornered squircle" />
+      <Glass data-testid="round" class="cornered" />
+      <Glass data-testid="squircle" class="cornered squircle" />
+      <Glass data-testid="named" class="cornered squircle" />
     </div>,
   );
   const lens = (id: string) => screen.getByTestId(id).style.getPropertyValue("--lg-filter");
@@ -670,17 +670,17 @@ test("glass whose corners are a squircle's is fitted with a lens of its own", ()
   expect(lens("named")).toBe(lens("squircle"));
 });
 
-test("a segmented control's lifted lens is fitted for its corners' shape too", () => {
+test("a segmented control's lifted lens is fitted for its corners' shape too", async () => {
   browse(CHROME);
   const items = [
     { value: "day", label: "Day" },
     { value: "week", label: "Week" },
   ];
-  const { container } = render(
+  const { container } = await render(
     <div>
       <style>{`.lg-tab-lens { border-top-left-radius: 14px } .squircle .lg-tab-lens { corner-top-left-shape: superellipse(2) }`}</style>
       <SegmentedControl aria-label="Round" items={items} defaultValue="day" />
-      <div className="squircle">
+      <div class="squircle">
         <SegmentedControl aria-label="Squircle" items={items} defaultValue="day" />
       </div>
     </div>,
@@ -692,7 +692,7 @@ test("a segmented control's lifted lens is fitted for its corners' shape too", (
   expect(squircle).not.toBe(round);
 });
 
-test("lights a field's rim as macOS does: a line along the top and bottom edges with a glow inside it, and none at the ends", () => {
+test("lights a field's rim as macOS does: a line along the top and bottom edges with a glow inside it, and none at the ends", async () => {
   const { columns, data } = alongRimMap({ width: 160, height: 56, radius: 28 }, 0.5, 3);
   // Alpha at a point given in px from the top left.
   const alpha = (x: number, y: number) => data[(Math.floor(y * 3) * columns + Math.floor(x * 3)) * 4 + 3]! / 255;
@@ -725,7 +725,7 @@ test("lights a field's rim as macOS does: a line along the top and bottom edges 
   expect(dim[Math.floor(80 * 3) * 4 + 3]! / 255).toBeCloseTo((alpha(80, 0) * 0.27) / 0.5, 2);
 });
 
-test("takes new settings on its next render, with no resize", () => {
+test("takes new settings on its next render, with no resize", async () => {
   browse(CHROME);
   boxes = { glass: new DOMRect(40, 40, 200, 100) };
   const scene = (bend: number, dispersion: number, shine: number) => (
@@ -734,12 +734,12 @@ test("takes new settings on its next render, with no resize", () => {
       <Glass
         data-testid="glass"
         style={
-          { "--lg-glass-bend": bend, "--lg-glass-dispersion": dispersion, "--lg-rim-shine": shine } as React.CSSProperties
+          { "--lg-glass-bend": bend, "--lg-glass-dispersion": dispersion, "--lg-rim-shine": shine } as CSSProperties
         }
       />
     </div>
   );
-  const { rerender } = render(scene(0.45, 0.4, 0.3));
+  const { rerender } = await render(scene(0.45, 0.4, 0.3));
   // Red's pass and blue's: red bends further as the colours split.
   const scales = () =>
     [...filterOf(marked())!.querySelectorAll('feDisplacementMap[in2="across-pull-0"]')].map((pass) =>
@@ -749,23 +749,23 @@ test("takes new settings on its next render, with no resize", () => {
   expect(scales()[2]).toBeCloseTo(0.45 * 30);
   const painted = vi.mocked(HTMLCanvasElement.prototype.toDataURL).mock.calls.length;
 
-  rerender(scene(0.2, 1.5, 0.27));
+  await rerender(scene(0.2, 1.5, 0.27));
   expect(scales()[0]).toBeCloseTo(0.2 * 30 * 1.3);
   expect(scales()[2]).toBeCloseTo(0.2 * 30);
   // The rim, drawn again for its new strength.
   expect(vi.mocked(HTMLCanvasElement.prototype.toDataURL).mock.calls.length).toBe(painted + 1);
 
   // No colours split at all.
-  rerender(scene(0.2, 0, 0.27));
+  await rerender(scene(0.2, 0, 0.27));
   expect(scales()[0]).toBeCloseTo(scales()[2]!);
 });
 
 test("paints its rim again when the page's theme changes", async () => {
   browse(SAFARI);
   boxes = { glass: new DOMRect(0, 0, 123, 45) };
-  render(
+  await render(
     <div data-testid="page">
-      <Glass data-testid="glass" style={{ "--lg-rim-shine": "0.61" } as React.CSSProperties} />
+      <Glass data-testid="glass" style={{ "--lg-rim-shine": "0.61" } as CSSProperties} />
     </div>,
   );
   const glass = screen.getByTestId("glass");
@@ -789,7 +789,7 @@ test("outside Chromium keeps the rim it has until the new theme's can be painted
       decode = () => new Promise<void>((done) => (decoded = done));
     },
   );
-  render(
+  await render(
     <div data-testid="page">
       <Glass data-testid="glass" />
     </div>,
@@ -811,36 +811,36 @@ test("outside Chromium keeps the rim it has until the new theme's can be painted
   expect(glass.style.getPropertyValue("--lg-rim")).toBe('url("data:image/png;base64,dark")');
 });
 
-test("with nothing marked, other browsers keep the frost and the lit rim", () => {
+test("with nothing marked, other browsers keep the frost and the lit rim", async () => {
   browse(SAFARI);
-  render(<Glass data-testid="glass" />);
+  await render(<Glass data-testid="glass" />);
   const glass = screen.getByTestId("glass");
   expect(glass.style.getPropertyValue("--lg-filter")).toBe("");
   expect(glass.style.getPropertyValue("--lg-rim")).toMatch(/^url\("data:image\/png/);
 });
 
-test("takes Apple's two styles, a tint, and answers a press only when it's interactive", () => {
-  const { rerender } = render(<Glass data-testid="card" />);
+test("takes Apple's two styles, a tint, and answers a press only when it's interactive", async () => {
+  const { rerender } = await render(<Glass data-testid="card" />);
   const card = screen.getByTestId("card");
   expect(card.hasAttribute("data-variant")).toBe(false);
   expect(card.hasAttribute("data-interactive")).toBe(false);
-  fireEvent.pointerDown(card, { pointerId: 1, isPrimary: true, button: 0 });
+  await fireEvent.pointerDown(card, { pointerId: 1, isPrimary: true, button: 0 });
   expect(card.hasAttribute("data-pressed")).toBe(false);
 
-  rerender(<Glass data-testid="card" variant="clear" tint="#08f" interactive style={{ padding: 8 }} />);
+  await rerender(<Glass data-testid="card" variant="clear" tint="#08f" interactive style={{ padding: 8 }} />);
   expect(card.dataset.variant).toBe("clear");
   expect(card.hasAttribute("data-tint")).toBe(true);
   expect(card.style.getPropertyValue("--lg-tint")).toBe("#08f");
   expect(card.style.padding).toBe("8px");
-  fireEvent.pointerDown(card, { pointerId: 1, isPrimary: true, button: 0, clientX: 25, clientY: 10 });
+  await fireEvent.pointerDown(card, { pointerId: 1, isPrimary: true, button: 0, clientX: 25, clientY: 10 });
   expect(card.hasAttribute("data-pressed")).toBe(true);
   expect(card.style.getPropertyValue("--lg-x")).toBe("25%");
-  fireEvent.pointerUp(window, { pointerId: 1 });
+  await fireEvent.pointerUp(window, { pointerId: 1 });
   expect(card.hasAttribute("data-pressed")).toBe(false);
 
-  rerender(<Glass data-testid="card" variant="regular" />);
+  await rerender(<Glass data-testid="card" variant="regular" />);
   expect(card.dataset.variant).toBe("regular");
-  fireEvent.pointerDown(card, { pointerId: 1, isPrimary: true, button: 0 });
+  await fireEvent.pointerDown(card, { pointerId: 1, isPrimary: true, button: 0 });
   expect(card.hasAttribute("data-pressed")).toBe(false);
 });
 
@@ -865,23 +865,23 @@ function neverIdle(): (() => void)[] {
   return sized;
 }
 
-test("glass on screen bends as it's first laid out, before it's painted, not when the page is next idle", () => {
+test("glass on screen bends as it's first laid out, before it's painted, not when the page is next idle", async () => {
   browse(CHROME);
   const sized = neverIdle();
   boxes = { glass: new DOMRect(0, 0, 200, 100) };
-  render(<Glass data-testid="glass" />);
+  await render(<Glass data-testid="glass" />);
   const glass = screen.getByTestId("glass");
   sized.forEach((callback) => callback());
   expect(glass.style.getPropertyValue("--lg-filter")).toMatch(/^url\("#/);
 });
 
-test("glass changing size keeps its rim from a small tile's corners, and is fitted whole only once its size is still", () => {
+test("glass changing size keeps its rim from a small tile's corners, and is fitted whole only once its size is still", async () => {
   browse(CHROME);
   const sized = neverIdle();
   vi.stubGlobal("requestIdleCallback", (callback: () => void) => (callback(), 1));
   vi.useFakeTimers();
   boxes = { glass: new DOMRect(0, 0, 200, 100) };
-  render(<Glass data-testid="glass" />);
+  await render(<Glass data-testid="glass" />);
   const glass = screen.getByTestId("glass");
   const tell = () => sized.forEach((callback) => callback());
   const drawn = () => vi.mocked(HTMLCanvasElement.prototype.toDataURL).mock.calls.length;
@@ -910,13 +910,13 @@ test("glass changing size keeps its rim from a small tile's corners, and is fitt
   vi.useRealTimers();
 });
 
-test("glass grown past the size its bend was drawn for only frosts until it's still, then bends again", () => {
+test("glass grown past the size its bend was drawn for only frosts until it's still, then bends again", async () => {
   browse(CHROME);
   const sized = neverIdle();
   vi.stubGlobal("requestIdleCallback", (callback: () => void) => (callback(), 1));
   vi.useFakeTimers();
   boxes = { glass: new DOMRect(0, 0, 200, 40) };
-  render(<Glass data-testid="glass" />);
+  await render(<Glass data-testid="glass" />);
   const glass = screen.getByTestId("glass");
   const tell = () => sized.forEach((callback) => callback());
   tell();
@@ -935,14 +935,14 @@ test("glass grown past the size its bend was drawn for only frosts until it's st
   vi.useRealTimers();
 });
 
-test("glass that comes in with something opening and changes size as it does is fitted once, when it's still", () => {
+test("glass that comes in with something opening and changes size as it does is fitted once, when it's still", async () => {
   browse(CHROME);
   const sized = neverIdle();
   vi.stubGlobal("requestIdleCallback", (callback: () => void) => (callback(), 1));
   vi.useFakeTimers();
   boxes = { glass: new DOMRect(0, 0, 200, 12) };
-  render(
-    <div className="lg-combobox-card">
+  await render(
+    <div class="lg-combobox-card">
       <Glass data-testid="glass" />
     </div>,
   );
@@ -963,20 +963,20 @@ test("glass that comes in with something opening and changes size as it does is 
   vi.useRealTimers();
 });
 
-test("glass below the window isn't fitted until the page is idle", () => {
+test("glass below the window isn't fitted until the page is idle", async () => {
   browse(CHROME);
   const sized = neverIdle();
   boxes = { glass: new DOMRect(0, innerHeight + 200, 200, 100) };
-  render(<Glass data-testid="glass" />);
+  await render(<Glass data-testid="glass" />);
   sized.forEach((callback) => callback());
   expect(screen.getByTestId("glass").style.getPropertyValue("--lg-filter")).toBe("");
 });
 
-test("glass that comes in with a dialog isn't fitted until the page is idle, so as not to hold up its opening", () => {
+test("glass that comes in with a dialog isn't fitted until the page is idle, so as not to hold up its opening", async () => {
   browse(CHROME);
   const sized = neverIdle();
   boxes = { glass: new DOMRect(0, 0, 200, 100) };
-  render(
+  await render(
     <dialog open>
       <Glass data-testid="glass" />
     </dialog>,
@@ -985,12 +985,12 @@ test("glass that comes in with a dialog isn't fitted until the page is idle, so 
   expect(screen.getByTestId("glass").style.getPropertyValue("--lg-filter")).toBe("");
 });
 
-test("nor is glass that comes in with a menu opening", () => {
+test("nor is glass that comes in with a menu opening", async () => {
   browse(CHROME);
   const sized = neverIdle();
   boxes = { glass: new DOMRect(0, 0, 200, 100) };
-  render(
-    <div className="lg-menu-card">
+  await render(
+    <div class="lg-menu-card">
       <Glass data-testid="glass" />
     </div>,
   );
@@ -998,16 +998,16 @@ test("nor is glass that comes in with a menu opening", () => {
   expect(screen.getByTestId("glass").style.getPropertyValue("--lg-filter")).toBe("");
 });
 
-test("drawn glass that comes in with a menu opening keeps its turn as the menu grows, and isn't put off until it has opened", () => {
+test("drawn glass that comes in with a menu opening keeps its turn as the menu grows, and isn't put off until it has opened", async () => {
   browse(SAFARI);
   const idle = new Map<number, () => void>();
   let handle = 0;
   vi.stubGlobal("requestIdleCallback", (callback: () => void) => (idle.set(++handle, callback), handle));
   vi.stubGlobal("cancelIdleCallback", (handle: number) => idle.delete(handle));
-  render(
+  await render(
     <div>
       <p data-glisse-backdrop>Behind</p>
-      <div className="lg-menu-card">
+      <div class="lg-menu-card">
         <Glass data-testid="glass" />
       </div>
     </div>,
@@ -1021,7 +1021,7 @@ test("drawn glass that comes in with a menu opening keeps its turn as the menu g
   expect(marked().style.filter).not.toBe("");
 });
 
-test("glass with no shape when it's drawn, in a dialog yet to open, takes its rim as it's first laid out, not when the page is next idle", () => {
+test("glass with no shape when it's drawn, in a dialog yet to open, takes its rim as it's first laid out, not when the page is next idle", async () => {
   browse(SAFARI);
   const sized: (() => void)[] = [];
   vi.stubGlobal(
@@ -1037,7 +1037,7 @@ test("glass with no shape when it's drawn, in a dialog yet to open, takes its ri
   // The page is never idle here.
   vi.stubGlobal("requestIdleCallback", () => 1);
   boxes = { glass: new DOMRect(0, 0, 0, 0) };
-  render(<Glass data-testid="glass" />);
+  await render(<Glass data-testid="glass" />);
   const glass = screen.getByTestId("glass");
   expect(glass.hasAttribute("data-rim")).toBe(false);
   boxes = { glass: new DOMRect(0, 0, 200, 100) };
@@ -1049,7 +1049,7 @@ test("glass with no shape when it's drawn, in a dialog yet to open, takes its ri
 test("under data-glisse-refraction off glass keeps its rim and bends nothing, and bends again once that's on", async () => {
   browse(CHROME);
   boxes = { glass: new DOMRect(0, 0, 200, 100) };
-  const { container } = render(
+  const { container } = await render(
     <div data-glisse-refraction="off">
       <Glass data-testid="glass" />
     </div>,
@@ -1078,7 +1078,7 @@ test.each([
 ])("in %s, flat glass leaves marked content behind it alone, and the nearest setting above it is the one that says", async (_, userAgent) => {
   browse(userAgent);
   boxes = { flat: new DOMRect(40, 40, 200, 100), bent: new DOMRect(40, 160, 200, 100) };
-  render(
+  await render(
     <div data-glisse-refraction="off">
       <p data-glisse-backdrop>Behind</p>
       <Glass data-testid="flat" />

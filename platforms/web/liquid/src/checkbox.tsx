@@ -3,10 +3,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
-  type ForwardRefExoticComponent,
-  type InputHTMLAttributes,
-  type RefAttributes,
-} from "react";
+  type InputHTMLAttributes, bind, useKept } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -20,13 +17,11 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 }
 
 /** A box that's ticked or not, as a macOS checkbox. It's the browser's own, so it labels and submits as one. */
-export const Checkbox: ForwardRefExoticComponent<CheckboxProps & RefAttributes<HTMLInputElement>> = /* @__PURE__ */ forwardRef<
-  HTMLInputElement,
-  CheckboxProps
->(function Checkbox({ checked: controlled, defaultChecked = false, onCheckedChange, indeterminate = false, className, ...props }, forwardedRef) {
+export const Checkbox = /* @__PURE__ */ forwardRef<CheckboxProps, HTMLInputElement>("LgCheckbox", { booleans: ["checked", "defaultChecked", "indeterminate"], models: {checked: "onCheckedChange"} }, function Checkbox({ checked: controlled, defaultChecked = false, onCheckedChange, indeterminate = false, className, ...props }, forwardedRef) {
   const ref = useRef<HTMLInputElement>(null);
   useImperativeHandle(forwardedRef, () => ref.current!);
   const [checked, setChecked] = useControllable(controlled, defaultChecked, onCheckedChange);
+  const keep = useKept(ref, controlled, "checked");
 
   useEffect(() => {
     ref.current!.indeterminate = indeterminate;
@@ -34,12 +29,17 @@ export const Checkbox: ForwardRefExoticComponent<CheckboxProps & RefAttributes<H
 
   return (
     <input
-      ref={ref}
+      ref={bind(ref)}
       type="checkbox"
-      className={cx("lg-checkbox", className)}
+      class={cx("lg-checkbox", className)}
       checked={checked}
-      onChange={(event) => setChecked(event.target.checked)}
       {...props}
+      // After the attributes it's given, so a listener among them is called as well rather than in place of this.
+      onChange={(event: Event) => {
+        props.onChange?.(event);
+        setChecked((event.target as HTMLInputElement).checked);
+        keep();
+      }}
     />
   );
 });

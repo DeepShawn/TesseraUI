@@ -1,54 +1,53 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { act, bind, createRef, fireEvent, render, screen } from "./utils";
 import { expect, test, vi } from "vitest";
 
 import { Menu } from "../src";
 
-const open = () => fireEvent.click(screen.getByRole("button", { name: "Options" }));
+const open = async () => await fireEvent.click(screen.getByRole("button", { name: "Options" }));
 
-test("opens, focuses the first item and selects", () => {
+test("opens, focuses the first item and selects", async () => {
   const onPin = vi.fn();
-  render(
+  await render(
     <Menu
       aria-label="Options"
       items={[{ label: "Pin", onSelect: onPin }, "separator", { label: "Delete", destructive: true }]}
     />,
   );
-  open();
+  await open();
 
   expect(screen.getByRole("menu", { name: "Options" })).toBeTruthy();
   expect(screen.getByRole("separator")).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Pin" }));
   expect(screen.getByRole("menuitem", { name: "Delete" }).hasAttribute("data-destructive")).toBe(true);
 
-  fireEvent.click(screen.getByRole("menuitem", { name: "Pin" }));
+  await fireEvent.click(screen.getByRole("menuitem", { name: "Pin" }));
   expect(onPin).toHaveBeenCalledOnce();
 });
 
-test("its card is glass, like any other", () => {
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+test("its card is glass, like any other", async () => {
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
   expect(document.querySelector(".lg-menu-surface")).toBeNull();
-  open();
+  await open();
   expect(document.querySelector(".lg-menu-surface")!.classList.contains("lg-glass")).toBe(true);
 });
 
 test("closes on Escape and returns focus to the trigger", async () => {
   vi.useFakeTimers();
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
-  open();
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+  await open();
 
-  fireEvent.keyDown(screen.getByRole("menuitem", { name: "Pin" }), { key: "Escape" });
+  await fireEvent.keyDown(screen.getByRole("menuitem", { name: "Pin" }), { key: "Escape" });
   await act(() => vi.runAllTimersAsync());
   expect(screen.queryByRole("menu")).toBeNull();
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Options" }));
   vi.useRealTimers();
 });
 
-test("skips disabled items with the arrow keys", () => {
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Rename", disabled: true }, { label: "Delete" }]} />);
-  open();
+test("skips disabled items with the arrow keys", async () => {
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Rename", disabled: true }, { label: "Delete" }]} />);
+  await open();
 
-  fireEvent.keyDown(screen.getByRole("menuitem", { name: "Pin" }), { key: "ArrowDown" });
+  await fireEvent.keyDown(screen.getByRole("menuitem", { name: "Pin" }), { key: "ArrowDown" });
   expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Delete" }));
 });
 
@@ -68,8 +67,8 @@ test("its glass leaves the trigger as a drop: drawn in, then a leaning capsule, 
   // The springs measure from when they're set: the clock stands still until the frames are stepped.
   let now = performance.now();
   vi.spyOn(performance, "now").mockImplementation(() => now);
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />);
-  open();
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />);
+  await open();
   const card = document.querySelector<HTMLElement>(".lg-menu-card")!;
   const surface = document.querySelector<HTMLElement>(".lg-menu-surface")!;
   const step = (count: number) => {
@@ -109,7 +108,7 @@ async function ahead(): Promise<HTMLElement> {
 
 test("is drawn once ahead of its first opening, out of sight and out of reach", async () => {
   vi.useFakeTimers();
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
   expect(document.querySelector(".lg-menu-card")).toBeNull();
 
   const card = await ahead();
@@ -126,9 +125,9 @@ test("is drawn once ahead of its first opening, out of sight and out of reach", 
 
 test("opens as usual while it's being drawn ahead", async () => {
   vi.useFakeTimers();
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
   expect((await ahead()).dataset.phase).toBe("ahead");
-  open();
+  await open();
 
   const card = screen.getByRole("menu", { name: "Options" });
   expect(card.dataset.phase).toBe("open");
@@ -142,7 +141,7 @@ test("opens as usual while it's being drawn ahead", async () => {
 test("isn't drawn ahead for someone who's asked for less to move", async () => {
   vi.useFakeTimers();
   vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
   await act(() => vi.runAllTimersAsync());
   expect(document.querySelector(".lg-menu-card")).toBeNull();
   vi.restoreAllMocks();
@@ -152,7 +151,7 @@ test("isn't drawn ahead for someone who's asked for less to move", async () => {
 test("on a hidden page it's drawn ahead once the page is shown", async () => {
   vi.useFakeTimers();
   const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
   await act(() => vi.advanceTimersByTimeAsync(60));
   expect(document.querySelector(".lg-menu-card")).toBeNull();
 
@@ -164,9 +163,9 @@ test("on a hidden page it's drawn ahead once the page is shown", async () => {
   vi.useRealTimers();
 });
 
-test("hands its element to a ref, and passes on what else it's given", () => {
+test("hands its element to a ref, and passes on what else it's given", async () => {
   const ref = createRef<HTMLDivElement>();
-  render(<Menu ref={ref} aria-label="Options" items={[{ label: "Pin" }]} id="more" data-kind="row" style={{ margin: 4 }} />);
+  await render(<Menu ref={bind(ref)} aria-label="Options" items={[{ label: "Pin" }]} id="more" data-kind="row" style={{ margin: 4 }} />);
   expect(ref.current).toBe(document.querySelector(".lg-menu"));
   expect(ref.current!.id).toBe("more");
   expect(ref.current!.dataset.kind).toBe("row");
@@ -174,77 +173,77 @@ test("hands its element to a ref, and passes on what else it's given", () => {
   expect(ref.current!.hasAttribute("aria-label")).toBe(false);
 });
 
-test("a typed name finds its row, and a letter typed again the next that starts with it", () => {
+test("a typed name finds its row, and a letter typed again the next that starts with it", async () => {
   const now = vi.spyOn(performance, "now").mockReturnValue(0);
   const items = ["Pin", "Rename", "Duplicate", "Delete", "Reveal in Finder"].map((label) => ({ label, disabled: label === "Delete" }));
-  render(<Menu aria-label="Options" items={items} />);
-  open();
+  await render(<Menu aria-label="Options" items={items} />);
+  await open();
   const row = (name: string) => screen.getByRole("menuitem", { name });
-  const type = (key: string) => fireEvent.keyDown(document.activeElement!, { key });
+  const type = async (key: string) => await fireEvent.keyDown(document.activeElement!, { key });
 
-  type("d");
+  await type("d");
   expect(document.activeElement).toBe(row("Duplicate"));
   // "Delete" is disabled: the next "d" has nowhere else to go.
-  type("d");
+  await type("d");
   expect(document.activeElement).toBe(row("Duplicate"));
 
   // A first letter looks from the next row on, and round; the rest of the name from where it is.
   now.mockReturnValue(2000);
-  type("R");
+  await type("R");
   expect(document.activeElement).toBe(row("Reveal in Finder"));
-  type("e");
+  await type("e");
   expect(document.activeElement).toBe(row("Reveal in Finder"));
-  type("n");
+  await type("n");
   expect(document.activeElement).toBe(row("Rename"));
   // A space is part of a name under way, and isn't a press.
-  expect(type(" ")).toBe(false);
+  expect(await type(" ")).toBe(false);
   expect(document.activeElement).toBe(row("Rename"));
 
   // After a pause a name starts over.
   now.mockReturnValue(4000);
-  type("r");
+  await type("r");
   expect(document.activeElement).toBe(row("Reveal in Finder"));
-  type("r");
+  await type("r");
   expect(document.activeElement).toBe(row("Rename"));
 
   // What no row starts with, and a key held with Command, move nothing.
   now.mockReturnValue(6000);
-  type("x");
+  await type("x");
   expect(document.activeElement).toBe(row("Rename"));
   now.mockReturnValue(8000);
-  fireEvent.keyDown(document.activeElement!, { key: "p", metaKey: true });
+  await fireEvent.keyDown(document.activeElement!, { key: "p", metaKey: true });
   expect(document.activeElement).toBe(row("Rename"));
   // With no name under way, a space is left to press the row.
-  expect(type(" ")).toBe(true);
+  expect(await type(" ")).toBe(true);
   now.mockRestore();
 });
 
-test("held by the trigger's other edge where text runs right to left", () => {
-  const held = (align: "start" | "end", dir: string) => {
-    const { unmount } = render(
+test("held by the trigger's other edge where text runs right to left", async () => {
+  const held = async (align: "start" | "end", dir: string) => {
+    const { unmount } = await render(
       <div dir={dir}>
         <Menu aria-label="Options" align={align} items={[{ label: "Pin" }]} />
       </div>,
     );
-    open();
+    await open();
     const side = document.querySelector<HTMLElement>(".lg-menu-card")!.dataset.held;
     unmount();
     return side;
   };
-  expect(held("end", "ltr")).toBe("end");
-  expect(held("start", "ltr")).toBe("start");
-  expect(held("end", "rtl")).toBe("start");
-  expect(held("start", "rtl")).toBe("end");
+  expect(await held("end", "ltr")).toBe("end");
+  expect(await held("start", "ltr")).toBe("start");
+  expect(await held("end", "rtl")).toBe("start");
+  expect(await held("start", "rtl")).toBe("end");
 });
 
-test("one icon gives every action the icons' column, and a letter still finds an action by its label", () => {
-  render(
+test("one icon gives every action the icons' column, and a letter still finds an action by its label", async () => {
+  await render(
     <Menu
       aria-label="Options"
       items={[{ label: "Pin", icon: <svg data-testid="pin" /> }, { label: "Copy", icon: "x" }, "separator", { label: "Delete" }]}
     />,
   );
-  open();
+  await open();
 
   const [pin, copy, remove] = screen.getAllByRole("menuitem");
   for (const row of [pin!, copy!, remove!]) expect(row.firstElementChild!.className).toBe("lg-menu-icon");
@@ -252,31 +251,31 @@ test("one icon gives every action the icons' column, and a letter still finds an
   expect(remove!.querySelector(".lg-menu-icon")!.childNodes.length).toBe(0);
   expect(pin!.querySelector(".lg-menu-icon")!.getAttribute("aria-hidden")).toBe("true");
 
-  fireEvent.keyDown(pin!, { key: "c" });
+  await fireEvent.keyDown(pin!, { key: "c" });
   expect(document.activeElement).toBe(copy);
 });
 
-test("actions without icons have no column for them", () => {
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
-  open();
+test("actions without icons have no column for them", async () => {
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }]} />);
+  await open();
   expect(document.querySelector(".lg-menu-icon")).toBeNull();
 });
 
-test("with no room to fall it rises from the trigger's foot, and falls as ever where there is", () => {
+test("with no room to fall it rises from the trigger's foot, and falls as ever where there is", async () => {
   const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
     return this.classList.contains("lg-menu-card") ? 120 : 40;
   });
   const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect");
   rect.mockImplementation(() => new DOMRect(0, innerHeight - 56, 40, 40));
-  const { unmount } = render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />);
-  open();
+  const { unmount } = await render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />);
+  await open();
   expect(document.querySelector<HTMLElement>(".lg-menu-card")!.dataset.side).toBe("top");
   expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Pin" }));
   unmount();
 
   rect.mockImplementation(() => new DOMRect(0, 100, 40, 40));
-  render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />);
-  open();
+  await render(<Menu aria-label="Options" items={[{ label: "Pin" }, { label: "Delete" }]} />);
+  await open();
   expect(document.querySelector<HTMLElement>(".lg-menu-card")!.dataset.side).toBe("bottom");
   height.mockRestore();
   rect.mockRestore();

@@ -1,5 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { StrictMode } from "react";
+import { act, bind, cleanup, fireEvent, render, screen } from "./utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Sheet } from "../src";
@@ -13,29 +12,29 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const settle = () => act(() => vi.advanceTimersByTimeAsync(2000));
+const settle = async () => await act(() => vi.advanceTimersByTimeAsync(2000));
 const dialog = () => document.querySelector<HTMLDialogElement>("dialog.lg-sheet")!;
 const panel = () => document.querySelector<HTMLElement>(".lg-sheet-panel")!;
 
 // A drag by the panel, a move every 16 ms: `step` pixels down each time.
 async function drag(step: number, moves: number) {
   let y = 100;
-  fireEvent.pointerDown(panel(), { pointerId: 1, isPrimary: true, button: 0, clientY: y });
+  await fireEvent.pointerDown(panel(), { pointerId: 1, isPrimary: true, button: 0, clientY: y });
   for (let i = 0; i < moves; i++) {
     await act(() => vi.advanceTimersByTimeAsync(16));
-    fireEvent.pointerMove(window, { pointerId: 1, clientY: (y += step) });
+    await fireEvent.pointerMove(window, { pointerId: 1, clientY: (y += step) });
   }
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: y });
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: y });
 }
 
-test("closed, it holds nothing and isn't shown", () => {
-  render(<Sheet aria-label="Share">Photos</Sheet>);
+test("closed, it holds nothing and isn't shown", async () => {
+  await render(<Sheet aria-label="Share">Photos</Sheet>);
   expect(dialog().open).toBe(false);
   expect(screen.queryByText("Photos")).toBeNull();
 });
 
 test("open, it's a modal dialog with what it holds, and the page behind doesn't scroll", async () => {
-  const { rerender } = render(
+  const { rerender } = await render(
     <Sheet aria-label="Share" open>
       Photos
     </Sheet>,
@@ -45,7 +44,7 @@ test("open, it's a modal dialog with what it holds, and the page behind doesn't 
   expect(screen.getByText("Photos")).toBeTruthy();
   expect(document.documentElement.style.overflow).toBe("hidden");
 
-  rerender(
+  await rerender(
     <Sheet aria-label="Share" open={false}>
       Photos
     </Sheet>,
@@ -56,13 +55,13 @@ test("open, it's a modal dialog with what it holds, and the page behind doesn't 
   expect(document.documentElement.style.overflow).toBe("");
 });
 
-test("stays open through a strict mount", async () => {
-  render(
-    <StrictMode>
+test("stays open when it mounts open", async () => {
+  await render(
+    <>
       <Sheet aria-label="Share" defaultOpen>
         Photos
       </Sheet>
-    </StrictMode>,
+    </>,
   );
   await settle();
   expect(dialog().open).toBe(true);
@@ -70,38 +69,38 @@ test("stays open through a strict mount", async () => {
 
 test("Escape and a press outside ask it to close, unless it isn't dismissible", async () => {
   const onOpenChange = vi.fn();
-  const { rerender } = render(
+  const { rerender } = await render(
     <Sheet aria-label="Share" open onOpenChange={onOpenChange}>
       Photos
     </Sheet>,
   );
   const escape = new Event("cancel", { cancelable: true });
-  act(() => void dialog().dispatchEvent(escape));
+  await act(() => void dialog().dispatchEvent(escape));
   expect(escape.defaultPrevented).toBe(true);
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
-  fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
+  await fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
   expect(onOpenChange).toHaveBeenCalledTimes(2);
   // Its owner hasn't closed it, so it stays.
   await settle();
   expect(dialog().open).toBe(true);
 
-  rerender(
+  await rerender(
     <Sheet aria-label="Share" open onOpenChange={onOpenChange} dismissible={false}>
       Photos
     </Sheet>,
   );
-  act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
-  fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
+  await act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
+  await fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
   expect(onOpenChange).toHaveBeenCalledTimes(2);
 });
 
 test("uncontrolled, it closes itself and leaves once it has slid away", async () => {
-  render(
+  await render(
     <Sheet aria-label="Share" defaultOpen>
       Photos
     </Sheet>,
   );
-  fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
+  await fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
   expect(screen.getByText("Photos")).toBeTruthy();
   await settle();
   expect(dialog().open).toBe(false);
@@ -110,7 +109,7 @@ test("uncontrolled, it closes itself and leaves once it has slid away", async ()
 
 test("a drag follows the pointer, closes it when let go far enough down, and springs back from less", async () => {
   const onOpenChange = vi.fn();
-  render(
+  await render(
     <Sheet aria-label="Share" open onOpenChange={onOpenChange}>
       Photos
     </Sheet>,
@@ -124,20 +123,20 @@ test("a drag follows the pointer, closes it when let go far enough down, and spr
   expect(panel().style.transform).toBe("translateY(0px)");
 
   // A slow drag of 36 px: over a quarter of the way.
-  fireEvent.pointerDown(panel(), { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 110 });
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 136 });
+  await fireEvent.pointerDown(panel(), { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 110 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 136 });
   // 36 px under the pointer, less the 4 it takes to know it for a drag.
   expect(panel().style.transform).toBe("translateY(32px)");
   expect(panel().hasAttribute("data-dragging")).toBe(true);
   await act(() => vi.advanceTimersByTimeAsync(300));
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: 136 });
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: 136 });
   expect(panel().hasAttribute("data-dragging")).toBe(false);
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
 });
 
 test("let go of, it springs from where it was dragged to, not from where the drag began", async () => {
-  render(
+  await render(
     <Sheet aria-label="Share" open>
       Photos
     </Sheet>,
@@ -156,7 +155,7 @@ test("let go of, it springs from where it was dragged to, not from where the dra
 
 test("a close button closes it, dismissible or not, and its title names it", async () => {
   const onOpenChange = vi.fn();
-  render(
+  await render(
     <Sheet title="Share album" closeButton action={<button>Done</button>} dismissible={false} open onOpenChange={onOpenChange}>
       Photos
     </Sheet>,
@@ -167,12 +166,12 @@ test("a close button closes it, dismissible or not, and its title names it", asy
   const close = screen.getByRole("button", { name: "Close" });
   // With an action in the far corner, it's in the near one.
   expect(close.getAttribute("data-side")).toBe("near");
-  fireEvent.click(close);
+  await fireEvent.click(close);
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });
 
 test("without a title, a close button or an action it has no bar", async () => {
-  render(
+  await render(
     <Sheet aria-label="Share" open>
       Photos
     </Sheet>,
@@ -184,7 +183,7 @@ test("without a title, a close button or an action it has no bar", async () => {
 
 test("a press that doesn't move is no drag, and nothing drags by a text field", async () => {
   const onClick = vi.fn();
-  render(
+  await render(
     <Sheet aria-label="Share" open>
       <button onClick={onClick}>Copy</button>
       <input aria-label="Name" />
@@ -192,13 +191,13 @@ test("a press that doesn't move is no drag, and nothing drags by a text field", 
   );
   await settle();
   const button = screen.getByRole("button", { name: "Copy" });
-  fireEvent.pointerDown(button, { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: 101 });
-  fireEvent.click(button);
+  await fireEvent.pointerDown(button, { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: 101 });
+  await fireEvent.click(button);
   expect(onClick).toHaveBeenCalledOnce();
 
-  fireEvent.pointerDown(screen.getByLabelText("Name"), { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 140 });
+  await fireEvent.pointerDown(screen.getByLabelText("Name"), { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 140 });
   expect(panel().hasAttribute("data-dragging")).toBe(false);
 });
 
@@ -208,7 +207,7 @@ test("with snap points it rests at the first, and a flick up takes it to the nex
   vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(192);
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(800);
   const setActiveSnapPoint = vi.fn();
-  render(
+  await render(
     <Sheet aria-label="Places" open snapPoints={["200px", "400px", "600px"]} setActiveSnapPoint={setActiveSnapPoint}>
       Places
     </Sheet>,
@@ -225,7 +224,7 @@ test("with snap points it rests at the first, and a flick up takes it to the nex
 });
 
 test("its first opening is drawn ahead on an empty copy that can't be seen or reached, and never what it holds", async () => {
-  render(<Sheet aria-label="Share">Photos</Sheet>);
+  await render(<Sheet aria-label="Share">Photos</Sheet>);
   let drawn = 0;
   for (let i = 0; i < 60; i++) {
     await act(() => vi.advanceTimersByTimeAsync(20));
@@ -246,10 +245,10 @@ test("its first opening is drawn ahead on an empty copy that can't be seen or re
 });
 
 test("opened while it's drawn ahead, the real one takes the copy's place", async () => {
-  const { rerender } = render(<Sheet aria-label="Share">Photos</Sheet>);
+  const { rerender } = await render(<Sheet aria-label="Share">Photos</Sheet>);
   for (let i = 0; i < 60 && !panel(); i++) await act(() => vi.advanceTimersByTimeAsync(20));
   expect(dialog().hasAttribute("data-ahead")).toBe(true);
-  rerender(
+  await rerender(
     <Sheet aria-label="Share" open>
       Photos
     </Sheet>,
@@ -267,7 +266,7 @@ test("with heights to move between, the grabber is a button that steps through t
   vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(192);
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(800);
   const setActiveSnapPoint = vi.fn();
-  const { rerender } = render(
+  const { rerender } = await render(
     <Sheet aria-label="Places" open snapPoints={["200px", "600px"]} setActiveSnapPoint={setActiveSnapPoint}>
       <button>First</button>
     </Sheet>,
@@ -275,17 +274,17 @@ test("with heights to move between, the grabber is a button that steps through t
   await settle();
   const grabber = screen.getByRole("button", { name: "Resize" });
   expect(screen.getAllByRole("button")).toEqual([screen.getByRole("button", { name: "First" }), grabber]);
-  fireEvent.click(grabber);
+  await fireEvent.click(grabber);
   expect(setActiveSnapPoint).toHaveBeenLastCalledWith("600px");
   await settle();
   expect(panel().style.transform).toBe("translateY(0px)");
-  fireEvent.click(grabber);
+  await fireEvent.click(grabber);
   expect(setActiveSnapPoint).toHaveBeenLastCalledWith("200px");
   await settle();
   expect(panel().style.transform).toBe("translateY(400px)");
 
   // With one height, or none, it's only a mark.
-  rerender(
+  await rerender(
     <Sheet aria-label="Places" open>
       <button>First</button>
     </Sheet>,
@@ -297,35 +296,35 @@ test("with heights to move between, the grabber is a button that steps through t
 
 test("asks to close once, however often it's pressed or keyed on its way out", async () => {
   const onOpenChange = vi.fn();
-  render(
+  await render(
     <Sheet aria-label="Share" defaultOpen onOpenChange={onOpenChange}>
       Photos
     </Sheet>,
   );
   await settle();
-  act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
-  act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
-  fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
+  await act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
+  await act(() => void dialog().dispatchEvent(new Event("cancel", { cancelable: true })));
+  await fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
   expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 });
 
 test("caught on its way out, it's asked back in and stays where it's let go", async () => {
   const onOpenChange = vi.fn();
-  render(
+  await render(
     <Sheet aria-label="Share" defaultOpen onOpenChange={onOpenChange}>
       Photos
     </Sheet>,
   );
   await settle();
-  fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
+  await fireEvent.click(document.querySelector(".lg-sheet-scrim")!);
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
   await act(() => vi.advanceTimersByTimeAsync(50));
 
-  fireEvent.pointerDown(panel(), { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 90 });
+  await fireEvent.pointerDown(panel(), { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 90 });
   expect(onOpenChange).toHaveBeenLastCalledWith(true);
   await act(() => vi.advanceTimersByTimeAsync(300));
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: 90 });
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: 90 });
   await settle();
   expect(dialog().open).toBe(true);
   expect(panel().style.transform).toBe("translateY(0px)");
@@ -333,14 +332,14 @@ test("caught on its way out, it's asked back in and stays where it's let go", as
 });
 
 test("full width, its panel says so, and otherwise doesn't", async () => {
-  const { rerender } = render(
+  const { rerender } = await render(
     <Sheet aria-label="Share" open>
       Photos
     </Sheet>,
   );
   await settle();
   expect(panel().hasAttribute("data-full-width")).toBe(false);
-  rerender(
+  await rerender(
     <Sheet aria-label="Share" open fullWidth>
       Photos
     </Sheet>,
@@ -353,7 +352,7 @@ test("with fadeFromIndex the page behind stays clear below that snap point, and 
   vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(192);
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(800);
   const scrim = () => document.querySelector<HTMLElement>(".lg-sheet-scrim")!;
-  render(
+  await render(
     <Sheet aria-label="Places" open snapPoints={["200px", "400px", "600px"]} fadeFromIndex={2}>
       Places
     </Sheet>,
@@ -380,7 +379,7 @@ test("as it opens, the focus isn't given to its grabber, which takes it after", 
     passedOver = this.querySelector<HTMLButtonElement>("button.lg-sheet-handle")?.disabled;
     this.setAttribute("open", "");
   });
-  render(
+  await render(
     <Sheet aria-label="Places" open snapPoints={["200px", "600px"]}>
       Places
     </Sheet>,
@@ -414,7 +413,7 @@ const refused = (on: Element, clientY: number) => {
 
 test("a finger drawn down from the top of what scrolls drags the sheet, and keeps it from scrolling", async () => {
   const onOpenChange = vi.fn();
-  render(
+  await render(
     <Sheet aria-label="Places" open onOpenChange={onOpenChange}>
       <p>Place 1</p>
     </Sheet>,
@@ -423,24 +422,24 @@ test("a finger drawn down from the top of what scrolls drags the sheet, and keep
   scrolling();
   const place = screen.getByText("Place 1");
 
-  fireEvent.pointerDown(place, { pointerId: 1, isPrimary: true, button: 0, pointerType: "touch", clientY: 100 });
+  await fireEvent.pointerDown(place, { pointerId: 1, isPrimary: true, button: 0, pointerType: "touch", clientY: 100 });
   // Not yet past the slop: it's left to the browser.
   expect(refused(place, 102)).toBe(false);
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 110 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 110 });
   expect(panel().hasAttribute("data-dragging")).toBe(true);
   expect(refused(place, 110)).toBe(true);
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 140 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 140 });
   // 40 px under the finger, less the 4 it takes to know it for a drag.
   expect(panel().style.transform).toBe("translateY(36px)");
   expect(refused(place, 140)).toBe(true);
   await act(() => vi.advanceTimersByTimeAsync(300));
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: 140 });
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: 140 });
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
   vi.restoreAllMocks();
 });
 
 test("a finger on what scrolls scrolls it, when it's drawn up, or down from anywhere but its top, or just after a scroll", async () => {
-  render(
+  await render(
     <Sheet aria-label="Places" open>
       <p>Place 1</p>
     </Sheet>,
@@ -454,21 +453,21 @@ test("a finger on what scrolls scrolls it, when it's drawn up, or down from anyw
   };
 
   // Drawn up from its top: that scrolls it down.
-  fireEvent.pointerDown(place, { pointerId: 1, isPrimary: true, button: 0, pointerType: "touch", clientY: 100 });
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 80 });
+  await fireEvent.pointerDown(place, { pointerId: 1, isPrimary: true, button: 0, pointerType: "touch", clientY: 100 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 80 });
   expect(refused(place, 80)).toBe(false);
   // And the sheet has let go of the finger: it doesn't take it back when it comes down again.
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 140 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 140 });
   still();
-  fireEvent.pointerCancel(window, { pointerId: 1 });
+  await fireEvent.pointerCancel(window, { pointerId: 1 });
 
   // Drawn down with some of it scrolled away above: that scrolls it back.
   body.scrollTop = 50;
-  fireEvent.pointerDown(place, { pointerId: 2, isPrimary: true, button: 0, pointerType: "touch", clientY: 100 });
-  fireEvent.pointerMove(window, { pointerId: 2, clientY: 130 });
+  await fireEvent.pointerDown(place, { pointerId: 2, isPrimary: true, button: 0, pointerType: "touch", clientY: 100 });
+  await fireEvent.pointerMove(window, { pointerId: 2, clientY: 130 });
   expect(refused(place, 130)).toBe(false);
   still();
-  fireEvent.pointerCancel(window, { pointerId: 2 });
+  await fireEvent.pointerCancel(window, { pointerId: 2 });
 
   // Back at its top, but scrolled there a moment ago.
   body.scrollTop = 0;
@@ -480,20 +479,20 @@ test("a finger on what scrolls scrolls it, when it's drawn up, or down from anyw
   Object.defineProperty(soon, "timeStamp", { value: scroll.timeStamp + 50 });
   window.dispatchEvent(soon);
   still();
-  fireEvent.pointerCancel(window, { pointerId: 3 });
+  await fireEvent.pointerCancel(window, { pointerId: 3 });
 
   // And a while after, it drags.
   place.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 4, isPrimary: true, button: 0, pointerType: "touch", clientY: 100, bubbles: true }));
   const later = new PointerEvent("pointermove", { pointerId: 4, clientY: 130, bubbles: true });
   Object.defineProperty(later, "timeStamp", { value: scroll.timeStamp + 500 });
-  act(() => void window.dispatchEvent(later));
+  await act(() => void window.dispatchEvent(later));
   expect(panel().hasAttribute("data-dragging")).toBe(true);
-  fireEvent.pointerUp(window, { pointerId: 4, clientY: 130 });
+  await fireEvent.pointerUp(window, { pointerId: 4, clientY: 130 });
   vi.restoreAllMocks();
 });
 
 test("a mouse on what scrolls drags the sheet whichever way it goes", async () => {
-  render(
+  await render(
     <Sheet aria-label="Places" open>
       <p>Place 1</p>
     </Sheet>,
@@ -501,11 +500,11 @@ test("a mouse on what scrolls drags the sheet whichever way it goes", async () =
   await settle();
   scrolling().scrollTop = 50;
   const place = screen.getByText("Place 1");
-  fireEvent.pointerDown(place, { pointerId: 1, isPrimary: true, button: 0, pointerType: "mouse", clientY: 100 });
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 130 });
+  await fireEvent.pointerDown(place, { pointerId: 1, isPrimary: true, button: 0, pointerType: "mouse", clientY: 100 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 130 });
   expect(panel().hasAttribute("data-dragging")).toBe(true);
   expect(panel().style.transform).toBe("translateY(26px)");
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: 130 });
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: 130 });
   vi.restoreAllMocks();
 });
 
@@ -514,7 +513,7 @@ test("a panel that hangs below the window's edge rests by what of it can be seen
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(696);
   vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(200);
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(800);
-  render(
+  await render(
     <Sheet aria-label="Places" open snapPoints={["200px", "600px"]}>
       Places
     </Sheet>,
@@ -526,7 +525,7 @@ test("a panel that hangs below the window's edge rests by what of it can be seen
 });
 
 test("an image or a link under the pointer isn't picked up to drag off the page while the sheet is", async () => {
-  render(
+  await render(
     <Sheet aria-label="Share" defaultOpen>
       <img alt="" />
     </Sheet>,
@@ -535,16 +534,16 @@ test("an image or a link under the pointer isn't picked up to drag off the page 
   const image = panel().querySelector("img")!;
 
   // Not pressed: the browser's own drag is left alone.
-  expect(fireEvent.dragStart(image)).toBe(true);
+  expect(await fireEvent.dragStart(image)).toBe(true);
 
-  fireEvent.pointerDown(image, { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
-  expect(fireEvent.dragStart(image)).toBe(false);
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: 100 });
-  expect(fireEvent.dragStart(image)).toBe(true);
+  await fireEvent.pointerDown(image, { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
+  expect(await fireEvent.dragStart(image)).toBe(false);
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: 100 });
+  expect(await fireEvent.dragStart(image)).toBe(true);
 });
 
 test("text a mouse began selecting is let go of once the press is a drag", async () => {
-  render(
+  await render(
     <Sheet aria-label="Share" defaultOpen>
       <p>Photos</p>
     </Sheet>,
@@ -554,10 +553,10 @@ test("text a mouse began selecting is let go of once the press is a drag", async
   getSelection()!.selectAllChildren(text);
   expect(getSelection()!.rangeCount).toBe(1);
 
-  fireEvent.pointerDown(text, { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 102 });
+  await fireEvent.pointerDown(text, { pointerId: 1, isPrimary: true, button: 0, clientY: 100 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 102 });
   expect(getSelection()!.rangeCount).toBe(1);
-  fireEvent.pointerMove(window, { pointerId: 1, clientY: 120 });
+  await fireEvent.pointerMove(window, { pointerId: 1, clientY: 120 });
   expect(getSelection()!.rangeCount).toBe(0);
-  fireEvent.pointerUp(window, { pointerId: 1, clientY: 120 });
+  await fireEvent.pointerUp(window, { pointerId: 1, clientY: 120 });
 });

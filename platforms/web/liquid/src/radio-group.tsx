@@ -1,11 +1,11 @@
 import {
   forwardRef,
+  useRef,
   useId,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type ReactNode,
-  type RefAttributes,
-} from "react";
+  type ReactNode, bind } from "./internal/hooks";
+
+import { nextTick } from "vue";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -30,27 +30,36 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
 }
 
 /** A choice of one from a few, as macOS radio buttons. They're the browser's own, so the arrows move the choice and a form submits it. */
-export const RadioGroup: ForwardRefExoticComponent<RadioGroupProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  RadioGroupProps
->(function RadioGroup(
+export const RadioGroup = /* @__PURE__ */ forwardRef<RadioGroupProps, HTMLDivElement>("LgRadioGroup", { props: ["items", "defaultValue", "name", "orientation"], booleans: ["disabled"], models: {value: "onValueChange"} }, function RadioGroup(
   { items, value: controlled, defaultValue = null, onValueChange, name, disabled, orientation = "vertical", className, ...props },
   ref,
 ) {
   const own = useId();
   const [value, setValue] = useControllable<string | null, string>(controlled, defaultValue, onValueChange);
+  // Controlled, a press its owner doesn't take is undone, as React does (see useKept).
+  const latest = useRef(value);
+  latest.current = value;
+  const keep = () => {
+    if (controlled === undefined) return;
+    void nextTick(() => {
+      for (const input of ref.current?.querySelectorAll<HTMLInputElement>("input[type=radio]") ?? []) input.checked = input.value === latest.current;
+    });
+  };
 
   return (
-    <div ref={ref} role="radiogroup" aria-orientation={orientation} className={cx("lg-radio-group", className)} data-orientation={orientation} {...props}>
+    <div ref={bind(ref)} role="radiogroup" aria-orientation={orientation} class={cx("lg-radio-group", className)} data-orientation={orientation} {...props}>
       {items.map((item) => (
-        <label key={item.value} className="lg-radio" data-disabled={disabled || item.disabled ? "" : undefined}>
+        <label key={item.value} class="lg-radio" data-disabled={disabled || item.disabled ? "" : undefined}>
           <input
             type="radio"
             name={name ?? own}
             value={item.value}
             checked={item.value === value}
             disabled={disabled || item.disabled}
-            onChange={() => setValue(item.value)}
+            onChange={() => {
+              setValue(item.value);
+              keep();
+            }}
           />
           <span>{item.label}</span>
         </label>

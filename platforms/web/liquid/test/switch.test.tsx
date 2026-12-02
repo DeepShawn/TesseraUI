@@ -1,53 +1,53 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "./utils";
 import { expect, test, vi } from "vitest";
 
 import { Switch } from "../src";
 
-test("toggles when clicked", () => {
+test("toggles when clicked", async () => {
   const onCheckedChange = vi.fn();
-  render(<Switch aria-label="Wi-Fi" onCheckedChange={onCheckedChange} />);
+  await render(<Switch aria-label="Wi-Fi" onCheckedChange={onCheckedChange} />);
   const toggle = screen.getByRole("switch", { name: "Wi-Fi" });
   expect(toggle.getAttribute("aria-checked")).toBe("false");
 
-  fireEvent.click(toggle);
+  await fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-checked")).toBe("true");
   expect(onCheckedChange).toHaveBeenLastCalledWith(true);
 });
 
-test("follows the checked prop when controlled", () => {
+test("follows the checked prop when controlled", async () => {
   const onCheckedChange = vi.fn();
-  render(<Switch aria-label="Wi-Fi" checked onCheckedChange={onCheckedChange} />);
+  await render(<Switch aria-label="Wi-Fi" checked onCheckedChange={onCheckedChange} />);
   const toggle = screen.getByRole("switch");
 
-  fireEvent.click(toggle);
+  await fireEvent.click(toggle);
   expect(onCheckedChange).toHaveBeenLastCalledWith(false);
   expect(toggle.getAttribute("aria-checked")).toBe("true");
 });
 
-test("ignores input while disabled", () => {
+test("ignores input while disabled", async () => {
   const onCheckedChange = vi.fn();
-  render(<Switch aria-label="Wi-Fi" disabled onCheckedChange={onCheckedChange} />);
-  fireEvent.click(screen.getByRole("switch"));
+  await render(<Switch aria-label="Wi-Fi" disabled onCheckedChange={onCheckedChange} />);
+  await fireEvent.click(screen.getByRole("switch"));
   expect(onCheckedChange).not.toHaveBeenCalled();
 });
 
-test("a zoomed switch's thumb keeps under the pointer", () => {
+test("a zoomed switch's thumb keeps under the pointer", async () => {
   const onCheckedChange = vi.fn();
-  render(<Switch aria-label="Wi-Fi" onCheckedChange={onCheckedChange} />);
+  await render(<Switch aria-label="Wi-Fi" onCheckedChange={onCheckedChange} />);
   const toggle = screen.getByRole("switch");
   // Twice the size on screen: the pointer travels twice as far as the thumb.
   vi.spyOn(toggle, "offsetWidth", "get").mockReturnValue(60);
   vi.spyOn(toggle, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 100, 120, 50));
   const pointer = { pointerId: 3, pointerType: "mouse", isPrimary: true, button: 0, clientX: 20, clientY: 125 };
 
-  fireEvent.pointerDown(toggle, pointer);
-  fireEvent.pointerMove(toggle, { ...pointer, clientX: 40 });
-  fireEvent.pointerUp(toggle, { ...pointer, clientX: 40 });
+  await fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerMove(toggle, { ...pointer, clientX: 40 });
+  await fireEvent.pointerUp(toggle, { ...pointer, clientX: 40 });
   expect(onCheckedChange).not.toHaveBeenCalled();
 
-  fireEvent.pointerDown(toggle, pointer);
-  fireEvent.pointerMove(toggle, { ...pointer, clientX: 60 });
-  fireEvent.pointerUp(toggle, { ...pointer, clientX: 60 });
+  await fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerMove(toggle, { ...pointer, clientX: 60 });
+  await fireEvent.pointerUp(toggle, { ...pointer, clientX: 60 });
   expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(true);
   vi.restoreAllMocks();
 });
@@ -58,38 +58,38 @@ const touchmove = (target: Element) => {
   return event.defaultPrevented;
 };
 
-test("keeps a held touch from scrolling the page, but lets a quick swipe scroll", () => {
+test("keeps a held touch from scrolling the page, but lets a quick swipe scroll", async () => {
   const onCheckedChange = vi.fn();
-  render(<Switch aria-label="Wi-Fi" onCheckedChange={onCheckedChange} />);
+  await render(<Switch aria-label="Wi-Fi" onCheckedChange={onCheckedChange} />);
   const toggle = screen.getByRole("switch");
   vi.spyOn(toggle, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 100, 60, 25));
   const pointer = { pointerId: 3, pointerType: "touch", isPrimary: true, button: 0, clientX: 10, clientY: 112 };
   const now = vi.spyOn(performance, "now").mockReturnValue(1000);
 
   // A quick vertical swipe scrolls, and lets go of the switch.
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   now.mockReturnValue(1050);
   expect(touchmove(toggle)).toBe(false);
-  fireEvent.pointerMove(toggle, { ...pointer, clientY: 160 });
-  fireEvent.pointerUp(toggle, { ...pointer, clientY: 160 });
+  await fireEvent.pointerMove(toggle, { ...pointer, clientY: 160 });
+  await fireEvent.pointerUp(toggle, { ...pointer, clientY: 160 });
   expect(onCheckedChange).not.toHaveBeenCalled();
 
   // Once held, the switch keeps the touch as it moves.
   now.mockReturnValue(2000);
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   now.mockReturnValue(2200);
   expect(touchmove(toggle)).toBe(true);
-  fireEvent.pointerMove(toggle, { ...pointer, clientY: 160 });
+  await fireEvent.pointerMove(toggle, { ...pointer, clientY: 160 });
   expect(touchmove(toggle)).toBe(true);
   // Let go off the switch, a held tap doesn't toggle it.
-  fireEvent.pointerUp(toggle, { ...pointer, clientY: 160 });
+  await fireEvent.pointerUp(toggle, { ...pointer, clientY: 160 });
   expect(onCheckedChange).not.toHaveBeenCalled();
   vi.restoreAllMocks();
 });
 
 test("its first lift is drawn ahead on a copy, out of sight and out of reach, and the switch is left alone", async () => {
   vi.useFakeTimers();
-  render(<Switch id="wifi" aria-label="Wi-Fi" defaultChecked />);
+  await render(<Switch id="wifi" aria-label="Wi-Fi" defaultChecked />);
   const el = screen.getByRole("switch", { name: "Wi-Fi" });
   const before = el.outerHTML;
 
@@ -117,7 +117,7 @@ test("its first lift is drawn ahead on a copy, out of sight and out of reach, an
 
 test("no copy is made of a disabled switch", async () => {
   vi.useFakeTimers();
-  render(<Switch aria-label="Wi-Fi" disabled />);
+  await render(<Switch aria-label="Wi-Fi" disabled />);
   await act(() => vi.runAllTimersAsync());
   expect(document.querySelectorAll(".lg-switch")).toHaveLength(1);
   vi.useRealTimers();
@@ -125,7 +125,7 @@ test("no copy is made of a disabled switch", async () => {
 
 test("its first lift is drawn ahead again when what's behind the switch is swapped", async () => {
   vi.useFakeTimers();
-  const { container } = render(
+  const { container } = await render(
     <div>
       <img data-glisse-backdrop="" alt="" />
       <Switch aria-label="Wi-Fi" />
@@ -147,11 +147,11 @@ test("its first lift is drawn ahead again when what's behind the switch is swapp
 
 test("of two switches alike only one rehearses, and one that was disabled does once it's enabled alone", async () => {
   vi.useFakeTimers();
-  const { rerender } = render(
+  const { rerender } = await render(
     <>
       <Switch aria-label="Wi-Fi" />
       <Switch aria-label="Bluetooth" />
-      <Switch aria-label="Sound" className="loud" disabled />
+      <Switch aria-label="Sound" class="loud" disabled />
     </>,
   );
   const copies = () => document.querySelectorAll(".lg-switch .lg-switch").length;
@@ -166,11 +166,11 @@ test("of two switches alike only one rehearses, and one that was disabled does o
   expect(most).toBe(1);
   expect(made).toBe(1);
 
-  rerender(
+  await rerender(
     <>
       <Switch aria-label="Wi-Fi" />
       <Switch aria-label="Bluetooth" />
-      <Switch aria-label="Sound" className="loud" />
+      <Switch aria-label="Sound" class="loud" />
     </>,
   );
   await act(() => vi.advanceTimersByTimeAsync(60));
@@ -182,7 +182,7 @@ test("of two switches alike only one rehearses, and one that was disabled does o
 
 test("a switch alike but for its theme rehearses for itself", async () => {
   vi.useFakeTimers();
-  render(
+  await render(
     <>
       <Switch aria-label="Wi-Fi" />
       <div data-theme="dark">

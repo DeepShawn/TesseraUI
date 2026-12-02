@@ -68,7 +68,7 @@ beforeEach(() => {
   Object.assign(calls, { draws: 0, uploads: 0, deleted: 0, warmed: 0, unreadable: false });
 });
 
-test("the glass keeps its own frost until its picture has loaded and it's drawn", () => {
+test("the glass keeps its own frost until its picture has loaded and it's drawn", async () => {
   const media = picture(false);
   const element = glass();
   expect(drawsWhole(media)).toBe(true);
@@ -84,7 +84,7 @@ test("the glass keeps its own frost until its picture has loaded and it's drawn"
   expect(element.hasAttribute("data-drawn")).toBe(false);
 });
 
-test("glass over a picture that's ready is drawn as it's made a lens, not a frame later", () => {
+test("glass over a picture that's ready is drawn as it's made a lens, not a frame later", async () => {
   const element = glass();
   const lens = createOpticLens(element, picture(), GLASS);
   lens.setActive(true);
@@ -109,7 +109,7 @@ test("a picture is taken again once it's decoded: WebKit gives black for one tha
   lens.destroy();
 });
 
-test("glass that hasn't changed isn't drawn again", () => {
+test("glass that hasn't changed isn't drawn again", async () => {
   const lens = createOpticLens(glass(), picture(), GLASS);
   lens.setActive(true);
   frame();
@@ -119,7 +119,7 @@ test("glass that hasn't changed isn't drawn again", () => {
   lens.destroy();
 });
 
-test("a lens that isn't lifted yet has its stage and its picture made ready meanwhile", () => {
+test("a lens that isn't lifted yet has its stage and its picture made ready meanwhile", async () => {
   vi.useFakeTimers();
   // Any stage an earlier test left is lost, so that a new one is made.
   if (stages.length) lose();
@@ -138,7 +138,7 @@ test("a lens that isn't lifted yet has its stage and its picture made ready mean
   waiting.destroy();
 });
 
-test("a picture's texture is kept while any lens is over it, drawing or not", () => {
+test("a picture's texture is kept while any lens is over it, drawing or not", async () => {
   const media = picture();
   const first = createOpticLens(glass(), media, GLASS);
   const second = createOpticLens(glass(), media, GLASS);
@@ -160,7 +160,7 @@ test("a picture's texture is kept while any lens is over it, drawing or not", ()
   vi.useRealTimers();
 });
 
-test("glass that comes over a picture again soon after the last left finds it read", () => {
+test("glass that comes over a picture again soon after the last left finds it read", async () => {
   vi.useFakeTimers();
   const media = picture();
   const first = createOpticLens(glass(), media, GLASS);
@@ -179,7 +179,7 @@ test("glass that comes over a picture again soon after the last left finds it re
   vi.useRealTimers();
 });
 
-test("over a picture that can't be read, the glass bends another way", () => {
+test("over a picture that can't be read, the glass bends another way", async () => {
   calls.unreadable = true;
   const element = glass();
   const other: Lens = { setActive: vi.fn(), update: vi.fn(), refit: vi.fn(), destroy: vi.fn() };
@@ -197,7 +197,7 @@ test("over a picture that can't be read, the glass bends another way", () => {
   expect(other.destroy).toHaveBeenCalledOnce();
 });
 
-test("a picture that loads something readable is drawn again", () => {
+test("a picture that loads something readable is drawn again", async () => {
   calls.unreadable = true;
   const media = picture();
   const element = glass();
@@ -215,7 +215,7 @@ test("a picture that loads something readable is drawn again", () => {
   lens.destroy();
 });
 
-test("glass made over a picture already found unreadable bends another way at once", () => {
+test("glass made over a picture already found unreadable bends another way at once", async () => {
   calls.unreadable = true;
   const media = picture();
   const first = createOpticLens(glass(), media, GLASS);
@@ -229,7 +229,7 @@ test("glass made over a picture already found unreadable bends another way at on
   second.destroy();
 });
 
-test("a lens with layers of its own goes on drawing them over a picture it can't read", () => {
+test("a lens with layers of its own goes on drawing them over a picture it can't read", async () => {
   calls.unreadable = true;
   const track = sized(document.createElement("div"), 60, 30);
   const instead = vi.fn();
@@ -246,7 +246,7 @@ test("a lens with layers of its own goes on drawing them over a picture it can't
   lens.destroy();
 });
 
-test("a video is read once for each frame it shows", () => {
+test("a video is read once for each frame it shows", async () => {
   const video = sized(document.createElement("video"), 800, 600);
   Object.defineProperty(video, "videoWidth", { value: 800 });
   Object.defineProperty(video, "videoHeight", { value: 600 });
@@ -268,7 +268,7 @@ test("a video is read once for each frame it shows", () => {
   expect(shown).toHaveLength(0);
 });
 
-test("the glass finishes its backdrop as its filter says, or else as its tokens do", () => {
+test("the glass finishes its backdrop as its filter says, or else as its tokens do", async () => {
   const styled = (properties: Record<string, string>) => {
     const element = document.createElement("div");
     for (const [name, value] of Object.entries(properties)) element.style.setProperty(name, value);
@@ -281,7 +281,7 @@ test("the glass finishes its backdrop as its filter says, or else as its tokens 
   expect(finishOf(styled({ "--lg-filter": "brightness(1.1)" }))).toEqual({ gain: 1.1, saturation: 1 });
 });
 
-test("a lost context is made again, and its pictures read again", () => {
+test("a lost context is made again, and its pictures read again", async () => {
   const element = glass();
   const lens = createOpticLens(element, picture(), GLASS);
   lens.setActive(true);
@@ -297,7 +297,7 @@ test("a lost context is made again, and its pictures read again", () => {
 
 // It leaves one loss counted, against a context made at its mocked clock's time: a test put after it
 // that counts losses starts from there. The last test only needs that count to climb, which it does.
-test("contexts that each lasted a while, or were lost by a hidden page, aren't held against the glass", () => {
+test("contexts that each lasted a while, or were lost by a hidden page, aren't held against the glass", async () => {
   const element = glass();
   const lens = createOpticLens(element, picture(), GLASS);
   const clock = vi.spyOn(performance, "now").mockReturnValue(0);
@@ -320,7 +320,7 @@ test("contexts that each lasted a while, or were lost by a hidden page, aren't h
   lens.destroy();
 });
 
-test("glass whose drawing is hidden isn't drawn, and is once it shows again", () => {
+test("glass whose drawing is hidden isn't drawn, and is once it shows again", async () => {
   let shown = false;
   Element.prototype.checkVisibility = () => shown;
   const lens = createOpticLens(glass(), picture(), GLASS);
@@ -335,7 +335,7 @@ test("glass whose drawing is hidden isn't drawn, and is once it shows again", ()
   delete (Element.prototype as { checkVisibility?: unknown }).checkVisibility;
 });
 
-test("a picture is listened to only while there's glass over it, and a while after", () => {
+test("a picture is listened to only while there's glass over it, and a while after", async () => {
   vi.useFakeTimers();
   const media = picture();
   const added = vi.spyOn(media, "addEventListener");
@@ -353,7 +353,7 @@ test("a picture is listened to only while there's glass over it, and a while aft
 });
 
 // Last, as nothing is drawn after it.
-test("a context lost again and again is given up, and the glass bends another way", () => {
+test("a context lost again and again is given up, and the glass bends another way", async () => {
   const element = glass();
   const other: Lens = { setActive: vi.fn(), update: vi.fn(), refit: vi.fn(), destroy: vi.fn() };
   const lens = createOpticLens(element, picture(), GLASS, { instead: () => other });

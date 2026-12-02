@@ -1,4 +1,4 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup } from "./utils";
 import { afterEach } from "vitest";
 
 afterEach(cleanup);

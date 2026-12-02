@@ -3,11 +3,8 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
-  type ForwardRefExoticComponent,
   type HTMLAttributes,
-  type PointerEvent,
-  type RefAttributes,
-} from "react";
+  type PointerEvent, bind } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -33,10 +30,7 @@ export interface StepperProps extends Omit<HTMLAttributes<HTMLDivElement>, "defa
  * Two buttons on one piece of glass that take a number down or up a step.
  * It shows no number itself: put the value beside it.
  */
-export const Stepper: ForwardRefExoticComponent<StepperProps & RefAttributes<HTMLDivElement>> = /* @__PURE__ */ forwardRef<
-  HTMLDivElement,
-  StepperProps
->(function Stepper(
+export const Stepper = /* @__PURE__ */ forwardRef<StepperProps, HTMLDivElement>("LgStepper", { props: ["defaultValue", "min", "max", "step", "name", "size"], booleans: ["disabled"], models: {value: "onValueChange"} }, function Stepper(
   { value: controlled, defaultValue = 0, onValueChange, min = -Infinity, max = Infinity, step = 1, name, disabled, size, className, ...props },
   forwardedRef,
 ) {
@@ -95,14 +89,14 @@ export const Stepper: ForwardRefExoticComponent<StepperProps & RefAttributes<HTM
         aria-disabled={spent || undefined}
         disabled={disabled}
         onClick={(event) => event.detail === 0 && by(direction)}
-        onPointerDown={(event) => {
+        onPointerdown={(event) => {
           if (event.button !== 0 || spent) return;
           by(direction);
           hold(direction)(event);
         }}
-        onPointerUp={release}
-        onPointerLeave={release}
-        onPointerCancel={release}
+        onPointerup={release}
+        onPointerleave={release}
+        onPointercancel={release}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d={path} />
@@ -112,11 +106,11 @@ export const Stepper: ForwardRefExoticComponent<StepperProps & RefAttributes<HTM
   };
 
   return (
-    <div ref={ref} role="group" className={cx("lg-glass lg-stepper", className)} data-disabled={disabled ? "" : undefined} data-size={size} {...props}>
+    <div ref={bind(ref)} role="group" class={cx("lg-glass lg-stepper", className)} data-disabled={disabled ? "" : undefined} data-size={size} {...props}>
       {button(-1, "Decrease", "M3.5 8h9")}
       {button(1, "Increase", "M3.5 8h9M8 3.5v9")}
       {/* It shows no number, but says it as it changes to those who can't see the one beside it. */}
-      <output className="lg-stepper-value" aria-live="polite">
+      <output class="lg-stepper-value" aria-live="polite">
         {value}
       </output>
       {name != null && <input type="hidden" name={name} value={value} disabled={disabled} />}

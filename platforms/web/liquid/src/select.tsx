@@ -4,10 +4,7 @@ import {
   useImperativeHandle,
   useRef,
   type CSSProperties,
-  type ForwardRefExoticComponent,
-  type RefAttributes,
-  type SelectHTMLAttributes,
-} from "react";
+  type SelectHTMLAttributes, bind, useKept } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -34,16 +31,14 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
  * pop-up button. The list is the browser's own, so it's the system's on a
  * phone, and it labels and submits as a select.
  */
-export const Select: ForwardRefExoticComponent<SelectProps & RefAttributes<HTMLSelectElement>> = /* @__PURE__ */ forwardRef<
-  HTMLSelectElement,
-  SelectProps
->(function Select({ items, value: controlled, defaultValue, onValueChange, size, className, style, ...props }, forwardedRef) {
+export const Select = /* @__PURE__ */ forwardRef<SelectProps, HTMLSelectElement>("LgSelect", { props: ["items", "defaultValue", "style", "size"], models: {value: "onValueChange"} }, function Select({ items, value: controlled, defaultValue, onValueChange, size, className, style, ...props }, forwardedRef) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
   useImperativeHandle(forwardedRef, () => selectRef.current!);
   useRefraction(rootRef);
   const initial = defaultValue ?? items[0]?.value ?? "";
   const [value, setValue] = useControllable(controlled, initial, onValueChange);
+  const keep = useKept(selectRef, controlled);
 
   // A form's reset puts the browser's select back to its first option without
   // a word: it's put back to what it started as, and says so.
@@ -65,8 +60,17 @@ export const Select: ForwardRefExoticComponent<SelectProps & RefAttributes<HTMLS
   }, []);
 
   return (
-    <span ref={rootRef} className={cx("lg-glass lg-select", className)} style={style} data-disabled={props.disabled ? "" : undefined} data-size={size}>
-      <select ref={selectRef} value={value} onChange={(event) => setValue(event.target.value)} {...props}>
+    <span ref={bind(rootRef)} class={cx("lg-glass lg-select", className)} style={style} data-disabled={props.disabled ? "" : undefined} data-size={size}>
+      <select
+        ref={bind(selectRef)}
+        value={value}
+        {...props}
+        onChange={(event: Event) => {
+          props.onChange?.(event);
+          setValue((event.target as HTMLSelectElement).value);
+          keep();
+        }}
+      >
         {items.map((item) => (
           <option key={item.value} value={item.value} disabled={item.disabled}>
             {item.label}

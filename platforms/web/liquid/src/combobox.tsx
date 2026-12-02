@@ -6,15 +6,12 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type ForwardRefExoticComponent,
   type InputHTMLAttributes,
-  type JSX,
+
   type KeyboardEvent,
   type ReactNode,
-  type RefAttributes,
-  type RefObject,
-} from "react";
-import { createPortal } from "react-dom";
+  type RefObject, bind, component, px } from "./internal/hooks";
+import { createPortal } from "./internal/hooks";
 
 import { Input } from "./input";
 import { useControllable } from "./internal/controllable";
@@ -77,20 +74,17 @@ const holds = (item: ComboboxItem, text: string) => labelOf(item).toLowerCase().
 
 // The list's glass, there only while the list is: it bends what's behind it
 // as a menu's card does (see menu.tsx).
-function Surface({ at }: { at: RefObject<HTMLSpanElement | null> }): JSX.Element {
+const Surface = component("LgSurface", {}, function Surface({ at }: { at: RefObject<HTMLSpanElement | null> }) {
   useRefraction(at);
-  return <span ref={at} className="lg-glass lg-menu-surface" aria-hidden />;
-}
+  return <span ref={bind(at)} class="lg-glass lg-menu-surface" aria-hidden />;
+});
 
 /**
  * A field of glass that lists what matches as it's typed in, to choose one
  * of: the list is a card of glass under the field, or over it where there's
  * more room.
  */
-export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<HTMLInputElement>> = /* @__PURE__ */ forwardRef<
-  HTMLInputElement,
-  ComboboxProps
->(function Combobox(
+export const Combobox = /* @__PURE__ */ forwardRef<ComboboxProps, HTMLInputElement>("LgCombobox", { props: ["items", "defaultValue", "inputValue", "onInputValueChange", "filter", "size", "empty", "icon", "style"], models: {value: "onValueChange"} }, function Combobox(
   {
     items,
     value: controlled,
@@ -103,7 +97,7 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
     name,
     className,
     style,
-    onKeyDown,
+    onKeydown,
     onBlur,
     onClick,
     ...props
@@ -235,9 +229,9 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
   };
 
   const key = (event: KeyboardEvent<HTMLInputElement>) => {
-    onKeyDown?.(event);
+    onKeydown?.(event);
     // A key pressed while text is being composed is the input method's: Enter there takes what's composed.
-    if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const down = event.key === "ArrowDown";
@@ -409,9 +403,9 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
   }, [activeId]);
 
   return (
-    <div ref={rootRef} className={cx("lg-combobox", className)} style={style} data-disabled={props.disabled ? "" : undefined}>
+    <div ref={bind(rootRef)} class={cx("lg-combobox", className)} style={style} data-disabled={props.disabled ? "" : undefined}>
       <Input
-        ref={inputRef}
+        ref={bind(inputRef)}
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -422,7 +416,7 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
         autoCorrect="off"
         spellCheck={false}
         {...props}
-        className="lg-combobox-field"
+        class="lg-combobox-field"
         value={text}
         onValueChange={(next) => {
           setText(next);
@@ -431,31 +425,31 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
           setActive(next.trim() ? (matches.find((item) => !item.disabled)?.value ?? null) : null);
           setPhase("open");
         }}
-        onKeyDown={key}
-        onClick={(event) => {
+        onKeydown={key}
+        onClick={(event: MouseEvent) => {
           onClick?.(event);
           if (!open && !event.defaultPrevented) show();
         }}
-        onBlur={(event) => {
+        onBlur={(event: FocusEvent) => {
           onBlur?.(event);
           leave();
         }}
       />
       <button
         type="button"
-        className="lg-combobox-toggle"
+        class="lg-combobox-toggle"
         tabIndex={-1}
         aria-label="Show options"
         aria-expanded={open}
         disabled={props.disabled}
-        onMouseDown={(event) => event.preventDefault()}
+        onMousedown={(event) => event.preventDefault()}
         onClick={() => {
           inputRef.current?.focus();
           if (open) leave();
           else show();
         }}
       >
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden>
           <path d="M4.5 6.5 8 10l3.5-3.5" />
         </svg>
       </button>
@@ -465,25 +459,25 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
         // though within a dialog that holds the page: outside it, it couldn't be pressed.
         createPortal(
         <div
-          ref={cardRef}
-          className="lg-combobox-card"
+          ref={bind(cardRef)}
+          class="lg-combobox-card"
           data-phase={phase}
           data-lg-extent=""
           aria-hidden={ahead || undefined}
-          style={laid.current}
+          style={px(laid.current)}
           data-theme={rootRef.current?.closest("[data-theme]")?.getAttribute("data-theme") ?? undefined}
-          onMouseDown={(event) => event.preventDefault()}
+          onMousedown={(event) => event.preventDefault()}
         >
           <Surface at={surfaceRef} />
           <div
-            ref={listRef}
+            ref={bind(listRef)}
             id={`${id}-list`}
             role="listbox"
             aria-label={props["aria-label"]}
             aria-labelledby={props["aria-labelledby"]}
-            className="lg-combobox-list"
+            class="lg-combobox-list"
           >
-            <span ref={plateRef} className="lg-menu-plate" aria-hidden />
+            <span ref={bind(plateRef)} class="lg-menu-plate" aria-hidden />
             {listed.map((item) => (
               <div
                 key={item.value}
@@ -491,20 +485,20 @@ export const Combobox: ForwardRefExoticComponent<ComboboxProps & RefAttributes<H
                 role="option"
                 aria-selected={item.value === value}
                 aria-disabled={item.disabled || undefined}
-                className="lg-combobox-option"
+                class="lg-combobox-option"
                 data-active={activeItem === item ? "" : undefined}
-                onPointerMove={() => !item.disabled && active !== item.value && setActive(item.value)}
+                onPointermove={() => !item.disabled && active !== item.value && setActive(item.value)}
                 onClick={() => !item.disabled && choose(item)}
               >
                 <span>{labelOf(item)}</span>
                 {item.value === value && (
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden>
                     <path d="m3.5 8.5 3 3 6-7" />
                   </svg>
                 )}
               </div>
             ))}
-            {!listed.length && <div className="lg-combobox-empty">{empty}</div>}
+            {!listed.length && <div class="lg-combobox-empty">{empty}</div>}
           </div>
         </div>,
           rootRef.current?.closest("dialog") ?? document.body,

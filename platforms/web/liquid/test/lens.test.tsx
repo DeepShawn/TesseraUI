@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "./utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { Slider, Switch, TabBar } from "../src";
@@ -7,7 +7,7 @@ import { createLens, distance, edgeOf, lensField, lensMap, outline, shapeOf } fr
 const light = { angle: 45, glow: 0.4, spread: 0.5, glowPower: 1.5, edge: 0.5, edgeWidth: 2, edgePower: 1.5 };
 const options = { strength: 0.44, dispersion: 1, depth: 2, dome: 6, splay: 0.4 };
 
-test("bends only the rim of the lens, pulling content in from the middle", () => {
+test("bends only the rim of the lens, pulling content in from the middle", async () => {
   const map = lensMap({ width: 60, height: 30, radius: 15 }, options, light, 1);
   const { columns, rows } = map;
   const at = (data: Uint8ClampedArray, x: number, y: number) => [...data.slice((y * columns + x) * 4, (y * columns + x) * 4 + 4)];
@@ -47,7 +47,7 @@ test("bends only the rim of the lens, pulling content in from the middle", () =>
   expect(at(map.shape, columns / 2, middle)[3]).toBe(255);
 });
 
-test("glass's band and dome scale with its size", () => {
+test("glass's band and dome scale with its size", async () => {
   const glass = { strength: 0.45, dispersion: 0.4, depth: 0.25, dome: 0.5, splay: 1, relative: true, paintsLight: true };
   const bends = (size: number) => {
     const map = lensMap({ width: size, height: size, radius: size / 4 }, glass, light, 1);
@@ -59,7 +59,7 @@ test("glass's band and dome scale with its size", () => {
   expect(bends(40)).toBeCloseTo(bends(160), 1);
 });
 
-test("a bezel pulls straight in from the rim, most at the edge, and not at all past its width", () => {
+test("a bezel pulls straight in from the rim, most at the edge, and not at all past its width", async () => {
   const glass = { strength: 2, dispersion: 0.6, depth: 0.3, maxDepth: 36, dome: 0, splay: 1, relative: true, bezel: true };
   // 200 by 100: the bezel is 30px wide.
   const shape = { width: 200, height: 100, radius: 20 };
@@ -99,7 +99,7 @@ test("a bezel pulls straight in from the rim, most at the edge, and not at all p
 // A squircle's corner, 40 across, in a box 200 square: the curve x^4 + y^4 = 40^4, about the point 40 in from each side.
 const corner = (u: number, v: number): [number, number] => [60 + u, 60 + v];
 
-test("measures a squarer corner by its own curve", () => {
+test("measures a squarer corner by its own curve", async () => {
   const at = (u: number, v: number, exponent?: number) => distance(...corner(u, v), 100, 100, 40, exponent);
   // Across its diagonal a squircle's edge is 40 / 2^(1/4) out each way, where a circle's is 40 / √2: 7.6px nearer the box's corner.
   const on = 40 / 2 ** 0.25;
@@ -147,7 +147,7 @@ test("measures a squarer corner by its own curve", () => {
   expect(at(0.001, 0.001, 4)).toBeCloseTo(-40, 1);
 });
 
-test("a lens with squarer corners bends, and ends, along them", () => {
+test("a lens with squarer corners bends, and ends, along them", async () => {
   const glass = { strength: 2, dispersion: 0.6, depth: 0.3, maxDepth: 36, dome: 0, splay: 1, relative: true, bezel: true };
   const round = lensMap({ width: 200, height: 200, radius: 40 }, glass, light, 1);
   const squircle = lensMap({ width: 200, height: 200, radius: 40, exponent: 4 }, glass, light, 1);
@@ -184,7 +184,7 @@ test("a lens with squarer corners bends, and ends, along them", () => {
   for (const [x, y] of points) expect(Math.abs(distance(x! - 100, y! - 100, 100, 100, 40, 4))).toBeLessThan(0.01);
 });
 
-test("reads how square the glass's corners are from its corner-shape", () => {
+test("reads how square the glass's corners are from its corner-shape", async () => {
   const shaped = (shape: string) => {
     const glass = document.createElement("div");
     Object.defineProperty(glass, "offsetWidth", { value: 200 });
@@ -250,15 +250,15 @@ const filterOf = (element: HTMLElement) => {
 
 const pointer = { pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, clientX: 10, clientY: 12 };
 
-test("a held switch thumb shows the track inset and refracted, in place of the track under it", () => {
+test("a held switch thumb shows the track inset and refracted, in place of the track under it", async () => {
   browse(CHROME);
-  render(<Switch aria-label="Wi-Fi" />);
+  await render(<Switch aria-label="Wi-Fi" />);
   const toggle = screen.getByRole("switch");
   const track = toggle.querySelector<HTMLElement>(".lg-switch-bed:not(.lg-switch-inset)")!;
   const inset = toggle.querySelector<HTMLElement>(".lg-switch-inset")!;
   expect(inset.style.filter).toBe("");
 
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   const filter = filterOf(inset);
   expect(filter?.getAttribute("filterUnits")).toBe("userSpaceOnUse");
   // Red, green and blue each bend by their own amount, across and then down.
@@ -268,101 +268,101 @@ test("a held switch thumb shows the track inset and refracted, in place of the t
   expect(track.style.getPropertyValue("mask-image")).toMatch(/^url\("data:image\/png/);
   expect(track.style.getPropertyValue("mask-composite")).toBe("exclude");
 
-  fireEvent.pointerCancel(toggle, pointer);
+  await fireEvent.pointerCancel(toggle, pointer);
   expect(inset.style.filter).toBe("");
   expect(inset.style.visibility).toBe("");
   expect(track.style.getPropertyValue("mask-image")).toBe("");
 });
 
-test("in Safari, the lens is sized to the track's box and moves under a new filter id", () => {
+test("in Safari, the lens is sized to the track's box and moves under a new filter id", async () => {
   browse(SAFARI);
-  render(<Switch aria-label="Wi-Fi" />);
+  await render(<Switch aria-label="Wi-Fi" />);
   const toggle = screen.getByRole("switch");
   const bed = toggle.querySelector<HTMLElement>(".lg-switch-inset")!;
 
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   const first = filterOf(bed)!;
   expect(first.getAttribute("filterUnits")).toBe("objectBoundingBox");
   const id = first.id;
-  fireEvent.pointerMove(toggle, { ...pointer, clientX: 25 });
+  await fireEvent.pointerMove(toggle, { ...pointer, clientX: 25 });
   expect(filterOf(bed)?.id).not.toBe(id);
-  fireEvent.pointerCancel(toggle, pointer);
+  await fireEvent.pointerCancel(toggle, pointer);
 });
 
-test("a held slider thumb shows the track magnified, in place of the track under it", () => {
+test("a held slider thumb shows the track magnified, in place of the track under it", async () => {
   browse(CHROME);
-  const { container } = render(<Slider aria-label="Volume" defaultValue={40} />);
+  const { container } = await render(<Slider aria-label="Volume" defaultValue={40} />);
   const input = screen.getByRole("slider");
   const track = container.querySelector<HTMLElement>(".lg-slider-bed:not(.lg-slider-magnified)")!;
   const magnified = container.querySelector<HTMLElement>(".lg-slider-magnified")!;
 
-  fireEvent.pointerDown(input, pointer);
+  await fireEvent.pointerDown(input, pointer);
   // The magnified track shows, cut to the lens's shape, and the track is cut away under it.
   const filter = filterOf(magnified);
   expect(filter?.querySelector('feImage[result="shape"]')).not.toBeNull();
   expect(magnified.style.visibility).toBe("visible");
   expect(track.style.getPropertyValue("mask-image")).toMatch(/^url\("data:image\/png/);
 
-  fireEvent.pointerUp(input, pointer);
+  await fireEvent.pointerUp(input, pointer);
   expect(magnified.style.filter).toBe("");
   expect(magnified.style.visibility).toBe("");
   expect(track.style.getPropertyValue("mask-image")).toBe("");
 });
 
-test("--lg-slider-bend sets how far a slider's rim bends", () => {
+test("--lg-slider-bend sets how far a slider's rim bends", async () => {
   browse(CHROME);
-  const { container } = render(<Slider aria-label="Volume" defaultValue={40} />);
+  const { container } = await render(<Slider aria-label="Volume" defaultValue={40} />);
   const input = screen.getByRole("slider");
   const root = container.querySelector<HTMLElement>(".lg-slider")!;
   const thumb = container.querySelector<HTMLElement>(".lg-slider-thumb")!;
   const magnified = container.querySelector<HTMLElement>(".lg-slider-magnified")!;
   const reach = () => Number(filterOf(magnified)!.querySelector("feDisplacementMap")!.getAttribute("scale"));
 
-  fireEvent.pointerDown(input, pointer);
+  await fireEvent.pointerDown(input, pointer);
   const own = reach();
-  fireEvent.pointerUp(input, pointer);
+  await fireEvent.pointerUp(input, pointer);
 
   // The switch's own knob leaves a slider alone.
   root.style.setProperty("--lg-switch-bend", "2");
   thumb.style.setProperty("--lg-switch-bend", "2");
-  fireEvent.pointerDown(input, pointer);
+  await fireEvent.pointerDown(input, pointer);
   expect(reach()).toBeCloseTo(own);
-  fireEvent.pointerUp(input, pointer);
+  await fireEvent.pointerUp(input, pointer);
 
   // The thumbs here are 32px tall, and red bends a little further than blue.
   thumb.style.setProperty("--lg-slider-bend", "2");
-  fireEvent.pointerDown(input, pointer);
+  await fireEvent.pointerDown(input, pointer);
   expect(reach()).toBeCloseTo(2 * 32 * 1.13);
-  fireEvent.pointerUp(input, pointer);
+  await fireEvent.pointerUp(input, pointer);
 });
 
-test("--lg-switch-bend sets how far a switch's rim bends, and the slider's knob doesn't", () => {
+test("--lg-switch-bend sets how far a switch's rim bends, and the slider's knob doesn't", async () => {
   browse(CHROME);
-  render(<Switch aria-label="Wi-Fi" />);
+  await render(<Switch aria-label="Wi-Fi" />);
   const toggle = screen.getByRole("switch");
   const thumb = toggle.querySelector<HTMLElement>(".lg-switch-thumb")!;
   const inset = toggle.querySelector<HTMLElement>(".lg-switch-inset")!;
   const reach = () => Number(filterOf(inset)!.querySelector("feDisplacementMap")!.getAttribute("scale"));
 
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   const own = reach();
-  fireEvent.pointerCancel(toggle, pointer);
+  await fireEvent.pointerCancel(toggle, pointer);
 
   thumb.style.setProperty("--lg-slider-bend", "2");
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   expect(reach()).toBeCloseTo(own);
-  fireEvent.pointerCancel(toggle, pointer);
+  await fireEvent.pointerCancel(toggle, pointer);
 
   // Red bends 1.2 times as far as blue here.
   thumb.style.setProperty("--lg-switch-bend", "2");
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   expect(reach()).toBeCloseTo(2 * 32 * 1.2);
-  fireEvent.pointerCancel(toggle, pointer);
+  await fireEvent.pointerCancel(toggle, pointer);
 });
 
-test("under data-glisse-refraction off a switch's lifted thumb bends nothing, and bends as before once that's gone", () => {
+test("under data-glisse-refraction off a switch's lifted thumb bends nothing, and bends as before once that's gone", async () => {
   browse(CHROME);
-  const { container } = render(
+  const { container } = await render(
     <div data-glisse-refraction="off">
       <Switch aria-label="Wi-Fi" />
     </div>,
@@ -371,24 +371,24 @@ test("under data-glisse-refraction off a switch's lifted thumb bends nothing, an
   const inset = toggle.querySelector<HTMLElement>(".lg-switch-inset")!;
   const reach = () => Number(filterOf(inset)!.querySelector("feDisplacementMap")!.getAttribute("scale"));
 
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   expect(reach()).toBe(0);
-  fireEvent.pointerCancel(toggle, pointer);
+  await fireEvent.pointerCancel(toggle, pointer);
 
   // Read each time it lifts.
   container.firstElementChild!.removeAttribute("data-glisse-refraction");
-  fireEvent.pointerDown(toggle, pointer);
+  await fireEvent.pointerDown(toggle, pointer);
   expect(reach()).toBeGreaterThan(0);
-  fireEvent.pointerCancel(toggle, pointer);
+  await fireEvent.pointerCancel(toggle, pointer);
 });
 
-test("a lifted tab bar lens shows the labels in full colour, refracted, in place of the labels under it", () => {
+test("a lifted tab bar lens shows the labels in full colour, refracted, in place of the labels under it", async () => {
   browse(CHROME);
   const items = [
     { value: "day", label: "Day" },
     { value: "week", label: "Week" },
   ];
-  const { container } = render(<TabBar aria-label="Range" items={items} defaultValue="day" />);
+  const { container } = await render(<TabBar aria-label="Range" items={items} defaultValue="day" />);
   const bar = container.querySelector<HTMLElement>(".lg-tab-bar")!;
   const labels = bar.querySelector<HTMLElement>(".lg-tab-labels:not(.lg-tab-lensed)")!;
   const lensed = bar.querySelector<HTMLElement>(".lg-tab-lensed")!;
@@ -396,25 +396,25 @@ test("a lifted tab bar lens shows the labels in full colour, refracted, in place
   bar.style.padding = "4px";
   vi.spyOn(bar, "clientWidth", "get").mockReturnValue(176);
 
-  fireEvent.pointerDown(screen.getByRole("tab", { name: "Week" }), pointer);
+  await fireEvent.pointerDown(screen.getByRole("tab", { name: "Week" }), pointer);
   expect(bar.hasAttribute("data-lensing")).toBe(true);
   expect(filterOf(lensed)?.querySelector('feImage[result="shape"]')).not.toBeNull();
   expect(lensed.style.visibility).toBe("visible");
   expect(labels.style.getPropertyValue("mask-image")).toMatch(/^url\("data:image\/png/);
 
-  fireEvent.pointerUp(window, pointer);
+  await fireEvent.pointerUp(window, pointer);
   expect(bar.hasAttribute("data-lensing")).toBe(false);
   expect(lensed.style.filter).toBe("");
   expect(labels.style.getPropertyValue("mask-image")).toBe("");
 });
 
-test("a lifted tab bar lens splits its labels into colours as ink, drawn with no blend mode", () => {
+test("a lifted tab bar lens splits its labels into colours as ink, drawn with no blend mode", async () => {
   browse(CHROME);
   const items = [
     { value: "day", label: "Day" },
     { value: "week", label: "Week" },
   ];
-  const { container } = render(<TabBar aria-label="Range" items={items} defaultValue="day" />);
+  const { container } = await render(<TabBar aria-label="Range" items={items} defaultValue="day" />);
   const bar = container.querySelector<HTMLElement>(".lg-tab-bar")!;
   const lens = bar.querySelector<HTMLElement>(".lg-tab-lens")!;
   const lensed = bar.querySelectorAll<HTMLElement>(".lg-tab-lensed");
@@ -425,7 +425,7 @@ test("a lifted tab bar lens splits its labels into colours as ink, drawn with no
   // Light, then dark, each on a tab that isn't selected, so it settles at once.
   for (const [shine, name, page] of [["-1.5", "Week", "1"], ["1", "Day", "0"]] as const) {
     lens.style.setProperty("--lg-lens-shine", shine);
-    fireEvent.pointerDown(screen.getByRole("tab", { name }), pointer);
+    await fireEvent.pointerDown(screen.getByRole("tab", { name }), pointer);
     const filter = filterOf(lensed[0]!)!;
     // Its alpha is the most any colour covers; the rest is made up from the page, white or black.
     expect(filter.querySelectorAll('feBlend[mode="lighten"]')).toHaveLength(2);
@@ -436,12 +436,12 @@ test("a lifted tab bar lens splits its labels into colours as ink, drawn with no
     expect(filter.querySelector("feGaussianBlur")).not.toBeNull();
     const scales = [...filter.querySelectorAll("feDisplacementMap")].map((map) => Number(map.getAttribute("scale")));
     expect(scales[0]! / scales[4]!).toBeCloseTo(1.8);
-    fireEvent.pointerUp(window, pointer);
+    await fireEvent.pointerUp(window, pointer);
     expect(lensed[0]!.style.filter).toBe("");
   }
 });
 
-test("a lens bends as far as it has lifted", () => {
+test("a lens bends as far as it has lifted", async () => {
   browse(CHROME);
   const glass = document.createElement("div");
   const content = document.createElement("div");
@@ -460,7 +460,7 @@ test("a lens bends as far as it has lifted", () => {
   content.remove();
 });
 
-test("the light on a lens's rim lifts with it where it's asked to, and stands at full strength where it isn't", () => {
+test("the light on a lens's rim lifts with it where it's asked to, and stands at full strength where it isn't", async () => {
   browse(CHROME);
   for (const lightLifts of [true, false]) {
     const glass = document.createElement("div");
