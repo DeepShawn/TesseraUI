@@ -38,8 +38,7 @@ const designs: { id: Design; name: string; text: string; traits: string[] }[] = 
     </div>
   </section>
   <section class="grid">
-    <article v-for="item in designs" :key="item.id" class="ts-card card" :data-liquid-glass="material === 'liquid-glass' ? 'regular' : undefined">
-      <span class="ts-overline">风格</span>
+    <article v-for="item in designs" :key="item.id" class="ts-card card">
       <h2 class="ts-title-2">{{ item.name }}</h2>
       <p>{{ item.text }}</p>
       <div class="row">

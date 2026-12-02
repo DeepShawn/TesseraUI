@@ -49,6 +49,7 @@ function buildWeb() {
   const sans = family([...F.font.family.latin, ...F.font.family.cjk.web, ...F.font.family.fallback.web]);
   const display = family([...F.font.family.display, ...F.font.family.cjkSerif.web, ...F.font.family.displayFallback.web]);
   const fam = (s) => (s.family === 'display' ? 'var(--ts-font-serif)' : 'var(--ts-font-sans)');
+  const rem = (px) => `${px / 16}rem`;
 
   const springCss = Object.entries(springs).map(([k, s]) => {
     const { css, settleMs } = springToCssLinear(s);
@@ -67,7 +68,7 @@ function buildWeb() {
     `  --ts-font-weight-regular: ${F.font.weight.regular};`,
     `  --ts-font-weight-semibold: ${F.font.weight.semibold};`,
     ...textStyles.map(
-      ([k, s]) => `  --ts-font-${k}: ${weightNum(s.weight)} ${s.size}px/${s.lineHeight}px ${fam(s)};\n  --ts-tracking-${k}: ${s.tracking}em;`,
+      ([k, s]) => `  --ts-font-${k}: ${weightNum(s.weight)} ${rem(s.size)}/${rem(s.lineHeight)} ${fam(s)};\n  --ts-tracking-${k}: ${s.tracking}em;`,
     ),
     `  --ts-line-height-reading: ${F.font.readingLineHeight};`,
     ...Object.entries(F.space).map(([k, v]) => `  --ts-space-${k}: ${v}px;`),

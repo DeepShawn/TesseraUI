@@ -3573,6 +3573,8 @@ dependencies = [
 name = "tesseraui-app"
 version = "0.7.0"
 dependencies = [
+ "objc2-app-kit",
+ "objc2-ui-kit",
  "serde",
  "serde_json",
  "tauri",

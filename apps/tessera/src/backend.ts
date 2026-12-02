@@ -23,6 +23,10 @@ export interface AppInfo {
 export const native = isTauri();
 const DEFAULTS: Preferences = { design: "tessera", theme: "system", shape: null, material: null };
 
+export function systemAppearance() {
+  return invoke<{ reduceTransparency: boolean; dynamicType: boolean }>("system_appearance");
+}
+
 export async function loadPreferences(): Promise<Preferences> {
   if (native) return invoke<Preferences>("load_preferences");
   try {

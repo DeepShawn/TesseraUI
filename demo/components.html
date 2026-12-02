@@ -474,9 +474,9 @@ function layout(tiles, gap = 3) {
 
 <script type="module">
 import T from '../platforms/web/dist/tessera.js';
-import { readMaterial } from './preview-material.js';
+import { readMaterial, watchMaterial } from './preview-material.js';
 
-const material = readMaterial() ?? 'solid';
+let material = readMaterial() ?? 'solid';
 
 // 动态内容要在 init 之前生成
 // 图片预览用的示意图（SVG 生成，不依赖外部图片）
@@ -510,6 +510,12 @@ document.getElementById('tbl-body').innerHTML = projects.map((name, i) => {
 
 T.init();
 if (material !== 'solid') T.setMaterial(material);
+watchMaterial((saved) => {
+  const next = saved ?? 'solid';
+  if (next === material) return;
+  material = next;
+  T.setMaterial(material);
+});
 // 代码编辑器：演示诊断提示；十六进制查看：一段 PNG 文件头 + 文字
 document.getElementById('editor')._tsEditor?.setDiagnostics([{ line: 8, message: '返回值可能为负数：tiles 为空时 x - gap 等于 -3' }]);
 {

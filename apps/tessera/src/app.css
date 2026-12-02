@@ -1,7 +1,16 @@
 /* 应用外壳的样式。组件的样式都来自 TesseraUI（tessera.css）与 LiquidUI（随组件插入）。 */
 :root { -webkit-text-size-adjust: 100%; }
+/* iOS WebView 用系统正文字号作为 rem 基准。 */
+:root[data-dynamic-type] { font: -apple-system-body; }
 body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var(--ts-text-primary); font: var(--ts-font-body); }
-.app-bar { justify-content: space-between; gap: 16px; padding: 0 max(16px, calc((100vw - 1200px) / 2 + 24px)); padding-top: env(safe-area-inset-top); }
+.app-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  height: auto;
+  min-height: calc(60px + env(safe-area-inset-top));
+  padding: calc(8px + env(safe-area-inset-top)) max(16px, calc((100vw - 1200px) / 2 + 24px)) 8px;
+}
 .brand { display: flex; align-items: center; gap: 10px; font: var(--ts-font-headline); font-variation-settings: var(--ts-font-serif-axes); }
 .mark { display: grid; grid-template-columns: repeat(2, 9px); gap: 2px; }
 .mark i { width: 9px; height: 9px; border-radius: 2.5px; }
@@ -11,6 +20,9 @@ body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var
 .mark i:nth-child(4) { background: var(--ts-text-primary); }
 .app-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 16px 24px 0; box-sizing: border-box; }
 .app-material { display: grid; gap: var(--ts-space-2); }
+.app-mobile-nav, .app-compact-settings { display: none; }
+.app-settings .ts-input { min-block-size: 2.75rem; }
+.app-settings { max-block-size: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))); }
 .app-page { max-width: 1200px; margin: 0 auto; padding: 24px 24px calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
 .card { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
@@ -19,8 +31,59 @@ body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .overview-glass { margin-bottom: 16px; }
 .liquid-gallery-stage { grid-column: 1 / -1; }
+
+/* WebKit 里由 Tauri 读取系统偏好。LiquidUI 控件也回退到不透明材质。 */
+:root[data-transparency="reduce"] .lg-glass:not(.lg-tab-lens, .lg-button:is([data-variant="filled"], [data-destructive])) {
+  background-color: Canvas;
+  background-image: linear-gradient(var(--lg-glass), var(--lg-glass));
+}
+:root[data-transparency="reduce"] .lg-button[data-destructive]:not([data-variant="filled"]) { --lg-button-fill: var(--lg-tint); }
+:root[data-transparency="reduce"] :is(.lg-glass, .lg-tab-rim, .lg-switch-thumb, .lg-slider-thumb) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-transparency="reduce"] .lg-thumb-face { opacity: 1 !important; }
+:root[data-transparency="reduce"] .lg-drawn { display: none; }
+@media (pointer: coarse) {
+  .app-bar .ts-segmented.ts-sm, .app-controls .ts-segmented.ts-sm { --_h: 44px; }
+  .app-bar .ts-button, .app-settings .ts-button { min-block-size: 44px; }
+}
+
 @media (max-width: 639px) {
-  .app-bar { height: auto; flex-wrap: wrap; padding-block: 10px; }
-  .app-bar nav, .app-controls > * { max-width: 100%; overflow-x: auto; }
-  .app-controls, .app-page { padding-inline: 16px; }
+  :root {
+    --app-tab-height: max(52px, 3.25rem);
+    --app-nav-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .app-desktop-nav, .app-controls { display: none; }
+  .app-compact-settings { display: grid; gap: 12px; margin-block-end: 12px; }
+  .app-page {
+    padding-inline: 16px;
+    padding-block-end: calc(var(--app-tab-height) + var(--app-nav-bottom) + 32px);
+  }
+  .app-mobile-nav {
+    display: grid;
+    position: fixed;
+    z-index: var(--ts-z-sticky);
+    inset: auto max(12px, env(safe-area-inset-right)) var(--app-nav-bottom) max(12px, env(safe-area-inset-left));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 6px;
+    border-radius: var(--ts-radius-xl);
+  }
+  .app-mobile-nav:not(:has(> .ts-liquid-pane)) {
+    box-shadow: var(--ts-shadow-2), 0 0 0 var(--ts-border-width) var(--ts-border-subtle);
+  }
+  :root:is([data-shape="round"], [data-shape="flow"]) .app-mobile-nav,
+  .app-mobile-nav:has(> .ts-liquid-pane) { border-radius: var(--ts-round-pill); }
+  :root .app-mobile-nav > .ts-tabbar-item {
+    height: var(--app-tab-height);
+    min-width: 0;
+    font-size: .75rem;
+    line-height: 1.25;
+  }
+  .app-mobile-nav:has(> .ts-liquid-pane) > .ts-tabbar-item { border-radius: var(--ts-round-pill); }
+  .app-mobile-nav > [aria-current="page"] {
+    background: var(--ts-accent-subtle);
+    color: var(--ts-accent-text);
+  }
 }

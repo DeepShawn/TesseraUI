@@ -85,8 +85,8 @@
   :root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   :root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-:root:is([data-design="liquid"], [data-design="fusion"])[data-contrast="more"] .ts-switch:is(:active, .is-dragging)::before,
-:root:is([data-design="liquid"], [data-design="fusion"])[data-contrast="more"] .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root:is([data-design="liquid"], [data-design="fusion"])[data-contrast="more"] .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-switch:is(:active, .is-dragging)::before,
+:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 }

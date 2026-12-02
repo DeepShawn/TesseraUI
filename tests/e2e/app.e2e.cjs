@@ -8,12 +8,19 @@ const APP = process.env.TESSERA_APP_URL || `${BASE}/apps/tessera/dist/`;
 (async () => {
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: 1200, height: 850 } });
+    const context = await browser.newContext({ viewport: { width: 1200, height: 850 } });
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.setDefaultTimeout(8000);
     await page.goto(APP);
+    const compactLabels = { overview: '概览', tessera: '组件', liquid: '玻璃', about: '关于' };
+    const compactNav = page.getByRole('navigation', { name: '页面' });
     const choose = async (group, value) => {
+      if (group === '页面' && await compactNav.isVisible()) {
+        await compactNav.getByRole('button', { name: compactLabels[value], exact: true }).click();
+        return compactNav;
+      }
       const radio = page.getByRole('radiogroup', { name: group, exact: true });
       await radio.locator('label').filter({ has: page.locator(`input[value="${value}"]`) }).click();
       return radio;
@@ -83,7 +90,14 @@ const APP = process.env.TESSERA_APP_URL || `${BASE}/apps/tessera/dist/`;
     await page.keyboard.press('Escape');
     await sheet.waitFor({ state: 'hidden' });
     await page.setViewportSize({ width: 320, height: 720 });
+    await compactNav.waitFor();
     await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
+    const tabs = await compactNav.getByRole('button').evaluateAll((buttons) => buttons.map((button) => {
+      const { left, right, bottom, height } = button.getBoundingClientRect();
+      return left >= 0 && right <= innerWidth && bottom <= innerHeight && bottom > innerHeight - 40 && height >= 44;
+    }));
+    assert.deepEqual(tabs, [true, true, true, true]);
+    assert.equal(await compactNav.getByRole('button', { name: '玻璃' }).getAttribute('aria-current'), 'page');
     const menuTrigger = page.getByRole('button', { name: '更多', exact: true });
     await menuTrigger.press('Enter');
     const menu = page.getByRole('menu', { name: '更多' });
@@ -101,9 +115,16 @@ const APP = process.env.TESSERA_APP_URL || `${BASE}/apps/tessera/dist/`;
     const material = settings.getByLabel('材质');
     assert.equal(await material.inputValue(), 'solid');
     assert.match(await settings.textContent(), /GPU.*耗电/);
+    await settings.getByLabel('风格').selectOption('fusion');
+    await page.waitForFunction(() => document.documentElement.dataset.design === 'fusion');
+    await settings.getByLabel('外观').selectOption('round');
+    await page.waitForFunction(() => document.documentElement.dataset.shape === 'round');
+    await settings.getByLabel('主题').selectOption('dark');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await material.selectOption('liquid-glass');
     await settings.getByRole('button', { name: '完成' }).click();
     await page.locator('header > .ts-liquid-pane').waitFor();
+    await page.locator('.app-mobile-nav > .ts-liquid-pane').waitFor();
     await page.reload();
     await page.locator('header > .ts-liquid-pane').waitFor();
     await page.waitForFunction(() => {
@@ -114,18 +135,59 @@ const APP = process.env.TESSERA_APP_URL || `${BASE}/apps/tessera/dist/`;
         && (bar.dataset.drawn === 'whole' || getComputedStyle(backdrop).filter.includes('#glisse-lens-'));
     });
     await page.getByRole('button', { name: '设置', exact: true }).click();
+    assert.equal(await settings.getByLabel('主题').inputValue(), 'dark');
+    const preview = await context.newPage();
+    preview.on('pageerror', (error) => errors.push(error.message));
+    await preview.goto(`${BASE}/demo/liquid.html#settings`);
+    const previewMaterial = preview.getByRole('dialog', { name: '设置' }).getByLabel('材质');
+    assert.equal(await previewMaterial.inputValue(), 'liquid-glass');
     await material.selectOption('solid');
     await settings.getByRole('button', { name: '完成' }).click();
     await page.locator('.ts-liquid-pane').first().waitFor({ state: 'detached' });
     assert.equal(await page.locator('.overview-glass').count(), 0);
-    await page.goto(`${BASE}/demo/liquid.html#settings`);
-    await settings.waitFor();
-    assert.equal(await material.inputValue(), 'solid');
-    await material.selectOption('liquid-glass');
-    await page.goto(APP);
+    await preview.waitForFunction(() => document.querySelector('#material').value === 'solid');
+    await previewMaterial.selectOption('liquid-glass');
     await page.locator('.overview-glass .glass-preview-clear > .ts-liquid-pane[data-rim]').waitFor();
+    assert.equal(await page.locator('.grid > .card[data-liquid-glass]').count(), 0);
+    await page.setViewportSize({ width: 1200, height: 850 });
+    await aligned('页面');
+    await preview.close();
+
+    const webview = await browser.newPage({ viewport: { width: 320, height: 720 } });
+    webview.on('pageerror', (error) => errors.push(error.message));
+    await webview.addInitScript(() => {
+      window.isTauri = true;
+      window.reduceTransparency = true;
+      window.__TAURI_INTERNALS__ = { invoke: async (command) => {
+        if (command === 'system_appearance') return { reduceTransparency: window.reduceTransparency, dynamicType: true };
+        if (command === 'load_preferences') return { design: 'liquid', shape: 'round', theme: 'light', material: 'liquid-glass' };
+        throw new Error(command);
+      } };
+    });
+    await webview.goto(APP);
+    await webview.locator('main.app-page').waitFor();
+    assert.equal(await webview.locator('html').getAttribute('data-transparency'), 'reduce');
+    assert.equal(await webview.locator('html').getAttribute('data-glisse-refraction'), 'off');
+    assert.equal(await webview.locator('.overview-glass, .ts-liquid-pane').count(), 0);
+    await webview.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    assert.equal(await webview.locator('body').evaluate((body) => getComputedStyle(body).fontSize), '32px');
+    const webviewNav = webview.getByRole('navigation', { name: '页面' });
+    await webviewNav.getByRole('button', { name: '玻璃' }).click();
+    const opaqueBar = webview.locator('.glass-stage-navigation > .lg-tab-bar-glass').first();
+    assert.equal(await opaqueBar.evaluate((glass) => getComputedStyle(glass).backdropFilter), 'none');
+    await webviewNav.getByRole('button', { name: '概览' }).click();
+    assert.ok(await webview.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await webview.getByRole('button', { name: '设置', exact: true }).click();
+    const webviewSettings = webview.getByRole('dialog', { name: '设置' });
+    assert.equal(await webviewSettings.getByLabel('材质').inputValue(), 'liquid-glass');
+    await webviewSettings.getByRole('status').getByText('系统已启用降低透明度，当前使用实色。').waitFor();
+    await webviewSettings.getByRole('button', { name: '完成' }).click();
+    await webviewSettings.waitFor({ state: 'hidden' });
+    await webview.evaluate(() => { window.reduceTransparency = false; window.dispatchEvent(new Event('focus')); });
+    await webview.locator('.app-mobile-nav > .ts-liquid-pane').waitFor();
+    await webview.close();
     assert.deepEqual(errors, []);
-    console.log('✔ 应用导航、外观落点、输入与数值控件、浮层和材质设置通过');
+    console.log('✔ 应用导航、外观落点、输入与数值控件、浮层、跨页材质与降低透明度通过');
   } finally {
     await browser.close();
   }
