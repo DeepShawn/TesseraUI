@@ -4,9 +4,10 @@ name: 构建 TesseraUI 应用
 # 产出：网页版、Windows / macOS / Linux 安装包、Android 调试版 APK、未签名的 iPhone 与 iPad IPA。
 # 在工作流运行页面的 Artifacts 里下载。
 
+# PR 的提交只由 pull_request 构建一次；push 只构建默认分支，避免同一个提交跑两遍。
 on:
   push:
-    branches: ['**']
+    branches: [ccr-07cb3a3d-d3sjgf, main]
   pull_request:
   workflow_dispatch:
 
@@ -115,6 +116,8 @@ jobs:
       - run: rustup update stable
       - run: rustup default stable
       - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      # 缓存 Gradle 下载的依赖：每次从 Maven Central 重新下载容易被限流（429 Too Many Requests）。
+      - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npm run tauri:icons
       - run: npm run tauri -- android init --ci --skip-targets-install
