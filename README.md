@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0F6B63.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-0.6.2-1F1B16.svg">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.7.0-1F1B16.svg">
   <img alt="WCAG 2.1 AA" src="https://img.shields.io/badge/WCAG%202.1-AA-3D6B1C.svg">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-Apple%20%7C%20Android%20%7C%20Windows%20%7C%20Web-B7862B.svg">
 </p>

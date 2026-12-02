@@ -2,7 +2,7 @@
 
 本项目的所有重要变更均记录于此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [未发布]
+## [0.7.0] - 2026-12-02
 
 LiquidUI 并入 TesseraUI：新增“风格”一层，可在 TesseraUI、LiquidUI 与二者的结合版之间切换。LiquidUI 仓库不再维护。
 

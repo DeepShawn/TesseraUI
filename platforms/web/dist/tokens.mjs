@@ -1,6 +1,6 @@
-// TesseraUI v0.6.2 — 由 scripts/build.mjs 从 tokens/*.json 生成，请勿手改。
+// TesseraUI v0.7.0 — 由 scripts/build.mjs 从 tokens/*.json 生成，请勿手改。
 export const tokens = {
-  "version": "0.6.2",
+  "version": "0.7.0",
   "color": {
     "light": {
       "bg.canvas": "#EFEBE4FF",
