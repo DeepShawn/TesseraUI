@@ -23,14 +23,18 @@ body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var
 .app-mobile-nav, .app-compact-settings { display: none; }
 .app-settings .ts-input { min-block-size: 2.75rem; }
 .app-settings { max-block-size: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))); }
-.app-page { max-width: 1200px; margin: 0 auto; padding: 24px 24px calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.app-page { max-width: 1200px; margin: 0 auto; padding: 24px 24px calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; overflow-wrap: anywhere; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
 .card { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .card h2, .card h3 { margin: 0; }
 .card p { margin: 0; color: var(--ts-text-secondary); }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.card .row > :is(.ts-tag, .ts-button) { max-inline-size: 100%; white-space: normal; }
+.card .row > .ts-button { min-block-size: var(--_h); block-size: auto; }
 .overview-glass { margin-bottom: 16px; }
 .liquid-gallery-stage { grid-column: 1 / -1; }
+/* 标签栏读出实际槽宽前，玻璃下的标签副本可能暂时超出示例区。 */
+.liquid-gallery-stage .glass-stage { overflow-x: clip; }
 
 /* WebKit 里由 Tauri 读取系统偏好。LiquidUI 控件也回退到不透明材质。 */
 :root[data-transparency="reduce"] .lg-glass:not(.lg-tab-lens, .lg-button:is([data-variant="filled"], [data-destructive])) {
