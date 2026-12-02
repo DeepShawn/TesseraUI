@@ -6,24 +6,32 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "node scripts/build.mjs && node scripts/build-icons.mjs && node scripts/build-liquid-glass.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-icons.mjs && node scripts/build-liquid.mjs",
     "check:contrast": "node scripts/check-contrast.mjs --report docs/contrast-report.md",
     "check:icons": "node scripts/check-icons.mjs",
-    "test": "npm run build && npm run check:contrast && npm run check:icons && node --test tests/*.test.mjs",
+    "test": "npm run build && npm run check:contrast && npm run check:icons && node --test tests/*.test.mjs && npm run typecheck:liquid && npm run test:liquid",
     "demo": "npm run build && npx --yes http-server -c-1 -p 5173 .",
     "test:e2e": "node tests/e2e/components.e2e.cjs",
     "test:inputs": "node tests/e2e/inputs.e2e.cjs",
     "test:a11y": "node tests/e2e/a11y.e2e.cjs",
-    "test:visual": "node tests/e2e/visual.e2e.cjs"
+    "test:visual": "node tests/e2e/visual.e2e.cjs",
+    "test:liquid": "vitest run --root platforms/web/liquid",
+    "typecheck:liquid": "tsc --noEmit -p platforms/web/liquid"
   },
   "engines": {
     "node": ">=18"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "esbuild": "0.28.2",
-    "glisse": "https://codeload.github.com/DeepShawn/LiquidUI/tar.gz/2e161944acb6a323505a2f7cb8103b2703c6b984",
+    "jsdom": "^29.1.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
   },
   "repository": {
     "type": "git",

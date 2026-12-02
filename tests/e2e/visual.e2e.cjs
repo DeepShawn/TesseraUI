@@ -1,5 +1,5 @@
 // 视觉回归：记录各组件的计算样式（圆角、颜色、阴影、尺寸、内边距、字号……），与基准文件 visual-baseline.json 比对。
-// 覆盖三种外观 × 浅色 / 深色；不比对像素，所以不受各机器中文字体差异影响。
+// 覆盖三种外观与 LiquidUI、结合版两种风格 × 浅色 / 深色；不比对像素，所以不受各机器中文字体差异影响。
 // 外观有意改动后，运行 npm run test:visual -- --update 更新基准，并在提交里说明改了什么。
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -60,13 +60,15 @@ const PROPS = ['borderTopLeftRadius', 'borderBottomRightRadius', 'backgroundColo
 (async () => {
   const b = await chromium.launch();
   const current = {};
-  for (const shape of ['tile', 'round', 'flow']) for (const theme of ['light', 'dark']) {
+  // tile / round / flow 是 TesseraUI 风格的三种外观；liquid / fusion 是另外两种风格（各自带默认外观与材质）
+  const VARIANTS = { tile: '', round: '?shape=round&force', flow: '?shape=flow&force', liquid: '?design=liquid&force', fusion: '?design=fusion&force' };
+  for (const shape of Object.keys(VARIANTS)) for (const theme of ['light', 'dark']) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
     // 不加载网络字体，样式与字体无关
     await p.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     for (const page of ['index', 'components']) {
-      await p.goto(`${BASE}/demo/${page}.html${shape === 'tile' ? '' : `?shape=${shape}&force`}`, { waitUntil: 'networkidle' });
+      await p.goto(`${BASE}/demo/${page}.html${VARIANTS[shape]}`, { waitUntil: 'networkidle' });
       await p.waitForTimeout(600);
       for (const [pg, name, sel] of TARGETS) {
         if (pg !== page) continue;
@@ -103,6 +105,6 @@ const PROPS = ['borderTopLeftRadius', 'borderBottomRightRadius', 'backgroundColo
     for (const k of PROPS) if (!same(k)) diffs.push(`${key} · ${k}：${was[k]} → ${style[k]}`);
   }
   for (const d of diffs.slice(0, 60)) console.log('  ✖ ' + d);
-  console.log(diffs.length ? `\n${diffs.length} 处样式与基准不同。若是有意修改，运行 npm run test:visual -- --update` : `✔ ${Object.keys(current).length} 项样式与基准一致（截图 ${6 * 2} 张）`);
+  console.log(diffs.length ? `\n${diffs.length} 处样式与基准不同。若是有意修改，运行 npm run test:visual -- --update` : `✔ ${Object.keys(current).length} 项样式与基准一致（截图 ${Object.keys(VARIANTS).length * 2 * 2} 张）`);
   process.exit(diffs.length ? 1 : 0);
 })();

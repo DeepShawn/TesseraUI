@@ -9,14 +9,19 @@ const readJSON = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 export const THEMES = ['light', 'dark', 'light-hc', 'dark-hc'];
 export const baseTheme = (t) => t.replace('-hc', '');
+/** 风格：tessera（默认）、liquid（LiquidUI）、fusion（结合版）。见 tokens/design.json */
+export const DESIGNS = ['tessera', 'liquid', 'fusion'];
+/** 有自己配色的风格（其余风格沿用 tessera 的颜色） */
+export const colorDesigns = (tokens) => DESIGNS.filter((d) => d === 'tessera' || tokens.design[d]?.color);
 
 export function loadTokens() {
   const primitives = readJSON('tokens/color.primitives.json');
   const semantic = readJSON('tokens/color.semantic.json');
   const foundation = readJSON('tokens/foundation.json');
   const motion = readJSON('tokens/motion.json');
+  const design = readJSON('tokens/design.json');
   const pkg = readJSON('package.json');
-  return { primitives, semantic, foundation, motion, version: pkg.version };
+  return { primitives, semantic, foundation, motion, design, version: pkg.version };
 }
 
 // ---------- 颜色 ----------
@@ -54,9 +59,12 @@ export function resolveColor(primitives, value) {
 }
 
 /** 返回 { [tokenName]: { light, dark, 'light-hc', 'dark-hc' } }，每项是 {r,g,b,a,ref} */
-export function resolveSemanticColors({ primitives, semantic }) {
+export function resolveSemanticColors({ primitives, semantic, design }, style = 'tessera') {
   const out = {};
-  for (const [name, def] of Object.entries(semantic)) {
+  const overrides = design?.[style]?.color ?? {};
+  for (const name of Object.keys(overrides)) if (!(name in semantic)) throw new Error(`风格 ${style} 覆盖了不存在的颜色 ${name}`);
+  for (const [name, base] of Object.entries(semantic)) {
+    const def = overrides[name] ?? base;
     if (name.startsWith('$')) continue;
     if (!def.light || !def.dark) throw new Error(`${name} 缺少 light 或 dark`);
     out[name] = {};
@@ -64,7 +72,7 @@ export function resolveSemanticColors({ primitives, semantic }) {
       const v = def[theme] ?? def[baseTheme(theme)];
       out[name][theme] = resolveColor(primitives, v);
     }
-    out[name].$description = def.$description;
+    out[name].$description = def.$description ?? base.$description;
     out[name].$hcOverride = { 'light-hc': 'light-hc' in def, 'dark-hc': 'dark-hc' in def };
   }
   return out;

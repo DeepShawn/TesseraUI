@@ -1,6 +1,6 @@
-/* 由 scripts/build-liquid-glass.mjs 生成，请勿手改。
+/* 由 scripts/build-liquid.mjs 生成，请勿手改。
 
-Glisse (DeepShawn/LiquidUI)
+LiquidUI (Glisse)
 MIT License
 
 Copyright (c) 2026 Kelvin Zhang

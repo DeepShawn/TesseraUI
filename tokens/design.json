@@ -1,0 +1,449 @@
+{
+  "$description": "风格。tessera（默认）：TesseraUI 原有的镶嵌设计，石色、孔雀釉、软衬线与釉面砖；liquid：LiquidUI（原 Glisse）的设计，Apple 系统色、系统字体、胶囊形状、液态玻璃材质与玻璃滑块；fusion：二者结合，保留 Tessera 的矿物色与软衬线，形状、材质与控件手感取自 LiquidUI。shape / material 是切换风格时套用的外观与材质，之后仍可单独修改。",
+  "default": "tessera",
+  "tessera": {
+    "shape": "tile",
+    "material": "solid"
+  },
+  "liquid": {
+    "shape": "round",
+    "material": "liquid-glass",
+    "font": {
+      "sans": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "SF Pro Text",
+        "Inter",
+        "Segoe UI Variable Text",
+        "Segoe UI",
+        "Roboto",
+        "PingFang SC",
+        "Hiragino Sans GB",
+        "Microsoft YaHei UI",
+        "Noto Sans SC",
+        "sans-serif"
+      ],
+      "display": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "SF Pro Display",
+        "Inter",
+        "Segoe UI Variable Display",
+        "Segoe UI",
+        "Roboto",
+        "PingFang SC",
+        "Hiragino Sans GB",
+        "Microsoft YaHei UI",
+        "Noto Sans SC",
+        "sans-serif"
+      ]
+    },
+    "color": {
+      "bg.canvas": {
+        "light": "{system.gray.50}",
+        "dark": "{system.gray.950}"
+      },
+      "bg.surface": {
+        "light": "{white}",
+        "dark": "{system.gray.850}"
+      },
+      "bg.elevated": {
+        "light": "{white}",
+        "dark": "{system.gray.800}"
+      },
+      "bg.elevated-2": {
+        "light": "{white}",
+        "dark": "{system.gray.700}"
+      },
+      "bg.inverse": {
+        "light": "{system.gray.850}",
+        "dark": "{system.gray.50}"
+      },
+      "bg.scrim": {
+        "light": {
+          "color": "{black}",
+          "alpha": 0.3
+        },
+        "dark": {
+          "color": "{black}",
+          "alpha": 0.55
+        }
+      },
+      "fill.default": {
+        "light": {
+          "color": "{system.gray.500}",
+          "alpha": 0.12
+        },
+        "dark": {
+          "color": "{system.gray.500}",
+          "alpha": 0.24
+        }
+      },
+      "fill.control-off": {
+        "light": "{system.gray.100}",
+        "dark": "{system.gray.700}",
+        "light-hc": "{system.gray.500}",
+        "dark-hc": "{system.gray.500}"
+      },
+      "text.primary": {
+        "light": "{black}",
+        "dark": "{white}"
+      },
+      "text.secondary": {
+        "light": "{system.gray.600}",
+        "dark": "{system.gray.400}",
+        "light-hc": "{system.gray.700}",
+        "dark-hc": "{system.gray.300}"
+      },
+      "text.tertiary": {
+        "light": "{system.gray.600}",
+        "dark": "{system.gray.400}",
+        "light-hc": "{system.gray.700}",
+        "dark-hc": "{system.gray.300}"
+      },
+      "text.on-solid": {
+        "light": "{white}",
+        "dark": "{white}"
+      },
+      "text.inverse": {
+        "light": "{white}",
+        "dark": "{black}"
+      },
+      "border.subtle": {
+        "light": {
+          "color": "{black}",
+          "alpha": 0.08
+        },
+        "dark": {
+          "color": "{white}",
+          "alpha": 0.1
+        },
+        "light-hc": {
+          "color": "{black}",
+          "alpha": 0.3
+        },
+        "dark-hc": {
+          "color": "{white}",
+          "alpha": 0.32
+        }
+      },
+      "border.strong": {
+        "light": {
+          "color": "{black}",
+          "alpha": 0.42
+        },
+        "dark": {
+          "color": "{white}",
+          "alpha": 0.45
+        }
+      },
+      "border.surface": {
+        "light": "transparent",
+        "dark": {
+          "color": "{white}",
+          "alpha": 0.06
+        },
+        "light-hc": {
+          "color": "{black}",
+          "alpha": 0.5
+        },
+        "dark-hc": {
+          "color": "{white}",
+          "alpha": 0.5
+        }
+      },
+      "border.field": {
+        "light": "transparent",
+        "dark": "transparent",
+        "light-hc": {
+          "color": "{black}",
+          "alpha": 0.5
+        },
+        "dark-hc": {
+          "color": "{white}",
+          "alpha": 0.5
+        }
+      },
+      "edge.solid": {
+        "light": "transparent",
+        "dark": "transparent"
+      },
+      "edge.soft": {
+        "light": "transparent",
+        "dark": "transparent"
+      },
+      "sheen": {
+        "light": "transparent",
+        "dark": "transparent"
+      },
+      "accent.solid": {
+        "light": "{system.blue.600}",
+        "dark": "{system.blue.600}"
+      },
+      "accent.control": {
+        "light": "{system.blue.600}",
+        "dark": "{system.blue.500}"
+      },
+      "accent.text": {
+        "light": "{system.blue.700}",
+        "dark": "{system.blue.300}"
+      },
+      "accent.subtle": {
+        "light": {
+          "color": "{system.blue.500}",
+          "alpha": 0.1
+        },
+        "dark": {
+          "color": "{system.blue.500}",
+          "alpha": 0.22
+        }
+      },
+      "danger.solid": {
+        "light": "{system.red.600}",
+        "dark": "{system.red.600}"
+      },
+      "danger.text": {
+        "light": "{system.red.600}",
+        "dark": "{system.red.300}"
+      },
+      "danger.subtle": {
+        "light": {
+          "color": "{system.red.600}",
+          "alpha": 0.1
+        },
+        "dark": {
+          "color": "{system.red.600}",
+          "alpha": 0.24
+        }
+      },
+      "success.solid": {
+        "light": "{system.green.600}",
+        "dark": "{system.green.600}"
+      },
+      "success.text": {
+        "light": "{system.green.600}",
+        "dark": "{system.green.400}"
+      },
+      "success.subtle": {
+        "light": {
+          "color": "{system.green.600}",
+          "alpha": 0.1
+        },
+        "dark": {
+          "color": "{system.green.600}",
+          "alpha": 0.24
+        }
+      },
+      "warning.solid": {
+        "light": "{system.orange.600}",
+        "dark": "{system.orange.600}"
+      },
+      "warning.text": {
+        "light": "{system.orange.600}",
+        "dark": "{system.orange.300}"
+      },
+      "warning.subtle": {
+        "light": {
+          "color": "{system.orange.600}",
+          "alpha": 0.1
+        },
+        "dark": {
+          "color": "{system.orange.600}",
+          "alpha": 0.24
+        }
+      },
+      "focus.glow": {
+        "light": {
+          "color": "{system.blue.500}",
+          "alpha": 0.25
+        },
+        "dark": {
+          "color": "{system.blue.500}",
+          "alpha": 0.4
+        }
+      },
+      "focus.ring": {
+        "light": "{system.blue.600}",
+        "dark": "{system.blue.300}"
+      },
+      "selection": {
+        "light": {
+          "color": "{system.blue.500}",
+          "alpha": 0.2
+        },
+        "dark": {
+          "color": "{system.blue.500}",
+          "alpha": 0.34
+        }
+      },
+      "state.hover": {
+        "light": {
+          "color": "{black}",
+          "alpha": 0.05
+        },
+        "dark": {
+          "color": "{white}",
+          "alpha": 0.07
+        }
+      },
+      "state.pressed": {
+        "light": {
+          "color": "{black}",
+          "alpha": 0.1
+        },
+        "dark": {
+          "color": "{white}",
+          "alpha": 0.12
+        }
+      },
+      "state.solid-hover": {
+        "light": {
+          "color": "{white}",
+          "alpha": 0.08
+        },
+        "dark": {
+          "color": "{white}",
+          "alpha": 0.08
+        }
+      },
+      "state.solid-pressed": {
+        "light": {
+          "color": "{black}",
+          "alpha": 0.12
+        },
+        "dark": {
+          "color": "{black}",
+          "alpha": 0.12
+        }
+      },
+      "shadow.color": {
+        "light": "{system.gray.900}",
+        "dark": "{black}"
+      },
+      "material.glass": {
+        "light": {
+          "color": "{white}",
+          "alpha": 0.6
+        },
+        "dark": {
+          "color": "{system.gray.850}",
+          "alpha": 0.6
+        }
+      },
+      "material.glass-thumb": {
+        "light": {
+          "color": "{white}",
+          "alpha": 0.62
+        },
+        "dark": {
+          "color": "{system.gray.850}",
+          "alpha": 0.5
+        }
+      },
+      "material.glass-rim": {
+        "light": {
+          "color": "{white}",
+          "alpha": 0.75
+        },
+        "dark": {
+          "color": "{white}",
+          "alpha": 0.2
+        }
+      },
+      "pigment.cinnabar": {
+        "light": "{system.pink.500}",
+        "dark": "{system.pink.500}"
+      },
+      "pigment.cinnabar-subtle": {
+        "light": {
+          "color": "{system.pink.500}",
+          "alpha": 0.14
+        },
+        "dark": {
+          "color": "{system.pink.500}",
+          "alpha": 0.26
+        }
+      },
+      "pigment.cinnabar-text": {
+        "light": "{system.pink.700}",
+        "dark": "{system.pink.300}"
+      },
+      "pigment.ochre": {
+        "light": "{system.yellow.500}",
+        "dark": "{system.yellow.500}"
+      },
+      "pigment.ochre-subtle": {
+        "light": {
+          "color": "{system.yellow.500}",
+          "alpha": 0.14
+        },
+        "dark": {
+          "color": "{system.yellow.500}",
+          "alpha": 0.26
+        }
+      },
+      "pigment.ochre-text": {
+        "light": "{system.yellow.700}",
+        "dark": "{system.yellow.300}"
+      },
+      "pigment.lapis": {
+        "light": "{system.indigo.500}",
+        "dark": "{system.indigo.500}"
+      },
+      "pigment.lapis-subtle": {
+        "light": {
+          "color": "{system.indigo.500}",
+          "alpha": 0.14
+        },
+        "dark": {
+          "color": "{system.indigo.500}",
+          "alpha": 0.26
+        }
+      },
+      "pigment.lapis-text": {
+        "light": "{system.indigo.700}",
+        "dark": "{system.indigo.300}"
+      },
+      "pigment.amethyst": {
+        "light": "{system.purple.500}",
+        "dark": "{system.purple.500}"
+      },
+      "pigment.amethyst-subtle": {
+        "light": {
+          "color": "{system.purple.500}",
+          "alpha": 0.14
+        },
+        "dark": {
+          "color": "{system.purple.500}",
+          "alpha": 0.26
+        }
+      },
+      "pigment.amethyst-text": {
+        "light": "{system.purple.700}",
+        "dark": "{system.purple.300}"
+      },
+      "pigment.olive": {
+        "light": "{system.mint.500}",
+        "dark": "{system.mint.500}"
+      },
+      "pigment.olive-subtle": {
+        "light": {
+          "color": "{system.mint.500}",
+          "alpha": 0.14
+        },
+        "dark": {
+          "color": "{system.mint.500}",
+          "alpha": 0.26
+        }
+      },
+      "pigment.olive-text": {
+        "light": "{system.mint.700}",
+        "dark": "{system.mint.300}"
+      }
+    }
+  },
+  "fusion": {
+    "shape": "flow",
+    "material": "liquid-glass"
+  }
+}

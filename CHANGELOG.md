@@ -4,9 +4,24 @@
 
 ## [未发布]
 
-- Web：Liquid Glass 的全局材质扩展到气泡卡片、对话框、底部面板和抽屉，浮层保留原有投影层级。
-- Web：Glisse 的材质变量改由 Tessera 令牌驱动（底色、投影、边线、文字、强调色与焦点环），玻璃随主题和矿物色一起切换。
-- Glisse 改从 [DeepShawn/LiquidUI](https://github.com/DeepShawn/LiquidUI) 以提交锁定引入，与 LiquidUI 展示应用使用同一份源码。
+LiquidUI 并入 TesseraUI：新增“风格”一层，可在 TesseraUI、LiquidUI 与二者的结合版之间切换。LiquidUI 仓库不再维护。
+
+### 新增（Web）
+
+- 内置 LiquidUI（Glisse）：源码、321 项单元测试与编程助手 skill 移入 `platforms/web/liquid/`，不再依赖外部 `glisse` 包；`npm test` 一并运行它的类型检查与测试。
+- `dist/liquid-ui.js`、`dist/liquid-ui.css`：LiquidUI 的 23 个 React 组件。
+- 风格：`Tessera.setDesign('tessera' | 'liquid' | 'fusion')` 与 `data-design`。LiquidUI 风格使用系统色与系统字体，结合版保留 Tessera 的配色与软衬线；二者都默认液态玻璃，开关、分段控制与滑块按住时变成玻璃。
+- 设计令牌：`tokens/design.json` 与色板 `system`；LiquidUI 配色四种主题各一套，对比度检查增至 600 项。
+- 预览：页头新增风格切换；新增 `demo/liquid.html` 展示 LiquidUI 组件。
+- Liquid Glass 的全局材质扩展到气泡卡片、对话框、底部面板和抽屉，浮层保留原有投影层级；Glisse 的 `--lg-*` 变量由 Tessera 令牌驱动。
+
+### 测试
+
+- 端到端、无障碍扫描与视觉回归加入 LiquidUI 与结合版两种风格；视觉基准增至 410 项。
+
+### 修复
+
+- 连续切换主题、外观或风格时，浏览器跳过上一次过渡产生的 Promise 拒绝不再报为页面错误。
 
 ## [0.6.2] - 2026-12-02
 

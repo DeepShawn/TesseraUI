@@ -778,6 +778,33 @@ async function check(name, fn) {
       await ip.reload();
       await ip.waitForFunction(() => document.documentElement.dataset.material === 'glass');
     });
+    const rootState = () => ip.evaluate(() => {
+      const r = document.documentElement;
+      return { design: r.dataset.design, shape: r.dataset.shape, material: r.dataset.material, accent: getComputedStyle(r).getPropertyValue('--ts-accent-solid').trim() };
+    });
+    await check('LiquidUI 风格：一并换成圆融外观与液态玻璃，配色改为 LiquidUI', async () => {
+      await ip.goto(`${BASE}/demo/?design=liquid&force`);
+      await ip.locator('header.ts-navbar > .ts-liquid-pane').waitFor({ state: 'attached', timeout: 8000 });
+      assert.deepEqual(await rootState(), { design: 'liquid', shape: 'round', material: 'liquid-glass', accent: '#0066CC' });
+      assert.match(await ip.evaluate(() => getComputedStyle(document.body).fontFamily), /-apple-system/);
+    });
+    await check('结合版：保留 Tessera 配色与衬线标题，外观为流韵，材质为液态玻璃', async () => {
+      await ip.locator('#design label', { hasText: '结合版' }).click();
+      await ip.waitForFunction(() => document.documentElement.dataset.design === 'fusion');
+      assert.deepEqual(await rootState(), { design: 'fusion', shape: 'flow', material: 'liquid-glass', accent: '#0F6B63' });
+      assert.match(await ip.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lg-fill')), /#0F6B63/i);
+    });
+    await check('切回 TesseraUI 风格：恢复拼贴与实色', async () => {
+      await ip.locator('#design label', { hasText: 'TesseraUI' }).click();
+      await ip.waitForFunction(() => !document.documentElement.dataset.design);
+      assert.deepEqual(await rootState(), { design: undefined, shape: undefined, material: undefined, accent: '#0F6B63' });
+    });
+    await check('LiquidUI 组件展示页：原版 React 组件正常渲染，结合版改用 Tessera 色', async () => {
+      await ip.goto(`${BASE}/demo/liquid.html?design=fusion&force`);
+      await ip.locator('.lg-switch').first().waitFor({ timeout: 8000 });
+      // 按钮颜色有过渡，等它落定
+      await ip.waitForFunction(() => getComputedStyle(document.querySelector('.lg-button[data-variant="filled"]')).backgroundColor === 'rgb(15, 107, 99)', null, { timeout: 4000 });
+    });
   }
   await ip.close();
 

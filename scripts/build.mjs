@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import {
-  ROOT, THEMES, loadTokens, resolveSemanticColors, springParams, springToCssLinear,
+  ROOT, THEMES, DESIGNS, colorDesigns, loadTokens, resolveSemanticColors, springParams, springToCssLinear,
   toHex, toHex8, toARGB, toCssColor, camel, pascal, kebab,
 } from './lib.mjs';
 
@@ -32,15 +32,15 @@ const weightNum = (w) => F.font.weight[w];
 // Web：CSS 自定义属性 + ESM + JSON
 // ==================================================================
 function buildWeb() {
-  const colorBlock = (theme, onlyOverrides = false) =>
-    Object.entries(colors)
+  const colorBlock = (theme, onlyOverrides = false, set = colors) =>
+    Object.entries(set)
       .filter(([, v]) => !onlyOverrides || v.$hcOverride[theme])
       .map(([name, v]) => `  --ts-${kebab(name)}: ${toCssColor(v[theme])};`)
       .join('\n');
-  const shadowBlock = (theme) =>
+  const shadowBlock = (theme, set = colors) =>
     SHADOW_LEVELS.map(
       (lv) => {
-        const c = colors['shadow.color'][theme];
+        const c = set['shadow.color'][theme];
         return `  --ts-shadow-${lv}: ${shadowLayers(lv, theme).map((l) => `0 ${l.y}px ${l.blur}px rgb(${c.r} ${c.g} ${c.b} / ${l.alpha})`).join(', ')};`;
       },
     ).join('\n');
@@ -144,13 +144,61 @@ function buildWeb() {
     `  :root[data-contrast="more"]:not([data-theme="light"]) {\n${colorBlock('dark-hc', true).replace(/^/gm, '  ')}\n  }`,
     '}',
   ];
+  // ---------- 风格：data-design="liquid" 等有自己配色与字体的风格 ----------
+  // 每个选择器都比对应的默认块多一个属性，且写全全部颜色，所以在任何主题、对比度组合下都由同一风格的块胜出。
+  for (const style of colorDesigns(tokens).filter((d) => d !== 'tessera')) {
+    const set = resolveSemanticColors(tokens, style);
+    const D = tokens.design[style];
+    const at = `[data-design="${style}"]`;
+    const full = (theme) => colorBlock(theme, false, set);
+    lines.push(
+      '',
+      `/* ---------- 风格：${style} ---------- */`,
+      `:root${at} {`,
+      ...(D.font ? [
+        `  --ts-font-sans: ${family(D.font.sans)};`,
+        `  --ts-font-serif: ${family(D.font.display)};`,
+        '  --ts-font-serif-axes: normal;',
+      ] : []),
+      full('light'),
+      shadowBlock('light', set),
+      '}',
+      '@media (prefers-color-scheme: dark) {',
+      `  :root${at}:not([data-theme="light"]) {`,
+      full('dark').replace(/^/gm, '  '),
+      shadowBlock('dark', set).replace(/^/gm, '  '),
+      '  }',
+      '}',
+      `:root${at}[data-theme="dark"] {`,
+      full('dark'),
+      shadowBlock('dark', set),
+      '}',
+      '@media (prefers-contrast: more) {',
+      `  :root${at}:not([data-contrast="normal"]) {\n${full('light-hc').replace(/^/gm, '  ')}\n  }`,
+      `  :root${at}[data-theme="dark"]:not([data-contrast="normal"]) {\n${full('dark-hc').replace(/^/gm, '  ')}\n  }`,
+      '}',
+      '@media (prefers-contrast: more) and (prefers-color-scheme: dark) {',
+      `  :root${at}:not([data-theme="light"]):not([data-contrast="normal"]) {\n${full('dark-hc').replace(/^/gm, '  ')}\n  }`,
+      '}',
+      `:root${at}[data-contrast="more"] {\n${full('light-hc')}\n}`,
+      `:root${at}[data-contrast="more"][data-theme="dark"] {\n${full('dark-hc')}\n}`,
+      '@media (prefers-color-scheme: dark) {',
+      `  :root${at}[data-contrast="more"]:not([data-theme="light"]) {\n${full('dark-hc').replace(/^/gm, '  ')}\n  }`,
+      '}',
+    );
+  }
   emit('platforms/web/dist/tokens.css', lines.join('\n'));
 
   // 扁平 JSON：给设计工具、文档站、测试用
-  const flat = { version, color: {}, shadow: {}, spring: springs, foundation: F, motion: M };
+  const flat = { version, color: {}, shadow: {}, spring: springs, foundation: F, motion: M, design: {} };
   for (const theme of THEMES) {
     flat.color[theme] = Object.fromEntries(Object.entries(colors).map(([n, v]) => [n, toHex8(v[theme])]));
     flat.shadow[theme] = Object.fromEntries(SHADOW_LEVELS.map((lv) => [lv, shadowLayers(lv, theme)]));
+  }
+  for (const style of DESIGNS) {
+    const set = resolveSemanticColors(tokens, style);
+    const { color, ...rest } = tokens.design[style];
+    flat.design[style] = { ...rest, color: Object.fromEntries(THEMES.map((t) => [t, Object.fromEntries(Object.entries(set).map(([n, v]) => [n, toHex8(v[t])]))])) };
   }
   // 组件样式和运行时：tessera.css = tokens + 组件
   rmSync(join(ROOT, 'platforms/web/dist/modules'), { recursive: true, force: true });

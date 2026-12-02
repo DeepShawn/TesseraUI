@@ -539,21 +539,27 @@ export function bottomSheet(sheet, { detents = [0.5, 0.92] } = {}) {
 // ------------------------------------------------------------------
 // 主题：浅色 / 深色 / 跟随系统；切换时整屏 250ms 交叉淡化
 // ------------------------------------------------------------------
+/** 整屏交叉淡化后执行 apply。连续切换时浏览器会跳过上一次过渡，这里吞掉随之产生的拒绝，不当作页面错误。 */
+function crossFade(apply) {
+  if (!document.startViewTransition || prefersReducedMotion()) { apply(); return; }
+  const t = document.startViewTransition(apply);
+  t.ready.catch(() => {});
+  t.updateCallbackDone.catch(() => {});
+  t.finished.catch(() => {});
+}
 export function setTheme(theme) {
   const apply = () => {
     if (theme === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme;
   };
-  if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(apply);
-  else apply();
+  crossFade(apply);
 }
 export function setContrast(more) {
   const apply = () => {
     if (more) document.documentElement.dataset.contrast = 'more';
     else delete document.documentElement.dataset.contrast;
   };
-  if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(apply);
-  else apply();
+  crossFade(apply);
 }
 
 // ------------------------------------------------------------------
@@ -577,6 +583,7 @@ export function guardEnterWhileComposing(root = document) {
 // ------------------------------------------------------------------
 export function initCore(root = document) {
   document.documentElement.classList.add('ts-root');
+  applyDesignDefaults();
   hydrateIcons(root);
   root.querySelectorAll('.ts-segmented').forEach((el) => once(el, 'segmented', segmented));
   root.querySelectorAll('.ts-switch').forEach(switchControl);
@@ -603,19 +610,62 @@ export function flowCapable() {
  * 设备不适合流韵时自动改用圆融（可传 { force: true } 强制）。返回实际使用的外观。
  */
 export function setShape(shape, { force = false } = {}) {
-  let applied = shape === 'round' || shape === 'flow' ? shape : 'tile';
+  let applied = shapeName(shape);
   if (applied === 'flow' && !force && !flowCapable()) applied = 'round';
-  const apply = () => {
-    if (applied === 'tile') delete document.documentElement.dataset.shape;
-    else document.documentElement.dataset.shape = applied;
-    // 分段控制、标签页的指示器按新的尺寸重新定位
-    window.dispatchEvent(new Event('resize'));
-    document.dispatchEvent(new CustomEvent('tessera:shape', { detail: applied }));
-  };
-  if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(apply);
-  else apply();
+  const apply = () => applyShape(applied, true);
+  crossFade(apply);
   return applied;
 }
+function applyShape(shape, force) {
+  let applied = shapeName(shape);
+  if (applied === 'flow' && !force && !flowCapable()) applied = 'round';
+  if (applied === 'tile') delete document.documentElement.dataset.shape;
+  else document.documentElement.dataset.shape = applied;
+  // 分段控制、标签页的指示器按新的尺寸重新定位
+  window.dispatchEvent(new Event('resize'));
+  document.dispatchEvent(new CustomEvent('tessera:shape', { detail: applied }));
+  return applied;
+}
+/**
+ * 风格：'tessera'（默认）、'liquid'（LiquidUI）或 'fusion'（二者结合）。
+ * 与 tokens/design.json 一致：切换风格时一并套用该风格的外观与材质，之后仍可用 setShape、setMaterial 单独修改。
+ * 返回实际使用的 { design, shape, material }。
+ */
+export const DESIGN_PRESETS = {
+  tessera: { shape: 'tile', material: 'solid' },
+  liquid: { shape: 'round', material: 'liquid-glass' },
+  fusion: { shape: 'flow', material: 'liquid-glass' },
+};
+export function setDesign(design, { force = false, preset = true } = {}) {
+  const applied = design in DESIGN_PRESETS ? design : 'tessera';
+  const root = document.documentElement;
+  let shape = shapeName(root.dataset.shape);
+  let material = root.dataset.material || 'solid';
+  if (preset) ({ shape, material } = DESIGN_PRESETS[applied]);
+  const apply = () => {
+    if (applied === 'tessera') delete root.dataset.design;
+    else root.dataset.design = applied;
+    if (preset) {
+      shape = applyShape(shape, force);
+      applyMaterial(material);
+    }
+    window.dispatchEvent(new Event('resize'));
+    document.dispatchEvent(new CustomEvent('tessera:design', { detail: { design: applied, shape, material } }));
+  };
+  crossFade(apply);
+  return { design: applied, shape, material };
+}
+const shapeName = (shape) => (shape === 'round' || shape === 'flow' ? shape : 'tile');
+
+/** 页面只写了 data-design、没写外观或材质时，补上该风格的默认外观与材质 */
+function applyDesignDefaults() {
+  const root = document.documentElement;
+  const preset = DESIGN_PRESETS[root.dataset.design];
+  if (!preset || root.dataset.design === 'tessera') return;
+  if (!root.dataset.shape) applyShape(preset.shape, false);
+  if (!root.dataset.material) applyMaterial(preset.material);
+}
+
 let liquidGlass;
 function initLiquidGlass() {
   if (liquidGlass || (document.documentElement.dataset.material !== 'liquid-glass' && !document.querySelector('[data-liquid-glass]'))) return;
@@ -629,15 +679,16 @@ function initLiquidGlass() {
 
 /** 材质：'solid'、'glass' 或 'liquid-glass'。兼容原有的布尔值。 */
 export function setMaterial(material) {
-  const apply = () => {
-    const root = document.documentElement;
-    if (material === 'liquid-glass') root.dataset.material = material;
-    else if (material === true || material === 'glass') root.dataset.material = 'glass';
-    else delete root.dataset.material;
-    initLiquidGlass();
-  };
-  if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(apply);
-  else apply();
+  const apply = () => applyMaterial(material);
+  crossFade(apply);
+}
+
+function applyMaterial(material) {
+  const root = document.documentElement;
+  if (material === 'liquid-glass') root.dataset.material = material;
+  else if (material === true || material === 'glass') root.dataset.material = 'glass';
+  else delete root.dataset.material;
+  initLiquidGlass();
 }
 
 // ------------------------------------------------------------------

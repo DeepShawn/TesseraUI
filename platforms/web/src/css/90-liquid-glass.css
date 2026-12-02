@@ -33,3 +33,19 @@
 .ts-toast:has(> .ts-liquid-pane) .ts-button.ts-text { color: var(--ts-accent-text); }
 
 }
+
+/* 结合版：页面上的 LiquidUI React 组件（dist/liquid-ui.js）也用 Tessera 的矿物色、文字色与焦点环。
+   LiquidUI 风格不改这些变量，保持 LiquidUI 原样。
+   写在 @layer 之外：LiquidUI 的样式在运行时插入且不分层，层内规则会输给它。 */
+:root[data-design="fusion"] {
+  --lg-foreground: var(--ts-text-primary);
+  --lg-muted: var(--ts-text-secondary);
+  --lg-glass: var(--ts-material-glass);
+  --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 10%, transparent);
+  --lg-fill: var(--ts-accent-solid);
+  --lg-on: var(--ts-accent-control);
+  --lg-destructive: var(--ts-danger-solid);
+  --lg-ring: var(--ts-focus-ring);
+  --lg-selection: var(--ts-selection);
+  --lg-separator: var(--ts-border-subtle);
+}
