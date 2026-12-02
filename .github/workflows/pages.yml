@@ -24,12 +24,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run app:build
       - name: Prepare the preview files
         run: |
           mkdir -p _site/platforms/web
           cp index.html _site/
           cp -R demo _site/demo
           cp -R platforms/web/dist _site/platforms/web/dist
+          cp -R apps/tessera/dist _site/app
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

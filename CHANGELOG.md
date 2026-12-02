@@ -2,6 +2,30 @@
 
 本项目的所有重要变更均记录于此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.7.0] - 2026-12-02
+
+LiquidUI 并入 TesseraUI：新增“风格”一层，可在 TesseraUI、LiquidUI 与二者的结合版之间切换。LiquidUI 仓库不再维护。
+
+### 新增（Web）
+
+- 内置 LiquidUI（Glisse）：源码、321 项单元测试与编程助手 skill 移入 `platforms/web/liquid/`，不再依赖外部 `glisse` 包；`npm test` 一并运行它的类型检查与测试。
+- LiquidUI 改用 Vue 3：23 个组件都是 Vue 组件，支持 `v-model`、具名插槽与事件，321 项单元测试改用 Vue 运行；不再依赖 React。
+- `dist/liquid-ui.js`、`dist/liquid-ui.css`：LiquidUI 的 Vue 组件（Vue 由使用方提供）；`dist/liquid-glass.js` 改用 Vue Teleport。
+- 应用 `apps/tessera`：Vue 3 + Vite 前端，Tauri 2（Rust）后端，打包为网页、Windows、macOS、Linux、Android、iOS 与 iPadOS 应用；Rust 后端提供应用信息并保存界面偏好。
+- 风格：`Tessera.setDesign('tessera' | 'liquid' | 'fusion')` 与 `data-design`。LiquidUI 风格使用系统色与系统字体，结合版保留 Tessera 的配色与软衬线；二者都默认液态玻璃，开关、分段控制与滑块按住时变成玻璃。
+- 设计令牌：`tokens/design.json` 与色板 `system`；LiquidUI 配色四种主题各一套，对比度检查增至 600 项。
+- 预览：页头新增风格切换；新增 `demo/liquid.html` 展示 LiquidUI 组件。
+- Liquid Glass 的全局材质扩展到气泡卡片、对话框、底部面板和抽屉，浮层保留原有投影层级；Glisse 的 `--lg-*` 变量由 Tessera 令牌驱动。
+
+### 测试
+
+- 端到端、无障碍扫描与视觉回归加入 LiquidUI 与结合版两种风格；视觉基准增至 410 项。
+
+### 修复
+
+- 连续切换主题、外观或风格时，浏览器跳过上一次过渡产生的 Promise 拒绝不再报为页面错误。
+- `Tessera.setDesign()` 在设备不适合流韵时返回实际使用的圆融，不再返回预设的流韵。
+
 ## [0.6.2] - 2026-12-02
 
 - Web 新增 Liquid Glass 材质，可全局应用于导航栏、标签栏、菜单和提示消息，也可为单个容器启用。实现基于 [DeepShawn/glisse](https://github.com/DeepShawn/glisse)。

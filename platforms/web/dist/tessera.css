@@ -1,4 +1,4 @@
-/* TesseraUI v0.6.2 — 由 scripts/build.mjs 从 tokens/*.json 生成，请勿手改。 */
+/* TesseraUI v0.7.0 — 由 scripts/build.mjs 从 tokens/*.json 生成，请勿手改。 */
 
 /* ---------- 非颜色 token ---------- */
 :root {
@@ -353,6 +353,577 @@
     --ts-border-subtle: rgb(240 236 228 / 0.3);
     --ts-border-surface: rgb(240 236 228 / 0.5);
     --ts-border-field: rgb(240 236 228 / 0.5);
+  }
+}
+
+/* ---------- 风格：liquid ---------- */
+:root[data-design="liquid"] {
+  --ts-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI Variable Text", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --ts-font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI Variable Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --ts-font-serif-axes: normal;
+  --ts-bg-canvas: #F2F2F7;
+  --ts-bg-surface: #FFFFFF;
+  --ts-bg-elevated: #FFFFFF;
+  --ts-bg-elevated-2: #FFFFFF;
+  --ts-bg-inverse: #1C1C1E;
+  --ts-bg-scrim: rgb(0 0 0 / 0.3);
+  --ts-fill-default: rgb(142 142 147 / 0.12);
+  --ts-fill-control-off: #E5E5EA;
+  --ts-text-primary: #000000;
+  --ts-text-secondary: #636366;
+  --ts-text-tertiary: #636366;
+  --ts-text-on-solid: #FFFFFF;
+  --ts-text-inverse: #FFFFFF;
+  --ts-border-subtle: rgb(0 0 0 / 0.08);
+  --ts-border-strong: rgb(0 0 0 / 0.42);
+  --ts-border-surface: transparent;
+  --ts-border-field: transparent;
+  --ts-edge-solid: transparent;
+  --ts-edge-soft: transparent;
+  --ts-sheen: transparent;
+  --ts-accent-solid: #0066CC;
+  --ts-accent-control: #0066CC;
+  --ts-accent-text: #0055B0;
+  --ts-accent-subtle: rgb(10 132 255 / 0.1);
+  --ts-danger-solid: #C8001A;
+  --ts-danger-text: #C8001A;
+  --ts-danger-subtle: rgb(200 0 26 / 0.1);
+  --ts-success-solid: #1A7431;
+  --ts-success-text: #1A7431;
+  --ts-success-subtle: rgb(26 116 49 / 0.1);
+  --ts-warning-solid: #9C4600;
+  --ts-warning-text: #9C4600;
+  --ts-warning-subtle: rgb(156 70 0 / 0.1);
+  --ts-focus-glow: rgb(10 132 255 / 0.25);
+  --ts-focus-ring: #0066CC;
+  --ts-selection: rgb(10 132 255 / 0.2);
+  --ts-state-hover: rgb(0 0 0 / 0.05);
+  --ts-state-pressed: rgb(0 0 0 / 0.1);
+  --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+  --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+  --ts-shadow-color: #111113;
+  --ts-pigment-cinnabar: #FF2D55;
+  --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.14);
+  --ts-pigment-cinnabar-text: #C1173A;
+  --ts-pigment-ochre: #A67C00;
+  --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.14);
+  --ts-pigment-ochre-text: #7A5B00;
+  --ts-pigment-lapis: #5856D6;
+  --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.14);
+  --ts-pigment-lapis-text: #3634A3;
+  --ts-pigment-amethyst: #AF52DE;
+  --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.14);
+  --ts-pigment-amethyst-text: #8944AB;
+  --ts-pigment-olive: #00C7BE;
+  --ts-pigment-olive-subtle: rgb(0 199 190 / 0.14);
+  --ts-pigment-olive-text: #0A6E6A;
+  --ts-material-glass: rgb(255 255 255 / 0.6);
+  --ts-material-glass-thumb: rgb(255 255 255 / 0.62);
+  --ts-material-glass-rim: rgb(255 255 255 / 0.75);
+  --ts-shadow-1: 0 1px 2px rgb(17 17 19 / 0.05), 0 4px 14px rgb(17 17 19 / 0.05);
+  --ts-shadow-2: 0 2px 6px rgb(17 17 19 / 0.07), 0 14px 36px rgb(17 17 19 / 0.1);
+  --ts-shadow-3: 0 4px 12px rgb(17 17 19 / 0.09), 0 28px 72px rgb(17 17 19 / 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design="liquid"]:not([data-theme="light"]) {
+    --ts-bg-canvas: #000000;
+    --ts-bg-surface: #1C1C1E;
+    --ts-bg-elevated: #2C2C2E;
+    --ts-bg-elevated-2: #3A3A3C;
+    --ts-bg-inverse: #F2F2F7;
+    --ts-bg-scrim: rgb(0 0 0 / 0.55);
+    --ts-fill-default: rgb(142 142 147 / 0.24);
+    --ts-fill-control-off: #3A3A3C;
+    --ts-text-primary: #FFFFFF;
+    --ts-text-secondary: #B5B5BA;
+    --ts-text-tertiary: #B5B5BA;
+    --ts-text-on-solid: #FFFFFF;
+    --ts-text-inverse: #000000;
+    --ts-border-subtle: rgb(255 255 255 / 0.1);
+    --ts-border-strong: rgb(255 255 255 / 0.45);
+    --ts-border-surface: rgb(255 255 255 / 0.06);
+    --ts-border-field: transparent;
+    --ts-edge-solid: transparent;
+    --ts-edge-soft: transparent;
+    --ts-sheen: transparent;
+    --ts-accent-solid: #0066CC;
+    --ts-accent-control: #0A84FF;
+    --ts-accent-text: #64ACFF;
+    --ts-accent-subtle: rgb(10 132 255 / 0.22);
+    --ts-danger-solid: #C8001A;
+    --ts-danger-text: #FF8A84;
+    --ts-danger-subtle: rgb(200 0 26 / 0.24);
+    --ts-success-solid: #1A7431;
+    --ts-success-text: #30D158;
+    --ts-success-subtle: rgb(26 116 49 / 0.24);
+    --ts-warning-solid: #9C4600;
+    --ts-warning-text: #FFB340;
+    --ts-warning-subtle: rgb(156 70 0 / 0.24);
+    --ts-focus-glow: rgb(10 132 255 / 0.4);
+    --ts-focus-ring: #64ACFF;
+    --ts-selection: rgb(10 132 255 / 0.34);
+    --ts-state-hover: rgb(255 255 255 / 0.07);
+    --ts-state-pressed: rgb(255 255 255 / 0.12);
+    --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+    --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+    --ts-shadow-color: #000000;
+    --ts-pigment-cinnabar: #FF2D55;
+    --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.26);
+    --ts-pigment-cinnabar-text: #FF8FA8;
+    --ts-pigment-ochre: #A67C00;
+    --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.26);
+    --ts-pigment-ochre-text: #FFD426;
+    --ts-pigment-lapis: #5856D6;
+    --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.26);
+    --ts-pigment-lapis-text: #A3A1FF;
+    --ts-pigment-amethyst: #AF52DE;
+    --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.26);
+    --ts-pigment-amethyst-text: #DA8FFF;
+    --ts-pigment-olive: #00C7BE;
+    --ts-pigment-olive-subtle: rgb(0 199 190 / 0.26);
+    --ts-pigment-olive-text: #66D4CF;
+    --ts-material-glass: rgb(28 28 30 / 0.6);
+    --ts-material-glass-thumb: rgb(28 28 30 / 0.5);
+    --ts-material-glass-rim: rgb(255 255 255 / 0.2);
+    --ts-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.4);
+    --ts-shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 14px 36px rgb(0 0 0 / 0.4);
+    --ts-shadow-3: 0 4px 12px rgb(0 0 0 / 0.4), 0 28px 72px rgb(0 0 0 / 0.4);
+  }
+}
+:root[data-design="liquid"][data-theme="dark"] {
+  --ts-bg-canvas: #000000;
+  --ts-bg-surface: #1C1C1E;
+  --ts-bg-elevated: #2C2C2E;
+  --ts-bg-elevated-2: #3A3A3C;
+  --ts-bg-inverse: #F2F2F7;
+  --ts-bg-scrim: rgb(0 0 0 / 0.55);
+  --ts-fill-default: rgb(142 142 147 / 0.24);
+  --ts-fill-control-off: #3A3A3C;
+  --ts-text-primary: #FFFFFF;
+  --ts-text-secondary: #B5B5BA;
+  --ts-text-tertiary: #B5B5BA;
+  --ts-text-on-solid: #FFFFFF;
+  --ts-text-inverse: #000000;
+  --ts-border-subtle: rgb(255 255 255 / 0.1);
+  --ts-border-strong: rgb(255 255 255 / 0.45);
+  --ts-border-surface: rgb(255 255 255 / 0.06);
+  --ts-border-field: transparent;
+  --ts-edge-solid: transparent;
+  --ts-edge-soft: transparent;
+  --ts-sheen: transparent;
+  --ts-accent-solid: #0066CC;
+  --ts-accent-control: #0A84FF;
+  --ts-accent-text: #64ACFF;
+  --ts-accent-subtle: rgb(10 132 255 / 0.22);
+  --ts-danger-solid: #C8001A;
+  --ts-danger-text: #FF8A84;
+  --ts-danger-subtle: rgb(200 0 26 / 0.24);
+  --ts-success-solid: #1A7431;
+  --ts-success-text: #30D158;
+  --ts-success-subtle: rgb(26 116 49 / 0.24);
+  --ts-warning-solid: #9C4600;
+  --ts-warning-text: #FFB340;
+  --ts-warning-subtle: rgb(156 70 0 / 0.24);
+  --ts-focus-glow: rgb(10 132 255 / 0.4);
+  --ts-focus-ring: #64ACFF;
+  --ts-selection: rgb(10 132 255 / 0.34);
+  --ts-state-hover: rgb(255 255 255 / 0.07);
+  --ts-state-pressed: rgb(255 255 255 / 0.12);
+  --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+  --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+  --ts-shadow-color: #000000;
+  --ts-pigment-cinnabar: #FF2D55;
+  --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.26);
+  --ts-pigment-cinnabar-text: #FF8FA8;
+  --ts-pigment-ochre: #A67C00;
+  --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.26);
+  --ts-pigment-ochre-text: #FFD426;
+  --ts-pigment-lapis: #5856D6;
+  --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.26);
+  --ts-pigment-lapis-text: #A3A1FF;
+  --ts-pigment-amethyst: #AF52DE;
+  --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.26);
+  --ts-pigment-amethyst-text: #DA8FFF;
+  --ts-pigment-olive: #00C7BE;
+  --ts-pigment-olive-subtle: rgb(0 199 190 / 0.26);
+  --ts-pigment-olive-text: #66D4CF;
+  --ts-material-glass: rgb(28 28 30 / 0.6);
+  --ts-material-glass-thumb: rgb(28 28 30 / 0.5);
+  --ts-material-glass-rim: rgb(255 255 255 / 0.2);
+  --ts-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.4);
+  --ts-shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 14px 36px rgb(0 0 0 / 0.4);
+  --ts-shadow-3: 0 4px 12px rgb(0 0 0 / 0.4), 0 28px 72px rgb(0 0 0 / 0.4);
+}
+@media (prefers-contrast: more) {
+  :root[data-design="liquid"]:not([data-contrast="normal"]) {
+    --ts-bg-canvas: #F2F2F7;
+    --ts-bg-surface: #FFFFFF;
+    --ts-bg-elevated: #FFFFFF;
+    --ts-bg-elevated-2: #FFFFFF;
+    --ts-bg-inverse: #1C1C1E;
+    --ts-bg-scrim: rgb(0 0 0 / 0.3);
+    --ts-fill-default: rgb(142 142 147 / 0.12);
+    --ts-fill-control-off: #8E8E93;
+    --ts-text-primary: #000000;
+    --ts-text-secondary: #3A3A3C;
+    --ts-text-tertiary: #3A3A3C;
+    --ts-text-on-solid: #FFFFFF;
+    --ts-text-inverse: #FFFFFF;
+    --ts-border-subtle: rgb(0 0 0 / 0.3);
+    --ts-border-strong: rgb(0 0 0 / 0.42);
+    --ts-border-surface: rgb(0 0 0 / 0.5);
+    --ts-border-field: rgb(0 0 0 / 0.5);
+    --ts-edge-solid: transparent;
+    --ts-edge-soft: transparent;
+    --ts-sheen: transparent;
+    --ts-accent-solid: #0066CC;
+    --ts-accent-control: #0066CC;
+    --ts-accent-text: #0055B0;
+    --ts-accent-subtle: rgb(10 132 255 / 0.1);
+    --ts-danger-solid: #C8001A;
+    --ts-danger-text: #C8001A;
+    --ts-danger-subtle: rgb(200 0 26 / 0.1);
+    --ts-success-solid: #1A7431;
+    --ts-success-text: #1A7431;
+    --ts-success-subtle: rgb(26 116 49 / 0.1);
+    --ts-warning-solid: #9C4600;
+    --ts-warning-text: #9C4600;
+    --ts-warning-subtle: rgb(156 70 0 / 0.1);
+    --ts-focus-glow: rgb(10 132 255 / 0.25);
+    --ts-focus-ring: #0066CC;
+    --ts-selection: rgb(10 132 255 / 0.2);
+    --ts-state-hover: rgb(0 0 0 / 0.05);
+    --ts-state-pressed: rgb(0 0 0 / 0.1);
+    --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+    --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+    --ts-shadow-color: #111113;
+    --ts-pigment-cinnabar: #FF2D55;
+    --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.14);
+    --ts-pigment-cinnabar-text: #C1173A;
+    --ts-pigment-ochre: #A67C00;
+    --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.14);
+    --ts-pigment-ochre-text: #7A5B00;
+    --ts-pigment-lapis: #5856D6;
+    --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.14);
+    --ts-pigment-lapis-text: #3634A3;
+    --ts-pigment-amethyst: #AF52DE;
+    --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.14);
+    --ts-pigment-amethyst-text: #8944AB;
+    --ts-pigment-olive: #00C7BE;
+    --ts-pigment-olive-subtle: rgb(0 199 190 / 0.14);
+    --ts-pigment-olive-text: #0A6E6A;
+    --ts-material-glass: rgb(255 255 255 / 0.6);
+    --ts-material-glass-thumb: rgb(255 255 255 / 0.62);
+    --ts-material-glass-rim: rgb(255 255 255 / 0.75);
+  }
+  :root[data-design="liquid"][data-theme="dark"]:not([data-contrast="normal"]) {
+    --ts-bg-canvas: #000000;
+    --ts-bg-surface: #1C1C1E;
+    --ts-bg-elevated: #2C2C2E;
+    --ts-bg-elevated-2: #3A3A3C;
+    --ts-bg-inverse: #F2F2F7;
+    --ts-bg-scrim: rgb(0 0 0 / 0.55);
+    --ts-fill-default: rgb(142 142 147 / 0.24);
+    --ts-fill-control-off: #8E8E93;
+    --ts-text-primary: #FFFFFF;
+    --ts-text-secondary: #C7C7CC;
+    --ts-text-tertiary: #C7C7CC;
+    --ts-text-on-solid: #FFFFFF;
+    --ts-text-inverse: #000000;
+    --ts-border-subtle: rgb(255 255 255 / 0.32);
+    --ts-border-strong: rgb(255 255 255 / 0.45);
+    --ts-border-surface: rgb(255 255 255 / 0.5);
+    --ts-border-field: rgb(255 255 255 / 0.5);
+    --ts-edge-solid: transparent;
+    --ts-edge-soft: transparent;
+    --ts-sheen: transparent;
+    --ts-accent-solid: #0066CC;
+    --ts-accent-control: #0A84FF;
+    --ts-accent-text: #64ACFF;
+    --ts-accent-subtle: rgb(10 132 255 / 0.22);
+    --ts-danger-solid: #C8001A;
+    --ts-danger-text: #FF8A84;
+    --ts-danger-subtle: rgb(200 0 26 / 0.24);
+    --ts-success-solid: #1A7431;
+    --ts-success-text: #30D158;
+    --ts-success-subtle: rgb(26 116 49 / 0.24);
+    --ts-warning-solid: #9C4600;
+    --ts-warning-text: #FFB340;
+    --ts-warning-subtle: rgb(156 70 0 / 0.24);
+    --ts-focus-glow: rgb(10 132 255 / 0.4);
+    --ts-focus-ring: #64ACFF;
+    --ts-selection: rgb(10 132 255 / 0.34);
+    --ts-state-hover: rgb(255 255 255 / 0.07);
+    --ts-state-pressed: rgb(255 255 255 / 0.12);
+    --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+    --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+    --ts-shadow-color: #000000;
+    --ts-pigment-cinnabar: #FF2D55;
+    --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.26);
+    --ts-pigment-cinnabar-text: #FF8FA8;
+    --ts-pigment-ochre: #A67C00;
+    --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.26);
+    --ts-pigment-ochre-text: #FFD426;
+    --ts-pigment-lapis: #5856D6;
+    --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.26);
+    --ts-pigment-lapis-text: #A3A1FF;
+    --ts-pigment-amethyst: #AF52DE;
+    --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.26);
+    --ts-pigment-amethyst-text: #DA8FFF;
+    --ts-pigment-olive: #00C7BE;
+    --ts-pigment-olive-subtle: rgb(0 199 190 / 0.26);
+    --ts-pigment-olive-text: #66D4CF;
+    --ts-material-glass: rgb(28 28 30 / 0.6);
+    --ts-material-glass-thumb: rgb(28 28 30 / 0.5);
+    --ts-material-glass-rim: rgb(255 255 255 / 0.2);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root[data-design="liquid"]:not([data-theme="light"]):not([data-contrast="normal"]) {
+    --ts-bg-canvas: #000000;
+    --ts-bg-surface: #1C1C1E;
+    --ts-bg-elevated: #2C2C2E;
+    --ts-bg-elevated-2: #3A3A3C;
+    --ts-bg-inverse: #F2F2F7;
+    --ts-bg-scrim: rgb(0 0 0 / 0.55);
+    --ts-fill-default: rgb(142 142 147 / 0.24);
+    --ts-fill-control-off: #8E8E93;
+    --ts-text-primary: #FFFFFF;
+    --ts-text-secondary: #C7C7CC;
+    --ts-text-tertiary: #C7C7CC;
+    --ts-text-on-solid: #FFFFFF;
+    --ts-text-inverse: #000000;
+    --ts-border-subtle: rgb(255 255 255 / 0.32);
+    --ts-border-strong: rgb(255 255 255 / 0.45);
+    --ts-border-surface: rgb(255 255 255 / 0.5);
+    --ts-border-field: rgb(255 255 255 / 0.5);
+    --ts-edge-solid: transparent;
+    --ts-edge-soft: transparent;
+    --ts-sheen: transparent;
+    --ts-accent-solid: #0066CC;
+    --ts-accent-control: #0A84FF;
+    --ts-accent-text: #64ACFF;
+    --ts-accent-subtle: rgb(10 132 255 / 0.22);
+    --ts-danger-solid: #C8001A;
+    --ts-danger-text: #FF8A84;
+    --ts-danger-subtle: rgb(200 0 26 / 0.24);
+    --ts-success-solid: #1A7431;
+    --ts-success-text: #30D158;
+    --ts-success-subtle: rgb(26 116 49 / 0.24);
+    --ts-warning-solid: #9C4600;
+    --ts-warning-text: #FFB340;
+    --ts-warning-subtle: rgb(156 70 0 / 0.24);
+    --ts-focus-glow: rgb(10 132 255 / 0.4);
+    --ts-focus-ring: #64ACFF;
+    --ts-selection: rgb(10 132 255 / 0.34);
+    --ts-state-hover: rgb(255 255 255 / 0.07);
+    --ts-state-pressed: rgb(255 255 255 / 0.12);
+    --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+    --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+    --ts-shadow-color: #000000;
+    --ts-pigment-cinnabar: #FF2D55;
+    --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.26);
+    --ts-pigment-cinnabar-text: #FF8FA8;
+    --ts-pigment-ochre: #A67C00;
+    --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.26);
+    --ts-pigment-ochre-text: #FFD426;
+    --ts-pigment-lapis: #5856D6;
+    --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.26);
+    --ts-pigment-lapis-text: #A3A1FF;
+    --ts-pigment-amethyst: #AF52DE;
+    --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.26);
+    --ts-pigment-amethyst-text: #DA8FFF;
+    --ts-pigment-olive: #00C7BE;
+    --ts-pigment-olive-subtle: rgb(0 199 190 / 0.26);
+    --ts-pigment-olive-text: #66D4CF;
+    --ts-material-glass: rgb(28 28 30 / 0.6);
+    --ts-material-glass-thumb: rgb(28 28 30 / 0.5);
+    --ts-material-glass-rim: rgb(255 255 255 / 0.2);
+  }
+}
+:root[data-design="liquid"][data-contrast="more"] {
+  --ts-bg-canvas: #F2F2F7;
+  --ts-bg-surface: #FFFFFF;
+  --ts-bg-elevated: #FFFFFF;
+  --ts-bg-elevated-2: #FFFFFF;
+  --ts-bg-inverse: #1C1C1E;
+  --ts-bg-scrim: rgb(0 0 0 / 0.3);
+  --ts-fill-default: rgb(142 142 147 / 0.12);
+  --ts-fill-control-off: #8E8E93;
+  --ts-text-primary: #000000;
+  --ts-text-secondary: #3A3A3C;
+  --ts-text-tertiary: #3A3A3C;
+  --ts-text-on-solid: #FFFFFF;
+  --ts-text-inverse: #FFFFFF;
+  --ts-border-subtle: rgb(0 0 0 / 0.3);
+  --ts-border-strong: rgb(0 0 0 / 0.42);
+  --ts-border-surface: rgb(0 0 0 / 0.5);
+  --ts-border-field: rgb(0 0 0 / 0.5);
+  --ts-edge-solid: transparent;
+  --ts-edge-soft: transparent;
+  --ts-sheen: transparent;
+  --ts-accent-solid: #0066CC;
+  --ts-accent-control: #0066CC;
+  --ts-accent-text: #0055B0;
+  --ts-accent-subtle: rgb(10 132 255 / 0.1);
+  --ts-danger-solid: #C8001A;
+  --ts-danger-text: #C8001A;
+  --ts-danger-subtle: rgb(200 0 26 / 0.1);
+  --ts-success-solid: #1A7431;
+  --ts-success-text: #1A7431;
+  --ts-success-subtle: rgb(26 116 49 / 0.1);
+  --ts-warning-solid: #9C4600;
+  --ts-warning-text: #9C4600;
+  --ts-warning-subtle: rgb(156 70 0 / 0.1);
+  --ts-focus-glow: rgb(10 132 255 / 0.25);
+  --ts-focus-ring: #0066CC;
+  --ts-selection: rgb(10 132 255 / 0.2);
+  --ts-state-hover: rgb(0 0 0 / 0.05);
+  --ts-state-pressed: rgb(0 0 0 / 0.1);
+  --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+  --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+  --ts-shadow-color: #111113;
+  --ts-pigment-cinnabar: #FF2D55;
+  --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.14);
+  --ts-pigment-cinnabar-text: #C1173A;
+  --ts-pigment-ochre: #A67C00;
+  --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.14);
+  --ts-pigment-ochre-text: #7A5B00;
+  --ts-pigment-lapis: #5856D6;
+  --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.14);
+  --ts-pigment-lapis-text: #3634A3;
+  --ts-pigment-amethyst: #AF52DE;
+  --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.14);
+  --ts-pigment-amethyst-text: #8944AB;
+  --ts-pigment-olive: #00C7BE;
+  --ts-pigment-olive-subtle: rgb(0 199 190 / 0.14);
+  --ts-pigment-olive-text: #0A6E6A;
+  --ts-material-glass: rgb(255 255 255 / 0.6);
+  --ts-material-glass-thumb: rgb(255 255 255 / 0.62);
+  --ts-material-glass-rim: rgb(255 255 255 / 0.75);
+}
+:root[data-design="liquid"][data-contrast="more"][data-theme="dark"] {
+  --ts-bg-canvas: #000000;
+  --ts-bg-surface: #1C1C1E;
+  --ts-bg-elevated: #2C2C2E;
+  --ts-bg-elevated-2: #3A3A3C;
+  --ts-bg-inverse: #F2F2F7;
+  --ts-bg-scrim: rgb(0 0 0 / 0.55);
+  --ts-fill-default: rgb(142 142 147 / 0.24);
+  --ts-fill-control-off: #8E8E93;
+  --ts-text-primary: #FFFFFF;
+  --ts-text-secondary: #C7C7CC;
+  --ts-text-tertiary: #C7C7CC;
+  --ts-text-on-solid: #FFFFFF;
+  --ts-text-inverse: #000000;
+  --ts-border-subtle: rgb(255 255 255 / 0.32);
+  --ts-border-strong: rgb(255 255 255 / 0.45);
+  --ts-border-surface: rgb(255 255 255 / 0.5);
+  --ts-border-field: rgb(255 255 255 / 0.5);
+  --ts-edge-solid: transparent;
+  --ts-edge-soft: transparent;
+  --ts-sheen: transparent;
+  --ts-accent-solid: #0066CC;
+  --ts-accent-control: #0A84FF;
+  --ts-accent-text: #64ACFF;
+  --ts-accent-subtle: rgb(10 132 255 / 0.22);
+  --ts-danger-solid: #C8001A;
+  --ts-danger-text: #FF8A84;
+  --ts-danger-subtle: rgb(200 0 26 / 0.24);
+  --ts-success-solid: #1A7431;
+  --ts-success-text: #30D158;
+  --ts-success-subtle: rgb(26 116 49 / 0.24);
+  --ts-warning-solid: #9C4600;
+  --ts-warning-text: #FFB340;
+  --ts-warning-subtle: rgb(156 70 0 / 0.24);
+  --ts-focus-glow: rgb(10 132 255 / 0.4);
+  --ts-focus-ring: #64ACFF;
+  --ts-selection: rgb(10 132 255 / 0.34);
+  --ts-state-hover: rgb(255 255 255 / 0.07);
+  --ts-state-pressed: rgb(255 255 255 / 0.12);
+  --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+  --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+  --ts-shadow-color: #000000;
+  --ts-pigment-cinnabar: #FF2D55;
+  --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.26);
+  --ts-pigment-cinnabar-text: #FF8FA8;
+  --ts-pigment-ochre: #A67C00;
+  --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.26);
+  --ts-pigment-ochre-text: #FFD426;
+  --ts-pigment-lapis: #5856D6;
+  --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.26);
+  --ts-pigment-lapis-text: #A3A1FF;
+  --ts-pigment-amethyst: #AF52DE;
+  --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.26);
+  --ts-pigment-amethyst-text: #DA8FFF;
+  --ts-pigment-olive: #00C7BE;
+  --ts-pigment-olive-subtle: rgb(0 199 190 / 0.26);
+  --ts-pigment-olive-text: #66D4CF;
+  --ts-material-glass: rgb(28 28 30 / 0.6);
+  --ts-material-glass-thumb: rgb(28 28 30 / 0.5);
+  --ts-material-glass-rim: rgb(255 255 255 / 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design="liquid"][data-contrast="more"]:not([data-theme="light"]) {
+    --ts-bg-canvas: #000000;
+    --ts-bg-surface: #1C1C1E;
+    --ts-bg-elevated: #2C2C2E;
+    --ts-bg-elevated-2: #3A3A3C;
+    --ts-bg-inverse: #F2F2F7;
+    --ts-bg-scrim: rgb(0 0 0 / 0.55);
+    --ts-fill-default: rgb(142 142 147 / 0.24);
+    --ts-fill-control-off: #8E8E93;
+    --ts-text-primary: #FFFFFF;
+    --ts-text-secondary: #C7C7CC;
+    --ts-text-tertiary: #C7C7CC;
+    --ts-text-on-solid: #FFFFFF;
+    --ts-text-inverse: #000000;
+    --ts-border-subtle: rgb(255 255 255 / 0.32);
+    --ts-border-strong: rgb(255 255 255 / 0.45);
+    --ts-border-surface: rgb(255 255 255 / 0.5);
+    --ts-border-field: rgb(255 255 255 / 0.5);
+    --ts-edge-solid: transparent;
+    --ts-edge-soft: transparent;
+    --ts-sheen: transparent;
+    --ts-accent-solid: #0066CC;
+    --ts-accent-control: #0A84FF;
+    --ts-accent-text: #64ACFF;
+    --ts-accent-subtle: rgb(10 132 255 / 0.22);
+    --ts-danger-solid: #C8001A;
+    --ts-danger-text: #FF8A84;
+    --ts-danger-subtle: rgb(200 0 26 / 0.24);
+    --ts-success-solid: #1A7431;
+    --ts-success-text: #30D158;
+    --ts-success-subtle: rgb(26 116 49 / 0.24);
+    --ts-warning-solid: #9C4600;
+    --ts-warning-text: #FFB340;
+    --ts-warning-subtle: rgb(156 70 0 / 0.24);
+    --ts-focus-glow: rgb(10 132 255 / 0.4);
+    --ts-focus-ring: #64ACFF;
+    --ts-selection: rgb(10 132 255 / 0.34);
+    --ts-state-hover: rgb(255 255 255 / 0.07);
+    --ts-state-pressed: rgb(255 255 255 / 0.12);
+    --ts-state-solid-hover: rgb(255 255 255 / 0.08);
+    --ts-state-solid-pressed: rgb(0 0 0 / 0.12);
+    --ts-shadow-color: #000000;
+    --ts-pigment-cinnabar: #FF2D55;
+    --ts-pigment-cinnabar-subtle: rgb(255 45 85 / 0.26);
+    --ts-pigment-cinnabar-text: #FF8FA8;
+    --ts-pigment-ochre: #A67C00;
+    --ts-pigment-ochre-subtle: rgb(166 124 0 / 0.26);
+    --ts-pigment-ochre-text: #FFD426;
+    --ts-pigment-lapis: #5856D6;
+    --ts-pigment-lapis-subtle: rgb(88 86 214 / 0.26);
+    --ts-pigment-lapis-text: #A3A1FF;
+    --ts-pigment-amethyst: #AF52DE;
+    --ts-pigment-amethyst-subtle: rgb(175 82 222 / 0.26);
+    --ts-pigment-amethyst-text: #DA8FFF;
+    --ts-pigment-olive: #00C7BE;
+    --ts-pigment-olive-subtle: rgb(0 199 190 / 0.26);
+    --ts-pigment-olive-text: #66D4CF;
+    --ts-material-glass: rgb(28 28 30 / 0.6);
+    --ts-material-glass-thumb: rgb(28 28 30 / 0.5);
+    --ts-material-glass-rim: rgb(255 255 255 / 0.2);
   }
 }
 
@@ -2456,7 +3027,20 @@ img[data-viewer] { cursor: zoom-in; }
 :where([data-liquid-glass]) { background-color: var(--ts-bg-elevated); }
 :where([data-liquid-glass], .ts-tabbar, .ts-toast):has(> :where(.ts-liquid-pane)) { position: relative; }
 
-:root :is([data-liquid-glass], .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast):has(> .ts-liquid-pane) {
+/* 令牌桥：Glisse 的材质变量取自 Tessera 令牌，随浅色、深色主题与矿物色一起切换。
+   圆角由 border-radius: inherit 从宿主继承，所以拼贴、圆融、流韵三种外观无需另配。 */
+.ts-liquid-pane {
+  --lg-glass: var(--ts-material-glass);
+  --lg-glass-clear: color-mix(in srgb, var(--ts-material-glass) 24%, transparent);
+  --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 10%, transparent);
+  --lg-edge: color-mix(in srgb, var(--ts-text-primary) 8%, transparent);
+  --lg-foreground: var(--ts-text-primary);
+  --lg-muted: var(--ts-text-secondary);
+  --lg-fill: var(--ts-accent-solid);
+  --lg-ring: var(--ts-focus-ring);
+}
+
+:root :is([data-liquid-glass], .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast, .ts-popover, dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) {
   isolation: isolate;
   background: transparent;
   box-shadow: none;
@@ -2464,7 +3048,118 @@ img[data-viewer] { cursor: zoom-in; }
   backdrop-filter: none;
 }
 
+/* 浮层保留 Tessera 的投影层级，只去掉实色描边，玻璃边缘由 Glisse 绘制。 */
+:root .ts-popover:has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-2); }
+:root :is(dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-3); }
+
 .ts-toast:has(> .ts-liquid-pane) { color: var(--ts-text-primary); }
 .ts-toast:has(> .ts-liquid-pane) .ts-button.ts-text { color: var(--ts-accent-text); }
+
+}
+
+/* 结合版：页面上的 LiquidUI React 组件（dist/liquid-ui.js）也用 Tessera 的矿物色、文字色与焦点环。
+   LiquidUI 风格不改这些变量，保持 LiquidUI 原样。
+   写在 @layer 之外：LiquidUI 的样式在运行时插入且不分层，层内规则会输给它。 */
+:root[data-design="fusion"] {
+  --lg-foreground: var(--ts-text-primary);
+  --lg-muted: var(--ts-text-secondary);
+  --lg-glass: var(--ts-material-glass);
+  --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 10%, transparent);
+  --lg-fill: var(--ts-accent-solid);
+  --lg-on: var(--ts-accent-control);
+  --lg-destructive: var(--ts-danger-solid);
+  --lg-ring: var(--ts-focus-ring);
+  --lg-selection: var(--ts-selection);
+  --lg-separator: var(--ts-border-subtle);
+}
+
+/* ===== 95-design.css ===== */
+@layer tessera {
+
+/* ================= 风格 data-design =================
+   tessera（默认）不写任何规则。liquid 与 fusion 的颜色、字体由 tokens/design.json 生成到 tokens.css；
+   外观与材质由 Tessera.setDesign() 一并设为 round / flow 与 liquid-glass。
+   这里只放两种风格共有的 LiquidUI 控件手感：胶囊开关与玻璃滑块、玻璃分段指示器、胶囊滑块。 */
+
+/* ---------- 开关：LiquidUI 的 62×28 胶囊轨道与横向胶囊滑块，按住时滑块变成一块放大的玻璃透镜 ---------- */
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch {
+  --_w: 62px; --_h: 28px; --_pad: 2px; --_thumb: 24px; --_thumb-w: 38px;
+  --_travel: calc(var(--_w) - var(--_pad) * 2 - var(--_thumb-w) - var(--_stretch));
+  --_r: 999px; --_tr: 999px;
+  box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field);
+}
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch.ts-sm { --_w: 46px; --_h: 22px; --_thumb: 18px; --_thumb-w: 28px; }
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:checked { box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field); }
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch::before {
+  width: calc(var(--_thumb-w) + var(--_stretch));
+  background-color: #fff; background-image: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 3px 8px rgb(0 0 0 / .12);
+  transition: transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy),
+              width var(--ts-spring-snappy-duration) var(--ts-spring-snappy),
+              background-color var(--ts-duration-fast) var(--ts-ease-standard),
+              box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
+}
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active:not(:disabled), .is-dragging) { --_stretch: 4px; }
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active:not(:disabled), .is-dragging)::before {
+  background-color: rgb(255 255 255 / .16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
+  backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .9), inset 0 -1px 1px rgb(255 255 255 / .35),
+              inset 0 0 0 .5px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .16);
+  transform: translateX(calc(var(--_travel) * var(--_pos))) scale(1.4);
+}
+/* LiquidUI 的开关开启是系统绿；结合版沿用 Tessera 的孔雀釉 */
+:root[data-design="liquid"] .ts-switch:checked,
+:root[data-design="liquid"] .ts-switch.is-dragging[data-preview="on"] { background-color: var(--ts-success-solid); }
+/* LiquidUI 的开关没有开 / 关标记；结合版保留 Tessera 的标记，不只靠颜色区分状态 */
+:root[data-design="liquid"] .ts-switch::after { display: none; }
+
+/* ---------- 分段控制：白色胶囊指示器，拖动时抬起成玻璃 ---------- */
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented-indicator {
+  background-image: none;
+  transition: transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy),
+              background-color var(--ts-duration-fast) var(--ts-ease-standard),
+              box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
+}
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented.is-dragging .ts-segmented-indicator,
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented:active .ts-segmented-indicator {
+  background-color: rgb(255 255 255 / .18);
+  -webkit-backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
+  backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .85), inset 0 0 0 .5px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .14);
+  scale: 1.08 1.16;
+}
+:root[data-design="liquid"] .ts-segmented-indicator { background-color: var(--ts-bg-elevated); }
+
+/* ---------- 滑块：细轨道与胶囊滑块，拖动时滑块变成玻璃 ---------- */
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider { --_h: 6px; }
+:root:is([data-design="liquid"], [data-design="fusion"]) :is(.ts-slider-track, .ts-slider-fill) { border-radius: 999px; box-shadow: none; background-image: none; }
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider-thumb {
+  width: 38px; height: 24px; margin: -12px 0 0 -19px; border-radius: 999px;
+  background-color: #fff; background-image: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 3px 8px rgb(0 0 0 / .12), 0 0 0 var(--ts-border-width) var(--ts-border-field);
+  transition: transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy),
+              background-color var(--ts-duration-fast) var(--ts-ease-standard);
+}
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider[data-dragging] .ts-slider-thumb[data-active] {
+  background-color: rgb(255 255 255 / .16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
+  backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .9), inset 0 0 0 .5px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .16);
+  transform: scale(1.45);
+}
+
+/* ---------- LiquidUI：系统字体不用 Fraunces 的可变轴，标题去掉衬线字距 ---------- */
+:root[data-design="liquid"] { font-optical-sizing: auto; }
+
+/* 减弱透明度、增强对比度、强制颜色：玻璃滑块回到实色 */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active, .is-dragging)::before,
+  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:root:is([data-design="liquid"], [data-design="fusion"])[data-contrast="more"] .ts-switch:is(:active, .is-dragging)::before,
+:root:is([data-design="liquid"], [data-design="fusion"])[data-contrast="more"] .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:is([data-design="liquid"], [data-design="fusion"])[data-contrast="more"] .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 }

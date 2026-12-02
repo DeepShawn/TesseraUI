@@ -59,12 +59,18 @@
     <a class="ts-sidebar-item" href="#gestures"><i data-icon="sparkle"></i><span class="ts-sidebar-label">移动端手势</span><span class="ts-badge" style="background:var(--ts-accent-solid)">4</span></a>
     <span class="ts-overline ts-sidebar-section">其他</span>
     <a class="ts-sidebar-item" href="index.html"><i data-icon="home"></i><span class="ts-sidebar-label">返回首页</span></a>
+    <a class="ts-sidebar-item" href="liquid.html"><i data-icon="grid"></i><span class="ts-sidebar-label">LiquidUI 组件</span></a>
   </aside>
 
   <main>
     <div class="topbar">
       <h1 class="ts-title-1">组件总览 <span class="ts-tag ts-accent" style="font-family:var(--ts-font-mono);font-weight:500;vertical-align:middle">v0.6</span></h1>
-      <div class="ts-segmented ts-sm" role="radiogroup" aria-label="外观" id="shape">
+      <div class="ts-segmented ts-sm" role="radiogroup" aria-label="风格" id="design">
+      <label><input type="radio" name="design" value="tessera" checked><span>TesseraUI</span></label>
+      <label><input type="radio" name="design" value="liquid"><span>LiquidUI</span></label>
+      <label><input type="radio" name="design" value="fusion"><span>结合版</span></label>
+    </div>
+    <div class="ts-segmented ts-sm" role="radiogroup" aria-label="外观" id="shape">
         <label><input type="radio" name="shape" value="tile" checked><span>拼贴</span></label>
         <label><input type="radio" name="shape" value="round"><span>圆融</span></label>
       <label><input type="radio" name="shape" value="flow"><span>流韵</span></label>
@@ -543,6 +549,13 @@ shapeEl.addEventListener('change', (e) => {
   }
 });
 { const want = new URLSearchParams(location.search).get('shape'); if (want === 'round' || want === 'flow') shapeEl.querySelector(`[value="${want}"]`).click(); }
+// 风格：TesseraUI / LiquidUI / 结合版。切换时一并套用该风格的外观与材质；地址栏 ?design=liquid 直接打开
+const designEl = document.getElementById('design');
+designEl.addEventListener('change', (e) => {
+  const { shape } = T.setDesign(e.target.value, { force });
+  shapeEl.querySelector(`[value="${shape}"]`).checked = true;
+});
+{ const want = new URLSearchParams(location.search).get('design'); if (want === 'liquid' || want === 'fusion') designEl.querySelector(`[value="${want}"]`).click(); }
 
 // 按钮组：单选
 document.querySelectorAll('.ts-button-group').forEach((g) => g.addEventListener('click', (e) => {
@@ -588,6 +601,9 @@ window.__cmd = T.commandPalette({ commands: [
   { group: '跳转', label: '选择器', icon: 'calendar', run: () => location.hash = '#pickers' },
   { group: '跳转', label: '数据展示', icon: 'grid', keywords: '表格 树', run: () => location.hash = '#data' },
   { group: '跳转', label: '移动端手势', icon: 'sparkle', run: () => location.hash = '#gestures' },
+  { group: '风格', label: '切换到 LiquidUI 风格', icon: 'grid', keywords: 'liquid glass 液态 玻璃 design', run: () => document.querySelector('#design [value="liquid"]').click() },
+  { group: '风格', label: '切换到结合版风格', icon: 'grid', keywords: 'fusion 结合 融合 design', run: () => document.querySelector('#design [value="fusion"]').click() },
+  { group: '风格', label: '切换到 TesseraUI 风格', icon: 'grid', keywords: 'tessera 镶嵌 design', run: () => document.querySelector('#design [value="tessera"]').click() },
   { group: '外观', label: '切换到流韵外观', icon: 'grid', keywords: 'flow 流体 水波', run: () => document.querySelector('#shape [value="flow"]').click() },
   { group: '外观', label: '切换到圆融外观', icon: 'grid', keywords: 'round shape 圆角', run: () => document.querySelector('#shape [value="round"]').click() },
   { group: '外观', label: '切换到拼贴外观', icon: 'grid', keywords: 'tile shape 方砖', run: () => document.querySelector('#shape [value="tile"]').click() },

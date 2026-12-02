@@ -202,11 +202,17 @@
 <header class="ts-navbar">
   <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>TesseraUI <span class="ts-tag ts-accent" style="font-family:var(--ts-font-mono);font-weight:500">0.4</span></div>
   <div class="controls">
+    <div class="ts-segmented ts-sm" role="radiogroup" aria-label="风格" id="design">
+      <label><input type="radio" name="design" value="tessera" checked><span>TesseraUI</span></label>
+      <label><input type="radio" name="design" value="liquid"><span>LiquidUI</span></label>
+      <label><input type="radio" name="design" value="fusion"><span>结合版</span></label>
+    </div>
     <div class="ts-segmented ts-sm" role="radiogroup" aria-label="外观" id="shape">
       <label><input type="radio" name="shape" value="tile" checked><span>拼贴</span></label>
       <label><input type="radio" name="shape" value="round"><span>圆融</span></label>
       <label><input type="radio" name="shape" value="flow"><span>流韵</span></label>
     </div>
+    <a class="ts-button ts-sm ts-pressable ts-state" href="liquid.html">LiquidUI 组件</a>
     <button type="button" id="open-settings" class="ts-button ts-sm ts-pressable ts-state" aria-haspopup="dialog"><i data-icon="settings"></i>设置</button>
     <div class="ts-segmented ts-sm" role="radiogroup" aria-label="主题" id="theme">
       <label><input type="radio" name="theme" value="system" checked><span>跟随系统</span></label>
@@ -564,7 +570,7 @@
 
 <dialog class="ts-dialog" id="dialog" aria-labelledby="dlg-title">
   <h2 class="ts-dialog-title" id="dlg-title">发布 v0.6？</h2>
-  <p class="ts-dialog-body">发布后会生成 0.6.2 标签和更新日志，四端产物同步打包。这一步可以随时回滚。</p>
+  <p class="ts-dialog-body">发布后会生成 0.7.0 标签和更新日志，四端产物同步打包。这一步可以随时回滚。</p>
   <div class="ts-dialog-actions ts-tiles">
     <button class="ts-button ts-pressable ts-state" data-close>再想想</button>
     <button class="ts-button ts-primary ts-pressable ts-state" data-close="ok">发布</button>
@@ -725,6 +731,17 @@ shapeEl.addEventListener('change', (e) => {
   }
 });
 { const want = params.get('shape'); if (want === 'round' || want === 'flow') shapeEl.querySelector(`[value="${want}"]`).click(); }
+// 风格：TesseraUI / LiquidUI / 结合版。切换时一并套用该风格的外观与材质；地址栏 ?design=liquid 直接打开
+const designEl = document.getElementById('design');
+designEl.addEventListener('change', (e) => {
+  const { shape, material: mat } = T.setDesign(e.target.value, { force });
+  shapeEl.querySelector(`[value="${shape}"]`).checked = true;
+  material.value = mat;
+  if (mat === 'liquid-glass') { liquidPreview ??= liquidDemo.content.firstElementChild.cloneNode(true); liquidDemo.after(liquidPreview); }
+  else { liquidPreview?.remove(); liquidPreview = null; }
+  setTimeout(refreshSwatches, 30);
+});
+{ const want = params.get('design'); if (want === 'liquid' || want === 'fusion') designEl.querySelector(`[value="${want}"]`).click(); }
 document.getElementById('motion').addEventListener('change', (e) => { if (e.target.checked) document.documentElement.dataset.motion = 'reduce'; else delete document.documentElement.dataset.motion; });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshSwatches);
 refreshSwatches();
@@ -736,7 +753,7 @@ T.onCommittedInput(document.getElementById('f-name'), (v) => (document.getElemen
 T.menu(document.getElementById('menu-trigger'), document.getElementById('menu'));
 const dlg = document.getElementById('dialog');
 document.getElementById('open-dialog').onclick = () => T.openDialog(dlg);
-dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => { T.closeDialog(dlg, b.dataset.close); if (b.dataset.close === 'ok') setTimeout(() => T.toast('已发布 v0.6.2', { type: 'success' }), 160); }));
+dlg.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => { T.closeDialog(dlg, b.dataset.close); if (b.dataset.close === 'ok') setTimeout(() => T.toast('已发布 v0.7.0', { type: 'success' }), 160); }));
 document.getElementById('open-toast').onclick = () => T.toast('已保存到相册', { type: 'success' });
 document.getElementById('open-toast-action').onclick = () => T.toast('已删除 3 个文件', { iconName: 'trash', action: { label: '撤销', onClick: () => T.toast('已恢复') } });
 const sheet = T.bottomSheet(document.getElementById('sheet'));

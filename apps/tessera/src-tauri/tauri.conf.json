@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TesseraUI",
+  "version": "0.7.0",
+  "identifier": "io.github.deepshawn.tesseraui",
+  "build": {
+    "beforeDevCommand": "npm run tauri:icons && npm run app:dev -- --strictPort",
+    "devUrl": "http://localhost:5174",
+    "beforeBuildCommand": "npm run tauri:icons && npm run app:build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "TesseraUI",
+        "width": 1200,
+        "height": 840,
+        "minWidth": 360,
+        "minHeight": 480
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost ws: wss:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "category": "DeveloperTool",
+    "shortDescription": "TesseraUI 三种风格的组件展示",
+    "licenseFile": "../../../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.3"
+    },
+    "iOS": {
+      "minimumSystemVersion": "16.4",
+      "bundleVersion": "1"
+    },
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}

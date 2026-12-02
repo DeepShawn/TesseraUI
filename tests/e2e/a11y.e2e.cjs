@@ -14,10 +14,11 @@ const axePath = require.resolve('axe-core/axe.min.js', { paths: [process.cwd(), 
   const b = await chromium.launch();
   let bad = 0, total = 0;
   const seen = new Map();
-  for (const mobile of [false, true]) for (const page of ['index', 'components']) for (const shape of ['tile', 'round', 'flow']) for (const theme of ['light', 'dark', 'contrast']) {
+  for (const mobile of [false, true]) for (const page of ['index', 'components']) for (const shape of ['tile', 'round', 'flow', 'liquid', 'fusion']) for (const theme of ['light', 'dark', 'contrast']) {
     const ctx = await b.newContext({ ...(mobile ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }), colorScheme: theme === 'dark' ? 'dark' : 'light', reducedMotion: 'reduce' });
     const p = await ctx.newPage();
-    const q = [shape === 'tile' ? '' : `shape=${shape}&force`].filter(Boolean).join('&');
+    // liquid / fusion 是另外两种风格，各自带默认外观
+    const q = shape === 'tile' ? '' : `${['liquid', 'fusion'].includes(shape) ? 'design' : 'shape'}=${shape}&force`;
     await p.goto(`${BASE}/demo/${page}.html${q ? '?' + q : ''}`, { waitUntil: 'networkidle' });
     if (theme === 'contrast') await p.evaluate(() => { document.documentElement.dataset.contrast = 'more'; });
     await p.waitForTimeout(500);

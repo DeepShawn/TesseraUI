@@ -2,10 +2,10 @@
 // 用法：node scripts/check-contrast.mjs [--report docs/contrast-report.md]
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, THEMES, loadTokens, resolveSemanticColors, composite, contrast, toHex } from './lib.mjs';
+import { ROOT, THEMES, loadTokens, resolveSemanticColors, colorDesigns, composite, contrast, toHex } from './lib.mjs';
 
 const tokens = loadTokens();
-const C = resolveSemanticColors(tokens);
+let C;
 const get = (name, theme) => C[name][theme];
 
 const SURFACES = ['bg.canvas', 'bg.surface', 'bg.elevated', 'bg.elevated-2'];
@@ -15,9 +15,14 @@ const AA = 4.5;
 const AA_LARGE = 3; // 大字、图标、控件边界
 
 const checks = [];
+let design;
+// 报告里 tessera 风格沿用原来的分组名，其余风格加前缀，例如 liquid · dark
+const label = (theme) => (design === 'tessera' ? theme : `${design} · ${theme}`);
 const add = (theme, fg, bg, ratio, min, note = '') =>
-  checks.push({ theme, fg, bg, ratio, min, pass: ratio >= min, note });
+  checks.push({ theme: label(theme), fg, bg, ratio, min, pass: ratio >= min, note });
 
+for (design of colorDesigns(tokens)) {
+C = resolveSemanticColors(tokens, design);
 for (const theme of THEMES) {
   // 1. 所有文字色 × 页面底、卡片、浮层
   for (const s of SURFACES) {
@@ -74,13 +79,16 @@ for (const theme of THEMES) {
   }
 }
 
+}
+
+const GROUPS = [...new Set(checks.map((c) => c.theme))];
 const failed = checks.filter((c) => !c.pass);
 const fmt = (r) => r.toFixed(2);
 
 // 文本报告
 let md = `# 对比度报告\n\n> 由 \`npm run check:contrast\` 自动生成，请勿手改。标准：文字 ≥ ${AA}:1；焦点框、实色控件、控件描边 ≥ ${AA_LARGE}:1。\n> 占位文字、禁用文字（\`text.tertiary\`）按 WCAG 规定不在检查范围内。\n\n`;
 md += `共 ${checks.length} 项，${failed.length ? `**${failed.length} 项未通过**` : '全部通过'}。\n\n`;
-for (const theme of THEMES) {
+for (const theme of GROUPS) {
   md += `## ${theme}\n\n| 前景 | 背景 | 对比度 | 要求 | 结果 |\n|---|---|---|---|---|\n`;
   for (const c of checks.filter((x) => x.theme === theme)) {
     md += `| \`${c.fg}\` | \`${c.bg}\` | ${fmt(c.ratio)} | ${c.min} | ${c.pass ? '✅' : '❌'} |\n`;
@@ -91,10 +99,10 @@ for (const theme of THEMES) {
 const reportArg = process.argv.indexOf('--report');
 if (reportArg > -1) writeFileSync(join(ROOT, process.argv[reportArg + 1]), md);
 
-for (const theme of THEMES) {
+for (const theme of GROUPS) {
   const list = checks.filter((c) => c.theme === theme);
   const worst = list.reduce((a, b) => (a.ratio < b.ratio ? a : b));
-  console.log(`${theme.padEnd(9)} ${list.length} 项，最低 ${fmt(worst.ratio)}（${worst.fg} on ${worst.bg}）`);
+  console.log(`${theme.padEnd(18)} ${list.length} 项，最低 ${fmt(worst.ratio)}（${worst.fg} on ${worst.bg}）`);
 }
 if (failed.length) {
   console.error(`\n✖ ${failed.length} 项未达标：`);

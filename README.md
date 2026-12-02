@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0F6B63.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-0.6.2-1F1B16.svg">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.7.0-1F1B16.svg">
   <img alt="WCAG 2.1 AA" src="https://img.shields.io/badge/WCAG%202.1-AA-3D6B1C.svg">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-Apple%20%7C%20Android%20%7C%20Windows%20%7C%20Web-B7862B.svg">
 </p>
@@ -14,7 +14,7 @@
 
 ## 在线预览
 
-在浏览器中体验 TesseraUI 的三种外观与 Web 组件。液态玻璃默认关闭，可在设置的材质选项中开启。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://deepshawn.github.io/TesseraUI/) · [液态玻璃设置](https://deepshawn.github.io/TesseraUI/demo/#settings)
+在浏览器中体验 TesseraUI 的三种风格、三种外观与 Web 组件。页头可在 TesseraUI、LiquidUI 与结合版之间切换；TesseraUI 风格下液态玻璃默认关闭，可在设置的材质选项中开启。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://deepshawn.github.io/TesseraUI/) · [液态玻璃设置](https://deepshawn.github.io/TesseraUI/demo/#settings) · [LiquidUI 组件](https://deepshawn.github.io/TesseraUI/demo/liquid.html)
 
 ## 简介
 
@@ -37,17 +37,34 @@ TesseraUI 提供三种外观，共用全部组件代码，每次更新同时生�
 | **圆融** | 胶囊与大圆角，成组控件合成一整块，没有砖缝和任何分割线；按下是轻轻一捏。 |
 | **流韵** | 以圆融为基础，圆角介于方砖与胶囊之间，按下时变成胶囊；水波、涟漪、液面张力等流体动效与触感反馈。只在性能较好的设备上启用，否则自动改用圆融。 |
 
+### 三种风格：TesseraUI、LiquidUI 与结合版
+
+[LiquidUI](https://github.com/DeepShawn/LiquidUI)（即 Glisse，一套忠实还原 Apple Liquid Glass 的 Web 组件库）已整体并入 TesseraUI，原仓库不再维护。TesseraUI 由此提供三种风格，在外观与材质之上再选一层，全部 84 个 Web 组件都适用，详见[设计规范 0.5 节](docs/spec.md#05-三种风格tesserauiliquidui-与结合版)：
+
+| 风格 | 颜色与字体 | 默认外观与材质 | 控件 |
+|---|---|---|---|
+| **TesseraUI**（默认） | 石色、孔雀釉、矿物颜料；Fraunces 与思源宋体标题 | 拼贴 · 实色 | 釉面砖，按下下沉 |
+| **LiquidUI** | Apple 系统色（中性灰、蓝色操作色、绿色开关）；系统字体，无衬线 | 圆融 · 液态玻璃 | 胶囊开关与滑块，按住时变成玻璃透镜；玻璃分段指示器；去掉釉光与砖厚 |
+| **结合版** | 沿用 TesseraUI 的石色、孔雀釉与软衬线 | 流韵 · 液态玻璃 | 与 LiquidUI 相同的玻璃手感，开关保留 Tessera 的开 / 关标记 |
+
+LiquidUI 的 23 个组件（Button、Switch、Slider、SegmentedControl、TabBar、Sheet 等）已改写为 **Vue 3** 组件随库提供，支持 `v-model`、具名插槽与事件：源码在 `platforms/web/liquid/`，打包为 `dist/liquid-ui.js` 与 `dist/liquid-ui.css`。结合版下，这些组件同样改用 TesseraUI 的颜色。
+
+### 应用：Vue 前端，Rust 后端
+
+[`apps/tessera`](apps/tessera) 是 TesseraUI 的展示应用：前端用 Vue 3 + Vite，后端用 Tauri 2（Rust）。它打包为网页、Windows、macOS、Linux、Android、iOS 与 iPadOS 应用，可以切换三种风格、三种外观、材质与主题。Rust 后端提供应用信息，并把界面偏好保存在系统的应用配置目录里。[打开网页版](https://deepshawn.github.io/TesseraUI/app/)
+
 完整说明见[设计规范](docs/spec.md)。
 
 ## 特性
 
 - **单一数据源**：颜色、字体、间距、圆角、阴影、层级、断点与动效均定义于 `tokens/*.json`，一次修改即同步至四个平台。
+- **三种风格**：TesseraUI、LiquidUI 与二者的结合版，一键切换配色、字体、外观、材质与控件手感；LiquidUI 的配色同样写在设计令牌里（`tokens/design.json`）。
 - **多外观支持**：每个语义颜色均提供浅色、深色以及两套增强对比度取值，默认跟随系统设置；形状可在“拼贴”“圆融”“流韵”三种外观之间切换。
-- **无障碍**：300 项对比度检查全部符合 WCAG 2.1 AA；支持键盘操作、读屏软件、减弱动态效果与降低透明度。
+- **无障碍**：600 项对比度检查（TesseraUI 与 LiquidUI 两套配色）全部符合 WCAG 2.1 AA；支持键盘操作、读屏软件、减弱动态效果与降低透明度。
 - **物理化动效**：位移与缩放统一使用弹簧动画，可随时中断并继承手势速度；纯 CSS 场景提供由数值模拟生成的 `linear()` 弹簧曲线。
 - **中文输入法适配**：输入组件在拼音组合输入期间不触发搜索、校验与字数统计，回车亦不提交表单。
 - **图标库**：首批 157 个图标（141 个线性、16 个实心），统一 24×24 网格与 1.5px 线宽。
-- Web 组件直接使用 CSS 和 ES Modules。可选的 Liquid Glass 材质由 Glisse 提供，启用时按需加载。
+- Web 组件直接使用 CSS 和 ES Modules。Liquid Glass 材质与 LiquidUI 组件由内置的 LiquidUI（Glisse）源码构建，启用时按需加载。
 
 ## 平台支持
 
@@ -91,7 +108,8 @@ TesseraUI 提供三种外观，共用全部组件代码，每次更新同时生�
 |---|---|---|
 | `data-theme` | `light`、`dark` | 指定浅色或深色主题 |
 | `data-contrast` | `more` | 启用增强对比度 |
-| `data-material` | `glass`、`liquid-glass` | 启用毛玻璃或 [Glisse Liquid Glass](platforms/web/README.md#liquid-glass) |
+| `data-design` | `liquid`、`fusion` | 切换到 [LiquidUI 风格或结合版](platforms/web/README.md#风格)；建议用 `Tessera.setDesign('liquid')`，会一并套用该风格的外观与材质 |
+| `data-material` | `glass`、`liquid-glass` | 启用毛玻璃或 [Liquid Glass](platforms/web/README.md#liquid-glass) |
 | `data-shape` | `round`、`flow` | 启用圆融外观（胶囊与大圆角，没有砖缝和分割线）或流韵外观（流体动效与触感，建议通过 `Tessera.setShape('flow')` 打开，会先检测设备性能） |
 | `data-motion` | `reduce` | 减弱动态效果 |
 
@@ -184,13 +202,14 @@ TesseraUI/
 ├── tokens/                 设计令牌源文件（唯一需要手动编辑的数值来源）
 ├── icons/                  图标源文件与导出的 SVG
 ├── platforms/
-│   ├── web/                样式（src/css）、运行时核心与组件模块（src/modules）、构建产物（dist）
+│   ├── web/                样式（src/css）、运行时核心与组件模块（src/modules）、内置的 LiquidUI（liquid）、构建产物（dist）
 │   ├── apple/              Swift Package
 │   ├── android/            Android Library 模块
 │   └── windows/            WinUI 3 资源字典、控件样式与自定义控件
 ├── scripts/                构建、对比度检查与图标检查脚本
 ├── tests/                  单元测试与端到端测试（tests/e2e）
-├── demo/                   预览页（index.html）与组件总览（components.html）
+├── apps/tessera/           展示应用：Vue 3 + Vite 前端，src-tauri/ 是 Tauri 2（Rust）后端
+├── demo/                   预览页（index.html）、组件总览（components.html）与 LiquidUI 组件（liquid.html）
 └── docs/                   设计规范与对比度报告
 ```
 
@@ -198,17 +217,22 @@ TesseraUI/
 
 ## 开发
 
-环境要求：Node.js 18 或以上版本。首次构建前运行 `npm ci`。
+环境要求：Node.js 20.19 或以上版本。首次构建前运行 `npm ci`。构建桌面与手机应用还需要 Rust 和各平台的 SDK，见 [Tauri 的准备工作](https://v2.tauri.app/start/prerequisites/)。
 
 | 命令 | 说明 |
 |---|---|
 | `npm run build` | 由设计令牌生成四个平台的产物与图标 |
 | `npm run check:contrast` | 执行对比度检查，并生成 `docs/contrast-report.md` |
 | `npm run check:icons` | 检查图标的画布、线宽、颜色与命名 |
-| `npm test` | 依次执行构建、全部检查与单元测试 |
+| `npm test` | 依次执行构建、全部检查、单元测试，以及 LiquidUI 的类型检查与单元测试 |
+| `npm run test:liquid` | 只跑 LiquidUI 的单元测试（Vitest + jsdom） |
+| `npm run app:dev` | 在 `http://localhost:5174` 启动应用的网页版（Vue 3 + Vite） |
+| `npm run app:build` | 构建应用的网页版，产物在 `apps/tessera/dist/` |
+| `npm run tauri -- dev` | 以桌面应用运行（Tauri 2，Rust 后端）；`npm run tauri -- android dev`、`ios dev` 在模拟器中运行（先各运行一次 `android init` / `ios init`） |
+| `npm run tauri -- build` | 打包桌面安装包：`--bundles nsis`（Windows）、`--bundles dmg`（macOS）、`--bundles deb`（Linux）。平时 CI 只构建网页版；发布完整版时在 Actions 里手动运行“构建 TesseraUI 应用”并勾选“完整版”，构建全部平台 |
 | `npm run test:e2e` | 端到端交互测试（需要 Playwright 与 Chromium，并先启动 `npm run demo`）；每一项都截图，`TESSERA_SHAPE=round` / `flow` 切换外观 |
-| `npm run test:a11y` | 无障碍扫描（axe-core）：两页 × 三种外观 × 浅色 / 深色 / 增强对比度 × 桌面 / 手机，严重与重要问题必须为 0 |
-| `npm run test:visual` | 视觉回归：组件计算样式与 `tests/e2e/visual-baseline.json` 比对；有意修改外观后加 `-- --update` |
+| `npm run test:a11y` | 无障碍扫描（axe-core）：两页 × 三种外观与两种风格 × 浅色 / 深色 / 增强对比度 × 桌面 / 手机，严重与重要问题必须为 0 |
+| `npm run test:visual` | 视觉回归（三种外观与两种风格）：组件计算样式与 `tests/e2e/visual-baseline.json` 比对；有意修改外观后加 `-- --update` |
 | `npm run test:inputs` | 输入框逐项截图审查：三种外观 × 浅色 / 深色 × 桌面 / 手机 × 未聚焦 / 聚焦，并检查双重框与下拉列表遮挡 |
 | `npm run demo` | 构建并在 `http://localhost:5173/demo/` 启动预览页 |
 

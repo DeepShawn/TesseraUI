@@ -88,3 +88,35 @@ test('圆融外观的形状令牌导出到四端', () => {
   assert.ok(win.includes(`<CornerRadius x:Key="TesseraRadiusXl">${r.card}</CornerRadius>`));
   assert.ok(win.includes('<x:String x:Key="TesseraShape">round</x:String>'));
 });
+
+test('风格：三种风格齐全，切换预设与 Web 运行时一致', async () => {
+  const { DESIGNS } = await import('../scripts/lib.mjs');
+  assert.deepEqual(DESIGNS, ['tessera', 'liquid', 'fusion']);
+  const core = read('platforms/web/src/core.js');
+  for (const d of DESIGNS) {
+    const { shape, material } = tokens.design[d];
+    assert.ok(['tile', 'round', 'flow'].includes(shape), `${d} 外观`);
+    assert.ok(['solid', 'glass', 'liquid-glass'].includes(material), `${d} 材质`);
+    assert.match(core, new RegExp(`${d}: \\{ shape: '${shape}', material: '${material}' \\}`), `core.js 的 DESIGN_PRESETS.${d}`);
+  }
+});
+
+test('风格：LiquidUI 配色覆盖全部语义颜色，实色底浅深一致，并生成到 tokens.css', () => {
+  const liquid = resolveSemanticColors(tokens, 'liquid');
+  assert.deepEqual(Object.keys(liquid), Object.keys(colors));
+  for (const n of ['accent.solid', 'danger.solid', 'success.solid', 'warning.solid']) {
+    assert.deepEqual({ ...liquid[n].light, ref: 0 }, { ...liquid[n].dark, ref: 0 }, n);
+  }
+  for (const t of THEMES) assert.ok(contrast(liquid['text.primary'][t], liquid['bg.canvas'][t]) >= 4.5, t);
+  const css = read('platforms/web/dist/tokens.css');
+  assert.match(css, /:root\[data-design="liquid"\] \{[^}]*--ts-accent-solid: #0066CC;/);
+  assert.match(css, /:root\[data-design="liquid"\]\[data-contrast="more"\]\[data-theme="dark"\] \{/);
+});
+
+test('LiquidUI 已内置：源码、许可证与构建产物都在 TesseraUI 里', () => {
+  for (const f of ['platforms/web/liquid/src/index.ts', 'platforms/web/liquid/LICENSE', 'platforms/web/dist/liquid-ui.js', 'platforms/web/dist/liquid-ui.css', 'platforms/web/dist/liquid-glass.js']) {
+    assert.ok(existsSync(join(ROOT, f)), f);
+  }
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.devDependencies.glisse, undefined, '不再依赖外部 glisse 包');
+});

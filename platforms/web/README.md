@@ -1,6 +1,6 @@
 # TesseraUI · Web
 
-TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规范所列的全部 84 个组件。可选的 Liquid Glass 材质随 `dist/` 提供，启用时按需加载。
+TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规范所列的全部 84 个组件，有 TesseraUI、LiquidUI 与结合版三种风格。可选的 Liquid Glass 材质与 LiquidUI 的 Vue 3 组件随 `dist/` 提供，均由内置的 LiquidUI（Glisse）源码构建。
 
 ## 文件
 
@@ -10,12 +10,14 @@ TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规�
 | `dist/tokens.css` | 仅包含设计令牌 |
 | `dist/tessera.js` | 入口：汇总核心与全部组件模块，提供 `init()` |
 | `dist/core.js` | 核心：弹簧动画、手势工具、浮层定位、主题切换、输入法保护，以及 v0.1 的组件交互 |
-| `dist/liquid-glass.js` | 可选的 Glisse 材质，包含折射、边缘高光和样式 |
+| `dist/liquid-glass.js` | 可选的 Liquid Glass 材质，包含折射、边缘高光和样式；自带 Vue 运行时，按需加载，页面本身不必用 Vue |
+| `dist/liquid-ui.js`、`dist/liquid-ui.css` | LiquidUI 的 Vue 3 组件（Vue 3.5+ 由使用方提供），导入即插入样式 |
 | `dist/modules/*.js` | 组件模块：`forms`、`pickers`、`navigation`、`data`、`feedback`、`layout`、`gestures` |
 | `dist/tokens.mjs`、`dist/tokens.json` | 已解析的设计令牌，供脚本与工具读取 |
 | `dist/icons.mjs` | 图标 SVG 字符串与分类表 |
 | `src/css/*.css` | 组件样式源文件，构建时按文件名顺序合并 |
 | `src/*.js`、`src/modules/*.js` | 运行时源文件 |
+| `liquid/` | 内置的 LiquidUI（Glisse）：源码 `src/`、单元测试 `test/`、给编程助手用的 `skill/`、MIT 许可证 |
 
 `dist/` 由 `npm run build` 生成，请勿手动修改。
 
@@ -37,9 +39,48 @@ TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规�
 import { slider, datePicker } from './dist/modules/forms.js';
 ```
 
+## 风格
+
+```js
+Tessera.setDesign('liquid');  // LiquidUI：系统色与系统字体，圆融外观，液态玻璃，玻璃开关与滑块
+Tessera.setDesign('fusion');  // 结合版：Tessera 的配色与软衬线，流韵外观，液态玻璃，玻璃开关与滑块
+Tessera.setDesign('tessera'); // 默认：拼贴外观，实色
+```
+
+`setDesign()` 会一并套用该风格的外观与材质，并返回实际使用的 `{ design, shape, material }`（设备不适合流韵时改用圆融，可传 `{ force: true }`；传 `{ preset: false }` 只换风格、保留当前外观与材质）。也可以直接写 `<html data-design="liquid">`，`Tessera.init()` 会补上没写的 `data-shape` 与 `data-material`。切换完成后派发 `tessera:design` 事件。
+
+### LiquidUI 组件
+
+LiquidUI 的 23 个组件是 Vue 3 组件，说明见 [`liquid/skill/components.md`](liquid/skill/components.md)。在 Vue 里：
+
+- `value`、`checked`、`open` 用 `v-model`：Switch、Checkbox 的 `v-model` 是 `checked`，Dialog、Sheet、Modal 用 `v-model:open`，其余是 `value`。也可以用 `default-value` 等不受控写法，或监听 `@value-change`、`@checked-change`、`@open-change`。
+- 要渲染的内容（`icon`、`title`、`actions` 等）可以传字符串、VNode，或写成同名插槽：`<template #actions>…</template>`。
+- 组件上的 `ref` 拿到的是组件实例，`.element` 是它的 DOM 元素。
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import { Button, Switch, Dialog } from 'tesseraui/platforms/web/dist/liquid-ui.js';
+const wifi = ref(true);
+const open = ref(false);
+</script>
+
+<template>
+  <Switch v-model="wifi" aria-label="Wi-Fi" />
+  <Button variant="filled" @click="open = true">删除…</Button>
+  <Dialog v-model:open="open" title="删除文件？">
+    <template #actions><Button @click="open = false">取消</Button></template>
+  </Dialog>
+</template>
+```
+
+在结合版下，它们的 `--lg-*` 变量取自 Tessera 令牌，和 Tessera 组件放在同一页面也协调。[`demo/liquid.html`](../../demo/liquid.html) 展示全部组件，完整的应用示例见 [`apps/tessera`](../../apps/tessera)。
+
+组件的光学与动画逻辑沿用 LiquidUI 原有实现：`liquid/src/internal/hooks.ts` 在 Vue 的响应式与生命周期上提供 `useState`、`useEffect` 等原有写法所需的语义，组件对外仍是标准的 Vue 组件。开发 LiquidUI 时运行 `npm run test:liquid` 与 `npm run typecheck:liquid`。
+
 ## Liquid Glass
 
-用 `Tessera.setMaterial('liquid-glass')` 或 `<html data-material="liquid-glass">` 为导航栏、标签栏、菜单和 Toast 启用液态玻璃。它可以与拼贴、圆融、流韵任一外观搭配。`setMaterial('glass')` 切换到原有毛玻璃，`setMaterial('solid')` 恢复默认全局材质。原有的 `true` 和 `false` 参数仍可使用。
+用 `Tessera.setMaterial('liquid-glass')` 或 `<html data-material="liquid-glass">` 为导航栏、标签栏、菜单、Toast、气泡卡片、对话框、底部面板和抽屉启用液态玻璃。它可以与拼贴、圆融、流韵任一外观搭配。`setMaterial('glass')` 切换到原有毛玻璃，`setMaterial('solid')` 恢复默认全局材质。原有的 `true` 和 `false` 参数仍可使用。
 
 单个容器可用 `data-liquid-glass="regular"`，在底图上使用透明度更高的材质时可选 `clear`。给位于玻璃后方的同源图像或容器加 `data-glisse-backdrop`，供 Glisse 计算边缘折射。下面的例子在调用 `Tessera.init()` 后生效。
 
@@ -52,7 +93,7 @@ import { slider, datePicker } from './dist/modules/forms.js';
 </section>
 ```
 
-材质跟随 TesseraUI 的浅色和深色主题。开启增强对比度、系统降低透明度或强制颜色时，界面回退到实色。浏览器支持决定折射方式。Liquid Glass 使用以提交锁定的 [DeepShawn/glisse](https://github.com/DeepShawn/glisse)。
+Glisse 的 `--lg-*` 变量在 `.ts-liquid-pane` 上映射到 Tessera 令牌（`--ts-material-glass`、`--ts-shadow-color`、`--ts-text-primary`、`--ts-accent-solid`、`--ts-focus-ring` 等），所以材质跟随 TesseraUI 的浅色、深色主题和三种外观的圆角。开启增强对比度、系统降低透明度或强制颜色时，界面回退到实色。浏览器支持决定折射方式。Liquid Glass 由 `liquid/` 中内置的 LiquidUI（Glisse）源码构建，不再依赖外部仓库。
 
 ## 声明式组件
 

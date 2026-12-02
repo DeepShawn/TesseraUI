@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- TesseraUI 应用图标：石色底上的四块釉面砖，与预览页的标志一致。 -->
+  <rect width="1024" height="1024" rx="224" fill="#EFEBE4"/>
+  <rect x="200" y="200" width="300" height="300" rx="72" fill="#0F6B63"/>
+  <rect x="524" y="200" width="300" height="300" rx="72" fill="#C4472D"/>
+  <rect x="200" y="524" width="300" height="300" rx="72" fill="#B7862B"/>
+  <rect x="524" y="524" width="300" height="300" rx="72" fill="#1F1B16"/>
+  <rect x="200" y="200" width="300" height="300" rx="72" fill="url(#sheen)"/>
+  <rect x="524" y="200" width="300" height="300" rx="72" fill="url(#sheen)"/>
+  <rect x="200" y="524" width="300" height="300" rx="72" fill="url(#sheen)"/>
+  <rect x="524" y="524" width="300" height="300" rx="72" fill="url(#sheen)"/>
+  <defs>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset="0.12" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+</svg>
