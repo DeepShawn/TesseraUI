@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci
       - run: npm test
       - name: 生成的产物必须和 token 源文件一致
         run: git diff --exit-code
@@ -21,9 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm run build
       - name: 安装 Playwright（仅用于测试，不是项目依赖）
         run: npm install --no-save playwright axe-core@4 && npx playwright install --with-deps chromium
+      - run: npm run build
       - name: 启动静态服务器
         run: python3 -m http.server 5173 &
       - run: npm run test:e2e

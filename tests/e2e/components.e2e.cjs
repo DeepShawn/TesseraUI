@@ -729,6 +729,35 @@ async function check(name, fn) {
     assert.ok(!r.normal, '选定汉字后的回车不应被拦下');
     assert.equal(r.reached, 1, '被拦下的回车仍传到了输入框的监听器');
   });
+  if (SHAPE === 'tile') {
+    ip.on('pageerror', (e) => errors.push(e.message));
+    const material = ip.locator('#material');
+    const panes = ip.locator('.ts-liquid-pane');
+    await check('Liquid Glass 按需加载，常规与透明材质均由 Glisse 绘制', async () => {
+      assert.equal(await ip.locator('#glisse-styles').count(), 0);
+      await ip.evaluate(() => window.scrollTo(0, 0));
+      await material.selectOption('liquid-glass');
+      await ip.locator('.liquid-card > .lg-glass[data-variant="regular"][data-rim]').waitFor({ timeout: 8000 });
+      await ip.locator('.liquid-lens > .lg-glass[data-variant="clear"][data-rim]').waitFor({ timeout: 8000 });
+      await ip.waitForFunction(() => getComputedStyle(document.getElementById('mosaic')).filter.includes('#glisse-lens-'), null, { timeout: 8000 });
+    });
+    await check('Liquid Glass 保留标签栏交互，并应用于新出现的提示消息', async () => {
+      const favorite = ip.getByRole('tab', { name: '收藏' });
+      await favorite.click();
+      assert.equal(await favorite.getAttribute('aria-selected'), 'true');
+      await ip.locator('#open-toast').click();
+      await ip.locator('.ts-toast > .ts-liquid-pane').waitFor({ timeout: 4000 });
+    });
+    await check('Liquid Glass 在增强对比度时回退，并可切回毛玻璃', async () => {
+      await ip.locator('#contrast').setChecked(true);
+      await panes.first().waitFor({ state: 'detached', timeout: 4000 });
+      await ip.locator('#contrast').setChecked(false);
+      await ip.locator('header.ts-navbar > .ts-liquid-pane').waitFor({ timeout: 4000 });
+      await material.selectOption('glass');
+      await panes.first().waitFor({ state: 'detached', timeout: 4000 });
+      assert.equal(await ip.locator('html').getAttribute('data-material'), 'glass');
+    });
+  }
   await ip.close();
 
   console.log('输入框');

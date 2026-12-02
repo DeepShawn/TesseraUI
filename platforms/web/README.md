@@ -1,6 +1,6 @@
 # TesseraUI · Web
 
-TesseraUI 的 Web 实现，由样式表与原生 ES 模块组成，无运行时依赖。提供设计规范所列的全部 84 个组件。
+TesseraUI 的 Web 实现由样式表与原生 ES 模块组成，提供设计规范所列的全部 84 个组件。可选的 Liquid Glass 材质随 `dist/` 提供，启用时按需加载。
 
 ## 文件
 
@@ -10,6 +10,7 @@ TesseraUI 的 Web 实现，由样式表与原生 ES 模块组成，无运行时�
 | `dist/tokens.css` | 仅包含设计令牌 |
 | `dist/tessera.js` | 入口：汇总核心与全部组件模块，提供 `init()` |
 | `dist/core.js` | 核心：弹簧动画、手势工具、浮层定位、主题切换、输入法保护，以及 v0.1 的组件交互 |
+| `dist/liquid-glass.js` | 可选的 Glisse 材质，包含折射、边缘高光和样式 |
 | `dist/modules/*.js` | 组件模块：`forms`、`pickers`、`navigation`、`data`、`feedback`、`layout`、`gestures` |
 | `dist/tokens.mjs`、`dist/tokens.json` | 已解析的设计令牌，供脚本与工具读取 |
 | `dist/icons.mjs` | 图标 SVG 字符串与分类表 |
@@ -35,6 +36,23 @@ TesseraUI 的 Web 实现，由样式表与原生 ES 模块组成，无运行时�
 ```js
 import { slider, datePicker } from './dist/modules/forms.js';
 ```
+
+## Liquid Glass
+
+用 `Tessera.setMaterial('liquid-glass')` 或 `<html data-material="liquid-glass">` 为导航栏、标签栏、菜单和 Toast 启用液态玻璃。它可以与拼贴、圆融、流韵任一外观搭配。`setMaterial('glass')` 切换到原有毛玻璃，`setMaterial('solid')` 恢复默认全局材质。原有的 `true` 和 `false` 参数仍可使用。
+
+单个容器可用 `data-liquid-glass="regular"`，在底图上使用透明度更高的材质时可选 `clear`。给位于玻璃后方的同源图像或容器加 `data-glisse-backdrop`，供 Glisse 计算边缘折射。下面的例子在调用 `Tessera.init()` 后生效。
+
+```html
+<section style="position: relative">
+  <img data-glisse-backdrop src="./cover.jpg" alt="" style="display: block; width: 100%">
+  <div class="ts-card" data-liquid-glass="regular" style="position: absolute; inset: auto 16px 16px">
+    照片说明
+  </div>
+</section>
+```
+
+材质跟随 TesseraUI 的浅色和深色主题。开启增强对比度、系统降低透明度或强制颜色时，界面回退到实色。浏览器支持决定折射方式。Liquid Glass 使用以提交锁定的 [DeepShawn/glisse](https://github.com/DeepShawn/glisse)。
 
 ## 声明式组件
 
@@ -87,7 +105,8 @@ import { slider, datePicker } from './dist/modules/forms.js';
 
 | 接口 | 说明 |
 |---|---|
-| `setTheme(theme)` / `setContrast(on)` / `setMaterial(on)` | 切换主题、增强对比度、毛玻璃 |
+| `setTheme(theme)` / `setContrast(on)` | 切换主题、增强对比度 |
+| `setMaterial(material)` | 切换全局材质，可选 `'solid'`（默认）、`'glass'`（毛玻璃）或 `'liquid-glass'`（液态玻璃） |
 | `setShape(shape, { force })` | 切换外观：`'tile'`（拼贴，默认）、`'round'`（圆融）或 `'flow'`（流韵），等同于在 `<html>` 上写 `data-shape`。设备不适合流韵时自动改用圆融（`force: true` 可强制），返回实际使用的外观 |
 | `flowCapable()` | 设备是否适合流韵：没有打开“减弱动态效果”、没有开省流量、CPU 不少于 6 核、内存不少于 4GB |
 | `haptic(kind)` | 触感反馈，五档：`'selection'`、`'light'`、`'medium'`、`'success'`、`'warning'`。Android 浏览器使用 Vibration API；iOS Safari 18+ 借用系统开关控件的触感（只有一种强度）；桌面浏览器无效果。返回是否触发，不支持时静默降级。须在用户操作的回调中调用 |

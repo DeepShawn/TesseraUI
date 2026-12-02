@@ -43,7 +43,7 @@ TesseraUI 提供三种外观，共用全部组件代码，每次更新同时生�
 - **物理化动效**：位移与缩放统一使用弹簧动画，可随时中断并继承手势速度；纯 CSS 场景提供由数值模拟生成的 `linear()` 弹簧曲线。
 - **中文输入法适配**：输入组件在拼音组合输入期间不触发搜索、校验与字数统计，回车亦不提交表单。
 - **图标库**：首批 157 个图标（141 个线性、16 个实心），统一 24×24 网格与 1.5px 线宽。
-- **零运行时依赖**：构建与测试仅需 Node.js 18 及以上版本。
+- Web 组件直接使用 CSS 和 ES Modules。可选的 Liquid Glass 材质由 Glisse 提供，启用时按需加载。
 
 ## 平台支持
 
@@ -87,7 +87,7 @@ TesseraUI 提供三种外观，共用全部组件代码，每次更新同时生�
 |---|---|---|
 | `data-theme` | `light`、`dark` | 指定浅色或深色主题 |
 | `data-contrast` | `more` | 启用增强对比度 |
-| `data-material` | `glass` | 启用可选的毛玻璃效果 |
+| `data-material` | `glass`、`liquid-glass` | 启用毛玻璃或 [Glisse Liquid Glass](platforms/web/README.md#liquid-glass) |
 | `data-shape` | `round`、`flow` | 启用圆融外观（胶囊与大圆角，没有砖缝和分割线）或流韵外观（流体动效与触感，建议通过 `Tessera.setShape('flow')` 打开，会先检测设备性能） |
 | `data-motion` | `reduce` | 减弱动态效果 |
 
@@ -194,7 +194,7 @@ TesseraUI/
 
 ## 开发
 
-环境要求：Node.js 18 或以上版本。
+环境要求：Node.js 18 或以上版本。首次构建前运行 `npm ci`。
 
 | 命令 | 说明 |
 |---|---|
