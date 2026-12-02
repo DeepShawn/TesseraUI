@@ -106,6 +106,7 @@ export const Menu = /* @__PURE__ */ forwardRef<MenuProps, HTMLDivElement>("LgMen
   useEffect(() => {
     if (!mounted) return;
     const trigger = triggerRef.current!;
+    const anchor = trigger.parentElement!;
     const card = cardRef.current!;
     const surface = surfaceRef.current!;
     const glyph = glyphRef.current!;
@@ -117,22 +118,44 @@ export const Menu = /* @__PURE__ */ forwardRef<MenuProps, HTMLDivElement>("LgMen
     // as a capsule that squares up into the card last; its icon goes with it
     // for a moment, and the items are laid out inside, clipped to it and
     // coming into focus. Closing runs it back.
-    const from = { width: trigger.offsetWidth, height: trigger.offsetHeight };
-    const to = { width: card.offsetWidth, height: card.offsetHeight };
+    const from = { width: 0, height: 0 };
+    const to = { width: 0, height: 0 };
     const radius = parseFloat(getComputedStyle(card).borderTopLeftRadius);
     // Held by the trigger's start or end as the text runs: its left edge or its right.
-    const trailing = (card.dataset.align !== "start") !== (getComputedStyle(card).direction === "rtl");
-    card.dataset.held = trailing ? "end" : "start";
-    // With no room to fall it rises instead: the same motion turned over, from the trigger's foot.
-    const up = !ahead && rises(trigger, to.height);
-    card.dataset.side = up ? "top" : "bottom";
-    const side = (trailing ? 1 : -1) * (up ? -1 : 1);
-    const drop = Math.min(1.85 * from.height, 0.3 * Math.max(0, to.height - from.height));
+    let trailing = true;
+    let up = false;
+    let shift = 0;
+    const place = () => {
+      from.width = Math.max(1, trigger.offsetWidth);
+      from.height = Math.max(1, trigger.offsetHeight);
+      to.width = card.offsetWidth;
+      to.height = card.offsetHeight;
+      trailing = (card.dataset.align !== "start") !== (getComputedStyle(card).direction === "rtl");
+      if (!ahead) {
+        const { left, right } = anchor.getBoundingClientRect();
+        const min = 8;
+        const max = Math.max(min, (document.documentElement.clientWidth || innerWidth) - min - to.width);
+        const fits = (x: number) => x >= min && x <= max;
+        const start = left;
+        const end = right - to.width;
+        if (!fits(trailing ? end : start) && fits(trailing ? start : end)) trailing = !trailing;
+        const x = trailing ? end : start;
+        shift = Math.min(max, Math.max(min, x)) - x;
+        card.style.translate = `${shift}px 0`;
+        // With no room to fall it rises from the trigger's foot.
+        up = rises(trigger, to.height);
+      }
+      card.dataset.held = trailing ? "end" : "start";
+      card.dataset.side = up ? "top" : "bottom";
+      glyph.style.width = `${from.width}px`;
+      glyph.style.height = `${from.height}px`;
+    };
+    place();
     content.style.transformOrigin = "0 0";
-    glyph.style.width = `${from.width}px`;
-    glyph.style.height = `${from.height}px`;
     let leaving = false;
     const shape = createSpring(0, 600, 46, (value) => {
+      const side = (trailing ? 1 : -1) * (up ? -1 : 1);
+      const drop = Math.min(1.85 * from.height, 0.3 * Math.max(0, to.height - from.height));
       const t = clamp(value);
       const settled = t === 1;
       // Drawn in to two thirds before it grows.
@@ -143,9 +166,10 @@ export const Menu = /* @__PURE__ */ forwardRef<MenuProps, HTMLDivElement>("LgMen
       // Taller than it's wide while it falls, as far as the card's foot allows.
       const tall = Math.min(width * (1 + 0.45 * clamp(t / 0.18) * clamp((0.9 - t) / 0.4)), to.height - fall);
       const height = Math.max(from.height * (1 - 0.2 * dip) + (to.height - from.height) * grown, tall);
-      const left = trailing
+      const edge = trailing
         ? to.width - width - 0.41 * from.width * curve(INSET, t)
         : 0.41 * from.width * curve(INSET, t);
+      const left = edge - shift * (1 - grown);
       const top = up ? to.height - fall - height : fall;
       const lean = side * curve(TILT, t);
       // A capsule, whose corners tighten to the card's only as it lands; and
@@ -228,6 +252,11 @@ export const Menu = /* @__PURE__ */ forwardRef<MenuProps, HTMLDivElement>("LgMen
     }
     morphRef.current = morph;
     morph.set(1);
+    const resize = () => { place(); shape.paint(); };
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(card);
+    sizes.observe(trigger);
+    window.addEventListener("resize", resize);
     card.querySelector<HTMLButtonElement>(".lg-menu-item:not(:disabled)")?.focus({ preventScroll: true });
 
     const close = (restoreFocus = true) => {
@@ -252,6 +281,8 @@ export const Menu = /* @__PURE__ */ forwardRef<MenuProps, HTMLDivElement>("LgMen
     return () => {
       shape.stop();
       unlisten();
+      sizes.disconnect();
+      window.removeEventListener("resize", resize);
       morphRef.current = null;
       trigger.style.opacity = "";
       document.removeEventListener("pointerdown", outside, true);

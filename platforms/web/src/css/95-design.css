@@ -32,6 +32,9 @@
               inset 0 0 0 .5px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .16);
   transform: translateX(calc(var(--_travel) * var(--_pos))) scale(1.4);
 }
+:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch.is-dragging::before {
+  transition: width var(--ts-spring-snappy-duration) var(--ts-spring-snappy);
+}
 /* LiquidUI 的开关开启是系统绿；结合版沿用 Tessera 的孔雀釉 */
 :root[data-design="liquid"] .ts-switch:checked,
 :root[data-design="liquid"] .ts-switch.is-dragging[data-preview="on"] { background-color: var(--ts-success-solid); }
@@ -41,7 +44,7 @@
 /* ---------- 分段控制：白色胶囊指示器，拖动时抬起成玻璃 ---------- */
 :root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented-indicator {
   background-image: none;
-  transition: transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy),
+  transition: border-radius var(--ts-duration-normal) var(--ts-ease-standard),
               background-color var(--ts-duration-fast) var(--ts-ease-standard),
               box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }

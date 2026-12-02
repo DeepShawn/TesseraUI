@@ -13,11 +13,13 @@ declare module "@tessera/tessera.js" {
   export type Material = "solid" | "glass" | "liquid-glass";
   const Tessera: {
     init(root?: Element | Document): void;
-    setDesign(design: Design, options?: { force?: boolean; preset?: boolean }): { design: Design; shape: Shape; material: Material };
+    setDesign(design: Design, options?: { force?: boolean; preset?: boolean; material?: Material }): { design: Design; shape: Shape; material: Material };
     setShape(shape: Shape, options?: { force?: boolean }): Shape;
     setMaterial(material: Material): void;
     setTheme(theme: "system" | "light" | "dark"): void;
     setContrast(more: boolean): void;
+    openDialog(dialog: HTMLDialogElement): void;
+    closeDialog(dialog: HTMLDialogElement): Promise<void>;
     toast(message: string, options?: { type?: "success" | "error" | "warning" | "info" }): void;
     confirm(options: { title: string; message?: string; confirmText?: string; cancelText?: string; danger?: boolean }): Promise<boolean>;
     flowCapable(): boolean;

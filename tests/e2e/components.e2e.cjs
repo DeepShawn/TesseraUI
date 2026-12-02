@@ -608,6 +608,15 @@ async function check(name, fn) {
 
   if (SHAPE === 'flow') {
     await check('流韵：持续掉帧时自动退回圆融', async () => {
+      await p.bringToFront();
+      const applied = await p.evaluate(async () => {
+        const T = (await import('/platforms/web/dist/tessera.js')).default;
+        return new Promise((resolve) => {
+          document.addEventListener('tessera:shape', (event) => resolve(event.detail), { once: true });
+          T.setShape('flow', { force: true });
+        });
+      });
+      assert.equal(applied, 'flow');
       const got = p.evaluate(() => new Promise((res) => document.addEventListener('tessera:flow-degraded', (e) => res(e.detail.reason), { once: true })));
       // 持续占住主线程，帧率降到 15 左右
       await p.evaluate(() => { window.__busy = setInterval(() => { const t = performance.now(); while (performance.now() - t < 60); }, 64); });
@@ -615,6 +624,7 @@ async function check(name, fn) {
       await p.evaluate(() => clearInterval(window.__busy));
       assert.equal(reason, 'fps');
       assert.equal(await p.evaluate(() => document.documentElement.dataset.shape), 'round');
+      assert.equal(await p.locator('#shape input:checked').inputValue(), 'round');
       // 恢复流韵，继续后面的测试
       await p.evaluate(async () => { const T = (await import('/platforms/web/dist/tessera.js')).default; T.setShape('flow', { force: true }); });
       await p.waitForTimeout(400);
@@ -782,28 +792,61 @@ async function check(name, fn) {
       const r = document.documentElement;
       return { design: r.dataset.design, shape: r.dataset.shape, material: r.dataset.material, accent: getComputedStyle(r).getPropertyValue('--ts-accent-solid').trim() };
     });
-    await check('LiquidUI 风格：一并换成圆融外观与液态玻璃，配色改为 LiquidUI', async () => {
+    await check('LiquidUI 风格切换到圆融，沿用设置的材质', async () => {
       await ip.goto(`${BASE}/demo/?design=liquid&force`);
-      await ip.locator('header.ts-navbar > .ts-liquid-pane').waitFor({ state: 'attached', timeout: 8000 });
-      assert.deepEqual(await rootState(), { design: 'liquid', shape: 'round', material: 'liquid-glass', accent: '#0066CC' });
+      await ip.waitForFunction(() => document.documentElement.dataset.design === 'liquid');
+      assert.deepEqual(await rootState(), { design: 'liquid', shape: 'round', material: 'glass', accent: '#0066CC' });
+      assert.equal(await panes.count(), 0);
       assert.match(await ip.evaluate(() => getComputedStyle(document.body).fontFamily), /-apple-system/);
     });
-    await check('结合版：保留 Tessera 配色与衬线标题，外观为流韵，材质为液态玻璃', async () => {
+    await check('结合版切换到流韵，保留 Tessera 配色和用户材质', async () => {
       await ip.locator('#design label', { hasText: '结合版' }).click();
       await ip.waitForFunction(() => document.documentElement.dataset.design === 'fusion');
-      assert.deepEqual(await rootState(), { design: 'fusion', shape: 'flow', material: 'liquid-glass', accent: '#0F6B63' });
+      assert.deepEqual(await rootState(), { design: 'fusion', shape: 'flow', material: 'glass', accent: '#0F6B63' });
       assert.match(await ip.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lg-fill')), /#0F6B63/i);
     });
-    await check('切回 TesseraUI 风格：恢复拼贴与实色', async () => {
+    await check('切回 TesseraUI 风格，拼贴选中块跟随已选外观', async () => {
       await ip.locator('#design label', { hasText: 'TesseraUI' }).click();
       await ip.waitForFunction(() => !document.documentElement.dataset.design);
-      assert.deepEqual(await rootState(), { design: undefined, shape: undefined, material: undefined, accent: '#0F6B63' });
+      assert.deepEqual(await rootState(), { design: undefined, shape: undefined, material: 'glass', accent: '#0F6B63' });
+      await ip.waitForFunction(() => {
+        const shape = document.querySelector('#shape');
+        const selected = shape.querySelector('input:checked').closest('label').getBoundingClientRect();
+        const indicator = shape.querySelector('.ts-segmented-indicator').getBoundingClientRect();
+        return Math.abs(indicator.left - selected.left) < 1 && Math.abs(indicator.width - selected.width) < 1;
+      });
     });
-    await check('LiquidUI 组件展示页：原版 React 组件正常渲染，结合版改用 Tessera 色', async () => {
+    await check('LiquidUI 组件展示页渲染 Vue 控件，结合版改用 Tessera 色', async () => {
       await ip.goto(`${BASE}/demo/liquid.html?design=fusion&force`);
       await ip.locator('.lg-switch').first().waitFor({ timeout: 8000 });
       // 按钮颜色有过渡，等它落定
       await ip.waitForFunction(() => getComputedStyle(document.querySelector('.lg-button[data-variant="filled"]')).backgroundColor === 'rgb(15, 107, 99)', null, { timeout: 4000 });
+    });
+    await check('LiquidUI 分段指示器拖动后落在选中项，窄屏菜单保持在视口内', async () => {
+      await ip.setViewportSize({ width: 320, height: 720 });
+      const range = ip.getByRole('radiogroup', { name: '范围' });
+      await range.scrollIntoViewIfNeeded();
+      const from = await range.getByRole('radio', { name: '周', exact: true }).boundingBox();
+      const to = await range.getByRole('radio', { name: '月', exact: true }).boundingBox();
+      await ip.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+      await ip.mouse.down();
+      await ip.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+      await ip.mouse.up();
+      await ip.waitForFunction(() => {
+        const selected = document.querySelector('.lg-segmented [role="radio"][aria-checked="true"]');
+        const lens = document.querySelector('.lg-segmented .lg-tab-lens');
+        const a = selected.getBoundingClientRect(), b = lens.getBoundingClientRect();
+        return selected.textContent === '月' && Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < 1;
+      }, null, { timeout: 4000 });
+      const trigger = ip.getByRole('button', { name: '更多', exact: true });
+      await trigger.press('Enter');
+      const menu = ip.getByRole('menu', { name: '更多' });
+      await menu.waitFor({ timeout: 4000 });
+      const box = await menu.boundingBox();
+      assert.ok(box.x >= 7 && box.x + box.width <= 313, JSON.stringify(box));
+      await ip.keyboard.press('Escape');
+      await menu.waitFor({ state: 'hidden', timeout: 4000 });
+      assert.ok(await ip.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     });
   }
   await ip.close();

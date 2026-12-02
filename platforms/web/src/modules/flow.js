@@ -59,8 +59,8 @@ const MIN_FPS = 45;
 function degrade(reason) {
   stopMonitor();
   document.documentElement.dataset.shape = 'round';
-  window.dispatchEvent(new Event('resize'));
   document.dispatchEvent(new CustomEvent('tessera:shape', { detail: 'round' }));
+  window.dispatchEvent(new Event('resize'));
   document.dispatchEvent(new CustomEvent('tessera:flow-degraded', { detail: { reason } }));
 }
 

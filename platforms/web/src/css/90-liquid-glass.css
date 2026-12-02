@@ -34,7 +34,7 @@
 
 }
 
-/* 结合版：页面上的 LiquidUI React 组件（dist/liquid-ui.js）也用 Tessera 的矿物色、文字色与焦点环。
+/* 结合版：页面上的 LiquidUI Vue 组件（dist/liquid-ui.js）也用 Tessera 的矿物色、文字色与焦点环。
    LiquidUI 风格不改这些变量，保持 LiquidUI 原样。
    写在 @layer 之外：LiquidUI 的样式在运行时插入且不分层，层内规则会输给它。 */
 :root[data-design="fusion"] {

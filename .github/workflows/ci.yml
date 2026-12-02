@@ -36,6 +36,9 @@ jobs:
       - name: 启动静态服务器
         run: python3 -m http.server 5173 &
       - run: npm run test:e2e
+      - name: 展示应用交互检查
+        if: always()
+        run: npm run test:app-ui
       - name: 端到端测试（圆融外观）
         if: always()
         run: npm run test:e2e

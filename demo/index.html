@@ -593,6 +593,7 @@
 import T, { Spring } from '../platforms/web/dist/tessera.js';
 import { tokens } from '../platforms/web/dist/tokens.mjs';
 import { icons, categories } from '../platforms/web/dist/icons.mjs';
+import { readMaterial, saveMaterial } from './preview-material.js';
 
 // 首屏马赛克：按对角线依次“落砖”
 {
@@ -693,7 +694,6 @@ document.getElementById('contrast').addEventListener('change', (e) => { T.setCon
 const params = new URLSearchParams(location.search);
 const settings = document.getElementById('settings');
 const material = document.getElementById('material');
-const materialKey = 'tessera-preview-material';
 const showSettings = () => T.openDialog(settings);
 document.getElementById('open-settings').addEventListener('click', showSettings);
 document.getElementById('close-settings').addEventListener('click', () => T.closeDialog(settings));
@@ -710,13 +710,10 @@ function applyMaterial() {
   T.setMaterial(material.value);
 }
 material.addEventListener('change', () => {
-  try { localStorage.setItem(materialKey, material.value); } catch { /* 无法保存时仍可切换 */ }
+  saveMaterial(material.value);
   applyMaterial();
 });
-let savedMaterial;
-try { savedMaterial = localStorage.getItem(materialKey); } catch { /* 存储不可用时使用默认值 */ }
-if (['solid', 'glass', 'liquid-glass'].includes(savedMaterial)) material.value = savedMaterial;
-else material.value = params.get('material') === 'glass' ? 'glass' : 'solid';
+material.value = readMaterial() ?? (params.get('material') === 'glass' ? 'glass' : 'solid');
 if (material.value !== 'solid') applyMaterial();
 if (location.hash === '#settings' || params.get('material') === 'liquid-glass') showSettings();
 // 外观：拼贴 / 圆融；地址栏 ?shape=round 直接打开圆融
@@ -726,19 +723,15 @@ const force = params.has('force');
 shapeEl.addEventListener('change', (e) => {
   const applied = T.setShape(e.target.value, { force });
   if (applied !== e.target.value) {
-    shapeEl.querySelector(`[value="${applied}"]`).checked = true;
     T.toast('当前设备不适合流韵的持续动效，已改用圆融外观');
   }
 });
+document.addEventListener('tessera:shape', (event) => { shapeEl.querySelector(`[value="${event.detail}"]`).checked = true; });
 { const want = params.get('shape'); if (want === 'round' || want === 'flow') shapeEl.querySelector(`[value="${want}"]`).click(); }
-// 风格：TesseraUI / LiquidUI / 结合版。切换时一并套用该风格的外观与材质；地址栏 ?design=liquid 直接打开
+// 切换风格时套用其外观，材质取自设置。
 const designEl = document.getElementById('design');
 designEl.addEventListener('change', (e) => {
-  const { shape, material: mat } = T.setDesign(e.target.value, { force });
-  shapeEl.querySelector(`[value="${shape}"]`).checked = true;
-  material.value = mat;
-  if (mat === 'liquid-glass') { liquidPreview ??= liquidDemo.content.firstElementChild.cloneNode(true); liquidDemo.after(liquidPreview); }
-  else { liquidPreview?.remove(); liquidPreview = null; }
+  T.setDesign(e.target.value, { force, material: material.value });
   setTimeout(refreshSwatches, 30);
 });
 { const want = params.get('design'); if (want === 'liquid' || want === 'fusion') designEl.querySelector(`[value="${want}"]`).click(); }

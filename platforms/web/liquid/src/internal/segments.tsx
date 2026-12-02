@@ -140,18 +140,22 @@ function attach(
   const measure = () => {
     const style = getComputedStyle(bar);
     padding = parseFloat(style.paddingLeft) || 0;
-    slot = (bar.clientWidth - padding - (parseFloat(style.paddingRight) || 0)) / tabs.length;
+    const across = bar.clientWidth - padding - (parseFloat(style.paddingRight) || 0);
+    if (!tabs.length || across <= 0) return false;
+    slot = across / tabs.length;
+    bar.style.setProperty("--lg-tab-slot", `${slot}px`);
     inset = parseFloat(style.getPropertyValue("--lg-thumb-inset")) || 0;
     width = slot - 2 * inset;
     height = lens.offsetHeight;
     growX = parseFloat(style.getPropertyValue("--lg-lens-grow-x")) || 0;
     growY = parseFloat(style.getPropertyValue("--lg-lens-grow-y")) || 0;
+    return true;
   };
 
   const paint = () => {
     const { x, lift } = state;
-    const sx = 1 + (growX / width) * lift;
-    const sy = 1 + (growY / height) * lift;
+    const sx = 1 + (width > 0 ? (growX / width) * lift : 0);
+    const sy = 1 + (height > 0 ? (growY / height) * lift : 0);
     const transform = `translateX(${x}px) scale(${sx}, ${sy})`;
     lens.style.transform = tint.style.transform = transform;
     if (thumb) thumb.style.transform = transform;
@@ -233,11 +237,12 @@ function attach(
   let suppressClick = false;
 
   const fit = () => {
-    measure();
+    if (!measure()) return false;
     // On a light page the lifted lens bends the bar behind it and takes a
     // brighter rim (data-light). Read on each hold: the page's theme can change.
     bar.toggleAttribute("data-light", parseFloat(getComputedStyle(lens).getPropertyValue("--lg-lens-shine")) < 0);
     backdrop?.refit();
+    return true;
   };
 
   const onPointerdown = (event: PointerEvent) => {
@@ -246,7 +251,7 @@ function attach(
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     cancelAnimationFrame(settleFrame);
     settleFrame = 0;
-    fit();
+    if (!fit()) return;
     const box = bar.getBoundingClientRect();
     gesture = {
       id: event.pointerId,
@@ -351,8 +356,9 @@ function attach(
     if (document.hidden) reset();
   };
   const observer = new ResizeObserver(() => {
-    measure();
-    if (!gesture) settle(true);
+    if (!measure()) return;
+    if (gesture) reset();
+    else settle(true);
   });
 
   measure();
@@ -394,6 +400,7 @@ function attach(
       refraction.destroy();
       backdrop?.destroy();
       observer.disconnect();
+      bar.style.removeProperty("--lg-tab-slot");
       for (const key of ["ready", "hidden", "lifted", "refracting", "lensing", "away", "light", "under"]) delete bar.dataset[key];
       bar.removeEventListener("pointerdown", onPointerdown);
       window.removeEventListener("pointermove", onPointermove);

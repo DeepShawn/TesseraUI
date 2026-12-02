@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-design="liquid">
+<html lang="zh-CN" data-design="liquid" data-glisse-refraction="off">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,14 +14,15 @@
   main { position: relative; max-width: 1100px; margin: 0 auto; padding: 32px 24px 96px; }
   .intro { max-width: 680px; color: var(--ts-text-secondary); margin: 0 0 24px; }
   /* 彩色底图：玻璃需要背后有内容才能看出折射 */
-  .ld-stage { padding: 24px; border-radius: 28px;
+  .ld-stage { position: relative; padding: 24px; border-radius: 28px; }
+  .ld-backdrop { position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background:
       radial-gradient(circle at 12% 30%, var(--ts-pigment-cinnabar) 0 9%, transparent 9.5%),
       radial-gradient(circle at 46% 80%, var(--ts-pigment-ochre) 0 12%, transparent 12.5%),
       radial-gradient(circle at 78% 26%, var(--ts-pigment-lapis) 0 13%, transparent 13.5%),
       radial-gradient(circle at 94% 82%, var(--ts-pigment-olive) 0 10%, transparent 10.5%),
       linear-gradient(135deg, var(--ts-accent-subtle), var(--ts-bg-surface)); }
-  #liquid-app { display: grid; gap: 28px; }
+  #liquid-app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .ld-section h2 { margin: 0 0 12px; }
   .ld-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
   .ld-check { display: inline-flex; gap: 8px; align-items: center; }
@@ -32,7 +33,7 @@
 </head>
 <body>
 <header class="ts-navbar">
-  <div class="brand">LiquidUI <a href="index.html">返回 TesseraUI</a></div>
+  <div class="brand">LiquidUI <a href="index.html">返回 TesseraUI</a><a href="index.html#settings">材质设置</a></div>
   <div class="controls">
     <div class="ts-segmented ts-sm" role="radiogroup" aria-label="风格" id="design">
       <label><input type="radio" name="design" value="liquid" checked><span>LiquidUI</span></label>
@@ -51,13 +52,16 @@
 </main>
 <script type="module">
   import T from '../platforms/web/dist/tessera.js';
+  import { readMaterial } from './preview-material.js';
+  const material = readMaterial() ?? 'solid';
+  document.documentElement.dataset.material = material;
+  if (material === 'liquid-glass') delete document.documentElement.dataset.glisseRefraction;
   T.init();
   const params = new URLSearchParams(location.search);
   const designEl = document.getElementById('design');
-  designEl.addEventListener('change', (e) => T.setDesign(e.target.value, { force: params.has('force') }));
+  designEl.addEventListener('change', (e) => T.setDesign(e.target.value, { force: params.has('force'), material }));
   document.getElementById('theme').addEventListener('change', (e) => T.setTheme(e.target.value));
   if (params.get('design') === 'fusion') designEl.querySelector('[value="fusion"]').click();
-  else T.setDesign('liquid', { force: params.has('force') });
 </script>
 <script type="module" src="liquid-demo.js"></script>
 </body>

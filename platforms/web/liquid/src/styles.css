@@ -526,6 +526,15 @@
   -webkit-user-select: none;
 }
 
+/* Give all three label rows and the lens the same slot width. A flex or
+   grid parent can shrink the bar, or a consumer can give it a custom width. */
+:is(.lg-tab-bar, .lg-segmented) {
+  box-sizing: border-box;
+  width: calc(var(--lg-tabs) * var(--lg-tab-width) + 2 * var(--lg-tab-inset));
+  max-width: 100%;
+  min-width: 0;
+}
+
 .lg-tab-bar-glass {
   position: absolute;
   inset: 0;
@@ -611,7 +620,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--lg-tab-width);
+  width: var(--lg-tab-slot, var(--lg-tab-width));
   height: var(--lg-tab-height);
   font: inherit;
   font-size: 14px;
@@ -655,6 +664,10 @@
    centre its line box instead. */
 .lg-tab-text {
   display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }
 
@@ -700,11 +713,11 @@
   position: absolute;
   top: calc(var(--lg-tab-inset) + var(--lg-thumb-inset));
   left: calc(var(--lg-tab-inset) + var(--lg-thumb-inset));
-  width: calc(var(--lg-tab-width) - 2 * var(--lg-thumb-inset));
+  width: max(0px, calc(var(--lg-tab-slot, var(--lg-tab-width)) - 2 * var(--lg-thumb-inset)));
   height: calc(var(--lg-tab-height) - 2 * var(--lg-thumb-inset));
   border-radius: calc(var(--lg-tab-height) / 2 - var(--lg-thumb-inset));
   pointer-events: none;
-  transform: translateX(calc(var(--lg-tab-width) * var(--lg-index, 0)));
+  transform: translateX(calc(var(--lg-tab-slot, var(--lg-tab-width)) * var(--lg-index, 0)));
   transition: opacity 140ms ease;
   will-change: transform;
 }
@@ -720,7 +733,7 @@
   display: flex;
   height: var(--lg-tab-height);
   margin: calc(var(--lg-thumb-inset) * -1) 0 0 calc(var(--lg-thumb-inset) * -1);
-  transform: translateX(calc(var(--lg-tab-width) * var(--lg-index, 0) * -1));
+  transform: translateX(calc(var(--lg-tab-slot, var(--lg-tab-width)) * var(--lg-index, 0) * -1));
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -1388,7 +1401,7 @@
   right: 0;
   z-index: 10;
   box-sizing: border-box;
-  width: 200px;
+  width: min(200px, calc(100vw - 16px));
   border-radius: 20px;
   color: var(--lg-foreground);
   font-size: 14px;

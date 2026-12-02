@@ -121,7 +121,20 @@ export function hydrateIcons(root = document) {
 // ------------------------------------------------------------------
 // 选中指示器：前沿用 snappy，后沿用 smooth；移动时自然拉长，到位后收拢
 // ------------------------------------------------------------------
-function edgeIndicator(container, indicator, getRect, { stretchWithScale = false } = {}) {
+const indicatorUpdates = new WeakMap();
+
+function watchIndicator(root, items, update) {
+  indicatorUpdates.set(root, update);
+  const resize = new ResizeObserver(update);
+  resize.observe(root);
+  for (const item of items) resize.observe(item);
+}
+
+function alignIndicators(root) {
+  for (const el of root.querySelectorAll('.ts-segmented, .ts-tabs')) indicatorUpdates.get(el)?.();
+}
+
+function edgeIndicator(indicator, getRect, { stretchWithScale = false } = {}) {
   let left = null, right = null;
   const render = () => {
     const l = left.value, r = right.value;
@@ -136,10 +149,15 @@ function edgeIndicator(container, indicator, getRect, { stretchWithScale = false
   };
   const moveTo = (el, animate = true) => {
     const { l, r } = getRect(el);
-    if (!left || !animate) {
+    if (!left) {
       left = new Spring(l, 'smooth', render);
       right = new Spring(r, 'smooth', render);
       render();
+      return;
+    }
+    if (!animate) {
+      if (left.value !== l || left.target !== l) left.set(l);
+      if (right.value !== r || right.target !== r) right.set(r);
       return;
     }
     const goingRight = l > left.target;
@@ -150,11 +168,7 @@ function edgeIndicator(container, indicator, getRect, { stretchWithScale = false
   moveTo.drag = (l, r) => { left.set(l); right.set(r); };
   // 追手指：从未选中的块起手时，选中砖先用 snappy 追到手指下面
   moveTo.chase = (l, r) => { left.to(l, { preset: 'snappy' }); right.to(r, { preset: 'snappy' }); };
-  moveTo.current = () => ({ l: left.value, r: right.value });
-  new ResizeObserver(() => {
-    const cur = container.querySelector('[aria-selected="true"], input:checked');
-    if (cur) moveTo(cur.closest('label') ?? cur, false);
-  }).observe(container);
+  moveTo.current = () => left ? { l: left.value, r: right.value } : null;
   return moveTo;
 }
 
@@ -169,7 +183,7 @@ export function segmented(root) {
   tiles.innerHTML = '<i></i>'.repeat(root.querySelectorAll('label').length);
   root.prepend(tiles, indicator);
   // offsetLeft 和绝对定位的 left 都以容器的内边距边为基准
-  const moveTo = edgeIndicator(root, indicator, (label) => ({ l: label.offsetLeft, r: label.offsetLeft + label.offsetWidth }));
+  const moveTo = edgeIndicator(indicator, (label) => ({ l: label.offsetLeft, r: label.offsetLeft + label.offsetWidth }));
   const labels = [...root.querySelectorAll('label')];
   const sync = (animate) => {
     const cur = root.querySelector('input:checked');
@@ -189,10 +203,14 @@ export function segmented(root) {
   // 松手落到最近的一块；甩得够快就朝甩的方向走一块
   const vt = new VelocityTracker();
   let drag = null, suppressClick = false;
+  watchIndicator(root, labels, () => { if (!drag?.moved) sync(false); });
   root.addEventListener('pointerdown', (e) => {
     const label = e.target.closest('label');
-    if (!label || e.button !== 0 || root.querySelector('input:disabled')) return;
-    const { l, r } = moveTo.current();
+    if (!labels.includes(label) || drag || e.button !== 0 || label.querySelector('input:disabled')) return;
+    suppressClick = false;
+    const current = moveTo.current();
+    if (!current) return;
+    const { l, r } = current;
     const onSelected = !!label.querySelector('input:checked');
     const w = label.offsetWidth;
     const rootX = root.getBoundingClientRect().left;
@@ -218,31 +236,41 @@ export function segmented(root) {
     if (drag.onSelected) moveTo.drag(l, l + drag.w);
     else moveTo.chase(l, l + drag.w);
   });
-  const end = () => {
-    if (!drag) return;
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id || (e.type === 'lostpointercapture' && e.target !== root)) return;
     const d = drag;
     drag = null;
     if (!d.moved) return;
     root.classList.remove('is-dragging');
+    if (e.type !== 'pointerup') { sync(true); return; }
     suppressClick = true;
     // 追手指模式下砖可能还没追上，按手指的位置算落点
     const { l, r } = moveTo.current();
     const center = d.onSelected ? (l + r) / 2 : d.lastL + d.w / 2;
-    let i = labels.reduce((best, lb, k) => {
-      const c = lb.offsetLeft + lb.offsetWidth / 2;
-      return Math.abs(c - center) < Math.abs(labels[best].offsetLeft + labels[best].offsetWidth / 2 - center) ? k : best;
+    const enabled = labels.filter((lb) => lb.querySelector('input:enabled'));
+    if (!enabled.length) { sync(true); return; }
+    const distance = (lb) => Math.abs(lb.offsetLeft + lb.offsetWidth / 2 - center);
+    let i = enabled.reduce((best, lb, k) => {
+      return distance(lb) < distance(enabled[best]) ? k : best;
     }, 0);
     const v = vt.get();
-    const from = labels.findIndex((lb) => lb.querySelector('input:checked'));
-    if (Math.abs(v) > M.gesture.flingVelocity && i === from) i = Math.max(0, Math.min(labels.length - 1, i + Math.sign(v)));
-    const input = labels[i].querySelector('input');
+    const from = enabled.findIndex((lb) => lb.querySelector('input:checked'));
+    if (Math.abs(v) > M.gesture.flingVelocity && i === from) i = Math.max(0, Math.min(enabled.length - 1, i + Math.sign(v)));
+    const input = enabled[i].querySelector('input');
     if (input.checked) sync(true);
-    else { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }
+    else {
+      input.checked = true;
+      input.focus({ preventScroll: true });
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   };
   root.addEventListener('pointerup', end);
   root.addEventListener('pointercancel', end);
+  root.addEventListener('lostpointercapture', end);
+  root.addEventListener('pointerleave', (e) => { if (!drag?.moved) end(e); });
   // 拖完松手时浏览器还会补一个 click，挡掉它，免得又选回起点那块
-  root.addEventListener('click', (e) => { if (suppressClick) { e.preventDefault(); suppressClick = false; } }, true);
+  root.addEventListener('click', (e) => { if (suppressClick && e.detail) { e.preventDefault(); suppressClick = false; } }, true);
 }
 
 // ------------------------------------------------------------------
@@ -253,12 +281,9 @@ export function switchControl(input) {
   input._tsSwitch = true;
   const vt = new VelocityTracker();
   let drag = null, suppressClick = false;
-  const px = (name) => parseFloat(getComputedStyle(input).getPropertyValue(name)) || 0;
-  // 滑块可走的距离：轨道宽 − 两侧内边距 − 滑块宽 − 拉宽量
-  const travel = () => input.clientWidth - px('--_pad') * 2 - px('--_thumb') - 6;
-
   input.addEventListener('pointerdown', (e) => {
-    if (input.disabled || e.button !== 0) return;
+    if (input.disabled || drag || e.button !== 0) return;
+    suppressClick = false;
     drag = { x: e.clientX, pos: input.checked ? 1 : 0, moved: false, id: e.pointerId };
     vt.points = [];
   });
@@ -270,17 +295,22 @@ export function switchControl(input) {
       drag.moved = true;
       input.setPointerCapture(e.pointerId);
       input.classList.add('is-dragging');
+      // 轨道的 CSS 尺寸决定实际行程，包括不同风格下的滑块宽度。
+      const style = getComputedStyle(input);
+      const px = (name) => parseFloat(style.getPropertyValue(name)) || 0;
+      const thumb = px('--_thumb-w') || px('--_thumb');
+      drag.travel = Math.max(1, input.clientWidth - 2 * px('--_pad') - thumb - px('--_stretch'));
     }
     vt.add(e.clientX);
-    let pos = drag.pos + dx / travel();
+    let pos = drag.pos + dx / drag.travel;
     // 拖出两端有橡皮筋阻力
     if (pos < 0) pos = rubberBand(pos, 0.15);
     if (pos > 1) pos = 1 + rubberBand(pos - 1, 0.15);
     input.style.setProperty('--_pos', pos);
     input.dataset.preview = pos > 0.5 ? 'on' : 'off';
   });
-  const end = () => {
-    if (!drag) return;
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
     if (!d.moved) return;
@@ -291,6 +321,7 @@ export function switchControl(input) {
     input.classList.remove('is-dragging');
     input.style.removeProperty('--_pos');
     delete input.dataset.preview;
+    if (e.type !== 'pointerup') return;
     suppressClick = true;
     if (next !== input.checked) {
       input.checked = next;
@@ -300,8 +331,10 @@ export function switchControl(input) {
   };
   input.addEventListener('pointerup', end);
   input.addEventListener('pointercancel', end);
+  input.addEventListener('lostpointercapture', end);
+  input.addEventListener('pointerleave', (e) => { if (!drag?.moved) end(e); });
   // 拖完松手后浏览器补发的 click 会再切换一次，这里挡掉
-  input.addEventListener('click', (e) => { if (suppressClick) { e.preventDefault(); suppressClick = false; } });
+  input.addEventListener('click', (e) => { if (suppressClick && e.detail) { e.preventDefault(); suppressClick = false; } });
 }
 
 export function tabs(root, { onChange } = {}) {
@@ -309,7 +342,11 @@ export function tabs(root, { onChange } = {}) {
   indicator.className = 'ts-tabs-indicator';
   root.append(indicator);
   const list = [...root.querySelectorAll('[role="tab"]')];
-  const moveTo = edgeIndicator(root, indicator, (t) => ({ l: t.offsetLeft, r: t.offsetLeft + t.offsetWidth }), { stretchWithScale: true });
+  const moveTo = edgeIndicator(indicator, (t) => ({ l: t.offsetLeft, r: t.offsetLeft + t.offsetWidth }), { stretchWithScale: true });
+  watchIndicator(root, list, () => {
+    const tab = list.find((item) => item.getAttribute('aria-selected') === 'true');
+    if (tab) moveTo(tab, false);
+  });
   const select = (tab, animate = true) => {
     for (const t of list) { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1; }
     moveTo(tab, animate);
@@ -322,7 +359,8 @@ export function tabs(root, { onChange } = {}) {
     const next = e.key === 'ArrowRight' ? list[(i + 1) % list.length] : e.key === 'ArrowLeft' ? list[(i - 1 + list.length) % list.length] : null;
     if (next) { e.preventDefault(); next.focus(); select(next); }
   });
-  select(list.find((t) => t.getAttribute('aria-selected') === 'true') ?? list[0], false);
+  const first = list.find((t) => t.getAttribute('aria-selected') === 'true') ?? list[0];
+  if (first) select(first, false);
 }
 
 // ------------------------------------------------------------------
@@ -583,11 +621,13 @@ export function guardEnterWhileComposing(root = document) {
 // ------------------------------------------------------------------
 export function initCore(root = document) {
   document.documentElement.classList.add('ts-root');
-  applyDesignDefaults();
+  once(document, 'design-defaults', applyDesignDefaults);
+  once(document, 'indicator-resize', () => window.addEventListener('resize', () => alignIndicators(document)));
   hydrateIcons(root);
   root.querySelectorAll('.ts-segmented').forEach((el) => once(el, 'segmented', segmented));
   root.querySelectorAll('.ts-switch').forEach(switchControl);
   root.querySelectorAll('.ts-tabs').forEach((el) => once(el, 'tabs', () => tabs(el)));
+  alignIndicators(root);
   once(root, 'ime', () => guardEnterWhileComposing(root));
   initLiquidGlass();
 }
@@ -621,27 +661,30 @@ function applyShape(shape, force) {
   if (applied === 'flow' && !force && !flowCapable()) applied = 'round';
   if (applied === 'tile') delete document.documentElement.dataset.shape;
   else document.documentElement.dataset.shape = applied;
-  // 分段控制、标签页的指示器按新的尺寸重新定位
-  window.dispatchEvent(new Event('resize'));
   document.dispatchEvent(new CustomEvent('tessera:shape', { detail: applied }));
+  // 同步选项后，按新的尺寸重新定位指示器。
+  window.dispatchEvent(new Event('resize'));
   return applied;
 }
 /**
  * 风格：'tessera'（默认）、'liquid'（LiquidUI）或 'fusion'（二者结合）。
  * 与 tokens/design.json 一致：切换风格时一并套用该风格的外观与材质，之后仍可用 setShape、setMaterial 单独修改。
- * 返回实际使用的 { design, shape, material }。
+ * 传入 material 可以指定随风格使用的材质。返回实际使用的 { design, shape, material }。
  */
 export const DESIGN_PRESETS = {
   tessera: { shape: 'tile', material: 'solid' },
   liquid: { shape: 'round', material: 'liquid-glass' },
   fusion: { shape: 'flow', material: 'liquid-glass' },
 };
-export function setDesign(design, { force = false, preset = true } = {}) {
-  const applied = design in DESIGN_PRESETS ? design : 'tessera';
+export function setDesign(design, { force = false, preset = true, material: materialOverride } = {}) {
+  const applied = Object.hasOwn(DESIGN_PRESETS, design) ? design : 'tessera';
   const root = document.documentElement;
   let shape = shapeName(root.dataset.shape);
   let material = root.dataset.material || 'solid';
-  if (preset) ({ shape, material } = DESIGN_PRESETS[applied]);
+  if (preset) {
+    ({ shape, material } = DESIGN_PRESETS[applied]);
+    if (['solid', 'glass', 'liquid-glass'].includes(materialOverride)) material = materialOverride;
+  }
   // 先定下实际的外观再返回：过渡动画里的 apply 要等下一帧才执行。
   if (preset && shape === 'flow' && !force && !flowCapable()) shape = 'round';
   const apply = () => {

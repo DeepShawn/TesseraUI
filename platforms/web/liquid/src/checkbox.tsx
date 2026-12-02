@@ -3,7 +3,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
-  type InputHTMLAttributes, bind, useKept } from "./internal/hooks";
+  type InputHTMLAttributes, bind, useFormReset, useKept } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -22,6 +22,7 @@ export const Checkbox = /* @__PURE__ */ forwardRef<CheckboxProps, HTMLInputEleme
   useImperativeHandle(forwardedRef, () => ref.current!);
   const [checked, setChecked] = useControllable(controlled, defaultChecked, onCheckedChange);
   const keep = useKept(ref, controlled, "checked");
+  useFormReset(ref, checked, defaultChecked, setChecked);
 
   useEffect(() => {
     ref.current!.indeterminate = indeterminate;

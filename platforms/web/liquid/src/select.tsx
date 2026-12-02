@@ -1,10 +1,9 @@
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
   useRef,
   type CSSProperties,
-  type SelectHTMLAttributes, bind, useKept } from "./internal/hooks";
+  type SelectHTMLAttributes, bind, useFormReset, useKept } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -39,25 +38,7 @@ export const Select = /* @__PURE__ */ forwardRef<SelectProps, HTMLSelectElement>
   const initial = defaultValue ?? items[0]?.value ?? "";
   const [value, setValue] = useControllable(controlled, initial, onValueChange);
   const keep = useKept(selectRef, controlled);
-
-  // A form's reset puts the browser's select back to its first option without
-  // a word: it's put back to what it started as, and says so.
-  const latest = useRef({ value, initial, setValue });
-  latest.current = { value, initial, setValue };
-  useEffect(() => {
-    const select = selectRef.current!;
-    const form = select.form;
-    if (!form) return;
-    const reset = () =>
-      // Once the form has reset it.
-      setTimeout(() => {
-        const { value, initial, setValue } = latest.current;
-        if (value !== initial) setValue(initial);
-        select.value = initial;
-      });
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, []);
+  useFormReset(selectRef, value, initial, setValue);
 
   return (
     <span ref={bind(rootRef)} class={cx("lg-glass lg-select", className)} style={style} data-disabled={props.disabled ? "" : undefined} data-size={size}>

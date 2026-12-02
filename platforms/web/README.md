@@ -47,7 +47,7 @@ Tessera.setDesign('fusion');  // 结合版：Tessera 的配色与软衬线，流
 Tessera.setDesign('tessera'); // 默认：拼贴外观，实色
 ```
 
-`setDesign()` 会一并套用该风格的外观与材质，并返回实际使用的 `{ design, shape, material }`（设备不适合流韵时改用圆融，可传 `{ force: true }`；传 `{ preset: false }` 只换风格、保留当前外观与材质）。也可以直接写 `<html data-design="liquid">`，`Tessera.init()` 会补上没写的 `data-shape` 与 `data-material`。切换完成后派发 `tessera:design` 事件。
+`setDesign()` 会一并套用该风格的外观与材质，并返回实际使用的 `{ design, shape, material }`。可传 `{ material: 'solid' }` 指定材质，或传 `{ preset: false }` 保留当前外观与材质。设备不适合流韵时改用圆融，可用 `{ force: true }` 强制启用。`<html data-design="liquid">` 可声明风格，首次调用 `Tessera.init()` 时会补上省略的 `data-shape` 与 `data-material`。切换完成后派发 `tessera:design` 事件。
 
 ### LiquidUI 组件
 

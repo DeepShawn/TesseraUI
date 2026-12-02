@@ -39,7 +39,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
  * An area whose own menu opens where it's right-clicked, or pressed and held
  * by a finger: a card of glass as a menu's, grown out of the point.
  */
-export const ContextMenu = forwardRef<ContextMenuProps, HTMLDivElement>("LgContextMenu", { props: ["items", "aria-label"], booleans: ["disabled"], models: {open: "onOpenChange"} }, function ContextMenu({ items, "aria-label": label, disabled = false, onOpenChange, className, children, onContextmenu, ...props }, ref) {
+export const ContextMenu = forwardRef<ContextMenuProps, HTMLDivElement>("LgContextMenu", { props: ["items", "aria-label"], booleans: ["disabled"], models: {open: "onOpenChange"} }, function ContextMenu({ items, "aria-label": label, disabled = false, onOpenChange, className, children, onContextmenu, onKeydown, ...props }, ref) {
   const [phase, setPhase] = useState<Phase>("closed");
   // Counts its openings: each is a card of its own, grown from its own point.
   const [run, setRun] = useState(0);
@@ -152,6 +152,18 @@ export const ContextMenu = forwardRef<ContextMenuProps, HTMLDivElement>("LgConte
     };
   }, [disabled]);
 
+  const fromKeyboard = () => {
+    const area = areaRef.current!;
+    const focused = document.activeElement;
+    const box = (focused && area.contains(focused) ? focused : area).getBoundingClientRect();
+    openAt(box.left + Math.min(box.width / 2, 24), box.top + Math.min(box.height / 2, 24), true);
+  };
+  const key = (event: KeyboardEvent) => {
+    onKeydown?.(event);
+    if (disabled || event.defaultPrevented || !(event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) return;
+    event.preventDefault();
+    if (!event.repeat) fromKeyboard();
+  };
   const asked = (event: ReactMouseEvent<HTMLDivElement>) => {
     onContextmenu?.(event);
     if (disabled || event.defaultPrevented) return;
@@ -164,13 +176,8 @@ export const ContextMenu = forwardRef<ContextMenuProps, HTMLDivElement>("LgConte
     // the focus, with its first action lit. A Control click is a pointer's, though not its right button.
     const pointer = (event as Partial<PointerEvent>).pointerType;
     const keys = event.button !== 2 && !event.ctrlKey && pointer !== "mouse" && pointer !== "touch" && pointer !== "pen";
-    if (keys) {
-      const focused = document.activeElement;
-      const box = (focused && areaRef.current!.contains(focused) ? focused : areaRef.current!).getBoundingClientRect();
-      openAt(box.left + Math.min(box.width / 2, 24), box.top + Math.min(box.height / 2, 24), true);
-    } else {
-      openAt(event.clientX, event.clientY);
-    }
+    if (keys) fromKeyboard();
+    else openAt(event.clientX, event.clientY);
   };
 
   useEffect(() => {
@@ -322,7 +329,7 @@ export const ContextMenu = forwardRef<ContextMenuProps, HTMLDivElement>("LgConte
   }, [phase]);
 
   return (
-    <div {...props} ref={bind(areaRef)} class={cx("lg-context-menu", className)} onContextmenu={asked}>
+    <div {...props} ref={bind(areaRef)} class={cx("lg-context-menu", className)} onContextmenu={asked} onKeydown={key}>
       {children}
       {mounted &&
         // Out of whatever the area is in, which could cut it off or be all its glass sees behind it,

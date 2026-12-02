@@ -92,7 +92,7 @@ test("from the keyboard, opens on what has the focus with its first action lit, 
   );
   const row = screen.getByRole("button", { name: "Row" });
   row.focus();
-  await fireEvent.contextMenu(row, { button: 0, clientX: 0, clientY: 0 });
+  await fireEvent.keyDown(row, { key: "F10", shiftKey: true });
 
   expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Open" }));
   await fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Design } from "@tessera/tessera.js";
+import type { Design, Material } from "@tessera/tessera.js";
 
-defineProps<{ design: Design }>();
+defineProps<{ design: Design; material: Material }>();
 const emit = defineEmits<{ chooseDesign: [design: Design] }>();
 
 const designs: { id: Design; name: string; text: string; traits: string[] }[] = [
@@ -14,21 +14,21 @@ const designs: { id: Design; name: string; text: string; traits: string[] }[] = 
   {
     id: "liquid",
     name: "LiquidUI",
-    text: "Apple 的 Liquid Glass：系统色与系统字体，胶囊形状。栏与浮层是会折射的玻璃，开关和滑块按住时变成透镜。",
-    traits: ["圆融外观", "液态玻璃", "系统字体"],
+    text: "使用系统色、系统字体和胶囊形状。可在设置中为栏与浮层开启液态玻璃。",
+    traits: ["圆融外观", "系统字体"],
   },
   {
     id: "fusion",
     name: "结合版",
-    text: "两者结合：保留 Tessera 的矿物色与软衬线，形状、玻璃材质与控件手感取自 LiquidUI。",
-    traits: ["流韵外观", "液态玻璃", "Tessera 配色"],
+    text: "在 Tessera 的矿物色与软衬线上使用 LiquidUI 的控件形状与按压效果。",
+    traits: ["流韵外观", "Tessera 配色"],
   },
 ];
 </script>
 
 <template>
   <section class="grid">
-    <article v-for="item in designs" :key="item.id" class="ts-card card" :data-liquid-glass="design !== 'tessera' ? 'regular' : undefined">
+    <article v-for="item in designs" :key="item.id" class="ts-card card" :data-liquid-glass="material === 'liquid-glass' ? 'regular' : undefined">
       <span class="ts-overline">风格</span>
       <h2 class="ts-title-2">{{ item.name }}</h2>
       <p>{{ item.text }}</p>

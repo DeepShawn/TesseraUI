@@ -9,7 +9,10 @@ function section(title: string, children: VNodeChild, stage = false) {
   return (
     <section class="ld-section">
       <h2 class="ts-overline">{title}</h2>
-      <div class={stage ? 'ld-row ld-stage' : 'ld-row'} data-glisse-backdrop={stage ? '' : undefined}>{children}</div>
+      <div class={stage ? 'ld-row ld-stage' : 'ld-row'}>
+        {stage && <div class="ld-backdrop" data-glisse-backdrop="" aria-hidden="true" />}
+        {children}
+      </div>
     </section>
   );
 }

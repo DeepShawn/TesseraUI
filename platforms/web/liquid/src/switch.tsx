@@ -184,6 +184,7 @@ export const Switch = /* @__PURE__ */ forwardRef<SwitchProps, HTMLButtonElement>
     const down = (event: PointerEvent) => {
       if (!event.isPrimary || event.button !== 0 || el.disabled) return;
       event.preventDefault();
+      if (event.pointerType === "mouse") el.focus({ preventScroll: true });
       ignoreClick = false;
       const box = el.getBoundingClientRect();
       gesture = {
@@ -239,9 +240,10 @@ export const Switch = /* @__PURE__ */ forwardRef<SwitchProps, HTMLButtonElement>
       settle();
     };
 
-    const click = () => {
-      if (ignoreClick) ignoreClick = false;
-      else if (!el.disabled) latest.current.setChecked(!latest.current.checked);
+    const click = (event: MouseEvent) => {
+      const afterPointer = ignoreClick && event.detail !== 0;
+      ignoreClick = false;
+      if (!afterPointer && !el.disabled) latest.current.setChecked(!latest.current.checked);
     };
 
     el.addEventListener("pointerdown", down);

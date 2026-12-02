@@ -14,7 +14,7 @@
 
 ## 在线预览
 
-在浏览器中体验 TesseraUI 的三种风格、三种外观与 Web 组件。页头可在 TesseraUI、LiquidUI 与结合版之间切换；TesseraUI 风格下液态玻璃默认关闭，可在设置的材质选项中开启。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://deepshawn.github.io/TesseraUI/) · [液态玻璃设置](https://deepshawn.github.io/TesseraUI/demo/#settings) · [LiquidUI 组件](https://deepshawn.github.io/TesseraUI/demo/liquid.html)
+在浏览器中体验 TesseraUI 的三种风格、三种外观与 Web 组件。液态玻璃默认关闭，可在设置的材质选项中开启。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://wd-fz.github.io/TesseraUI/) · [液态玻璃设置](https://wd-fz.github.io/TesseraUI/demo/#settings) · [LiquidUI 组件](https://wd-fz.github.io/TesseraUI/demo/liquid.html)
 
 ## 简介
 
@@ -51,7 +51,7 @@ LiquidUI 的 23 个组件（Button、Switch、Slider、SegmentedControl、TabBar
 
 ### 应用：Vue 前端，Rust 后端
 
-[`apps/tessera`](apps/tessera) 是 TesseraUI 的展示应用：前端用 Vue 3 + Vite，后端用 Tauri 2（Rust）。它打包为网页、Windows、macOS、Linux、Android、iOS 与 iPadOS 应用，可以切换三种风格、三种外观、材质与主题。Rust 后端提供应用信息，并把界面偏好保存在系统的应用配置目录里。[打开网页版](https://deepshawn.github.io/TesseraUI/app/)
+[`apps/tessera`](apps/tessera) 是 TesseraUI 的展示应用，使用 Vue 3 + Vite 前端和 Tauri 2（Rust）后端。它打包为网页、Windows、macOS、Linux、Android、iOS 与 iPadOS 应用，可以切换三种风格、三种外观、材质与主题。Rust 后端提供应用信息，并把界面偏好保存在系统的应用配置目录里。[打开网页版](https://wd-fz.github.io/TesseraUI/app/)
 
 完整说明见[设计规范](docs/spec.md)。
 
@@ -233,6 +233,7 @@ TesseraUI/
 | `npm run test:e2e` | 端到端交互测试（需要 Playwright 与 Chromium，并先启动 `npm run demo`）；每一项都截图，`TESSERA_SHAPE=round` / `flow` 切换外观 |
 | `npm run test:a11y` | 无障碍扫描（axe-core）：两页 × 三种外观与两种风格 × 浅色 / 深色 / 增强对比度 × 桌面 / 手机，严重与重要问题必须为 0 |
 | `npm run test:visual` | 视觉回归（三种外观与两种风格）：组件计算样式与 `tests/e2e/visual-baseline.json` 比对；有意修改外观后加 `-- --update` |
+| `npm run test:app-ui` | 构建 Vue 展示应用并通过 Playwright 检查导航、落点、浮层和材质设置 |
 | `npm run test:inputs` | 输入框逐项截图审查：三种外观 × 浅色 / 深色 × 桌面 / 手机 × 未聚焦 / 聚焦，并检查双重框与下拉列表遮挡 |
 | `npm run demo` | 构建并在 `http://localhost:5173/demo/` 启动预览页 |
 

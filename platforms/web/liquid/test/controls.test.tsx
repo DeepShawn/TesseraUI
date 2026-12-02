@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "./utils";
 import { expect, test, vi } from "vitest";
 
-import { Checkbox, Progress, RadioGroup, Select, Spinner, Stepper } from "../src";
+import { Checkbox, Glass, Input, Progress, RadioGroup, Select, Slider, Spinner, Stepper } from "../src";
 
 const form = (container: HTMLElement) => Object.fromEntries(new FormData(container.querySelector("form")!));
 
@@ -144,6 +144,32 @@ test("a form's reset puts Select and Stepper back to what they started as, and t
   expect(select.value).toBe("dark");
   expect(onLook).toHaveBeenLastCalledWith("dark");
   expect(onZoom).toHaveBeenLastCalledWith(2);
+});
+
+test("native form reset restores text, checkbox and range state", async () => {
+  const { container } = await render(
+    <form>
+      <Input name="text" aria-label="Text" defaultValue="Initial" clearable />
+      <Checkbox name="check" aria-label="Check" defaultChecked />
+      <Slider name="volume" aria-label="Volume" defaultValue={30} />
+    </form>,
+  );
+  await fireEvent.input(screen.getByRole("textbox"), { target: { value: "Edited" } });
+  await fireEvent.click(screen.getByRole("checkbox"));
+  await fireEvent.input(screen.getByRole("slider"), { target: { value: "80" } });
+  expect(form(container)).toEqual({ text: "Edited", volume: "80" });
+  await act(async () => {
+    container.querySelector("form")!.reset();
+    await new Promise((done) => setTimeout(done));
+  });
+  expect(form(container)).toEqual({ text: "Initial", check: "on", volume: "30" });
+  expect(screen.getByRole("slider").parentElement!.style.getPropertyValue("--lg-progress")).toBe("0.3");
+});
+
+test("numeric styles keep unitless values and add pixels to lengths", async () => {
+  await render(<Glass style={{ opacity: 0.5, zIndex: 2, lineHeight: 1.5, width: 126 }}>Glass</Glass>);
+  const style = screen.getByText("Glass").style;
+  expect([style.opacity, style.zIndex, style.lineHeight, style.width]).toEqual(["0.5", "2", "1.5", "126px"]);
 });
 
 test("Stepper steps on a press, and keeps stepping while it's held", async () => {

@@ -12,6 +12,7 @@
     "test": "npm run build && npm run check:contrast && npm run check:icons && node --test tests/*.test.mjs && npm run typecheck:liquid && npm run test:liquid",
     "demo": "npm run build && npx --yes http-server -c-1 -p 5173 .",
     "test:e2e": "node tests/e2e/components.e2e.cjs",
+    "test:app-ui": "npm run app:build && node tests/e2e/app.e2e.cjs",
     "test:inputs": "node tests/e2e/inputs.e2e.cjs",
     "test:a11y": "node tests/e2e/a11y.e2e.cjs",
     "test:visual": "node tests/e2e/visual.e2e.cjs",

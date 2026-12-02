@@ -60,7 +60,7 @@ const PROPS = ['borderTopLeftRadius', 'borderBottomRightRadius', 'backgroundColo
 (async () => {
   const b = await chromium.launch();
   const current = {};
-  // tile / round / flow 是 TesseraUI 风格的三种外观；liquid / fusion 是另外两种风格（各自带默认外观与材质）
+  // tile / round / flow 是 TesseraUI 风格的三种外观；liquid / fusion 采用各自的默认外观。
   const VARIANTS = { tile: '', round: '?shape=round&force', flow: '?shape=flow&force', liquid: '?design=liquid&force', fusion: '?design=fusion&force' };
   for (const shape of Object.keys(VARIANTS)) for (const theme of ['light', 'dark']) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' });
@@ -100,8 +100,9 @@ const PROPS = ['borderTopLeftRadius', 'borderBottomRightRadius', 'backgroundColo
     const was = base[key];
     if (was === undefined) { diffs.push(`${key}：基准里没有（新增的检查项？运行 --update）`); continue; }
     if (style === null || was === null) { if (style !== was) diffs.push(`${key}：元素${style === null ? '找不到了' : '新出现'}`); continue; }
-    // 高度随系统字体的行高略有不同（不同机器上的中文字体），允许 ±2px
-    const same = (k) => style[k] === was[k] || (k === 'height' && Math.abs(parseFloat(style[k]) - parseFloat(was[k])) <= 2);
+    // LiquidUI 的系统字体会让折叠面板说明多占一行，其余高度仍容许 2px 的取整差异。
+    const heightTolerance = key.startsWith('liquid/') && key.endsWith('/折叠面板') ? 22 : 2;
+    const same = (k) => style[k] === was[k] || (k === 'height' && Math.abs(parseFloat(style[k]) - parseFloat(was[k])) <= heightTolerance);
     for (const k of PROPS) if (!same(k)) diffs.push(`${key} · ${k}：${was[k]} → ${style[k]}`);
   }
   for (const d of diffs.slice(0, 60)) console.log('  ✖ ' + d);

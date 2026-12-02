@@ -513,12 +513,60 @@ export function forwardRef<P = Props, E = Element>(
   }) as unknown as LiquidComponent<P & { modelValue?: unknown }>;
 }
 
-/** React adds `px` to a number given for a length in a style; Vue sets it as it is, which a browser ignores. */
+const unitless = new Set([
+  "animationIterationCount", "aspectRatio", "borderImageOutset", "borderImageSlice", "borderImageWidth",
+  "columnCount", "fillOpacity", "flex", "flexGrow", "flexShrink", "floodOpacity", "fontWeight",
+  "gridArea", "gridColumn", "gridColumnEnd", "gridColumnSpan", "gridColumnStart",
+  "gridRow", "gridRowEnd", "gridRowSpan", "gridRowStart", "lineClamp", "lineHeight",
+  "opacity", "order", "orphans", "scale", "stopOpacity", "strokeDasharray", "strokeDashoffset",
+  "strokeMiterlimit", "strokeOpacity", "strokeWidth", "tabSize", "widows", "zIndex", "zoom",
+]);
+
+/** Add px to numeric lengths when a component gets a style object. */
 export function px(style: CSSProperties | undefined): CSSProperties | undefined {
   if (!style) return style;
   const out: CSSProperties = {};
-  for (const [key, value] of Object.entries(style)) out[key] = typeof value === "number" && !key.startsWith("--") && value !== 0 ? `${value}px` : value;
+  for (const [key, value] of Object.entries(style)) {
+    const property = camel(key.replace(/^(Webkit|Moz|ms|O)([A-Z])/, (_, _prefix, first: string) => first.toLowerCase()));
+    out[key] = typeof value === "number" && value !== 0 && !key.startsWith("--") && !unitless.has(property) ? `${value}px` : value;
+  }
   return out;
+}
+
+/** Reconcile a field's Vue state after the browser has processed form.reset(). */
+export function useFormReset<T>(
+  field: RefObject<HTMLInputElement | HTMLSelectElement | null>,
+  value: T,
+  initial: T,
+  setValue: (next: T) => void,
+): void {
+  const latest = useRef({ value, initial, setValue });
+  latest.current = { value, initial, setValue };
+  useEffect(() => {
+    const element = field.current;
+    const form = element?.form;
+    if (!form) return;
+    let timer = 0;
+    const reset = (event: Event) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (event.defaultPrevented) return;
+        const { value, initial, setValue } = latest.current;
+        if (!Object.is(value, initial)) setValue(initial);
+        void nextTick(() => {
+          if (field.current !== element) return;
+          const value = latest.current.value;
+          if (typeof value === "boolean" && element instanceof HTMLInputElement) element.checked = value;
+          else element.value = String(value ?? "");
+        });
+      });
+    };
+    form.addEventListener("reset", reset);
+    return () => {
+      clearTimeout(timer);
+      form.removeEventListener("reset", reset);
+    };
+  }, [field]);
 }
 
 /**

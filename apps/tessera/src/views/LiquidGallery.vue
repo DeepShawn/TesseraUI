@@ -36,7 +36,7 @@ const menu = [{ label: "复制" }, { label: "分享" }, "separator", { label: "�
         <span class="ts-caption">Wi-Fi {{ wifi ? "已开启" : "已关闭" }}</span>
       </div>
       <label class="row"><Checkbox default-checked /> 显示隐藏文件</label>
-      <SegmentedControl v-model="range" aria-label="范围" :items="[{ value: 'day', label: '日' }, { value: 'week', label: '周' }, { value: 'month', label: '月' }]" />
+      <SegmentedControl v-model="range" aria-label="范围" style="width: 100%" :items="[{ value: 'day', label: '日' }, { value: 'week', label: '周' }, { value: 'month', label: '月' }]" />
       <RadioGroup aria-label="外观" orientation="horizontal" default-value="auto" :items="[{ value: 'auto', label: '自动' }, { value: 'light', label: '浅色' }, { value: 'dark', label: '深色' }]" />
     </article>
 
@@ -54,7 +54,8 @@ const menu = [{ label: "复制" }, { label: "分享" }, "separator", { label: "�
 
     <article class="ts-card card">
       <h3 class="ts-title-3">玻璃与导航</h3>
-      <div class="stage row" data-glisse-backdrop>
+      <div class="stage row">
+        <div class="stage-backdrop" data-glisse-backdrop aria-hidden="true"></div>
         <Glass style="border-radius: 20px; padding: 14px 22px; font-weight: 600">Glass</Glass>
         <Glass variant="clear" style="border-radius: 20px; padding: 14px 22px; font-weight: 600">Clear</Glass>
         <Toolbar aria-label="编辑" :items="[[{ label: '撤销' }, { label: '重做' }]]" />

@@ -3,7 +3,7 @@ import {
   useImperativeHandle,
   useRef,
   type InputHTMLAttributes,
-  type ReactNode, bind, useKept } from "./internal/hooks";
+  type ReactNode, bind, useFormReset, useKept } from "./internal/hooks";
 
 import { useControllable } from "./internal/controllable";
 import { cx } from "./internal/cx";
@@ -31,6 +31,7 @@ export const Input = /* @__PURE__ */ forwardRef<InputProps, HTMLInputElement>("L
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
   const keep = useKept(inputRef, valueProp);
+  useFormReset(inputRef, value, defaultValue, setValue);
   const pressed = useRef(false);
   useImperativeHandle(forwardedRef, () => inputRef.current!);
   useRefraction(rootRef);

@@ -473,6 +473,9 @@ function layout(tiles, gap = 3) {
 
 <script type="module">
 import T from '../platforms/web/dist/tessera.js';
+import { readMaterial } from './preview-material.js';
+
+const material = readMaterial() ?? 'solid';
 
 // 动态内容要在 init 之前生成
 // 图片预览用的示意图（SVG 生成，不依赖外部图片）
@@ -505,6 +508,7 @@ document.getElementById('tbl-body').innerHTML = projects.map((name, i) => {
 }).join('');
 
 T.init();
+if (material !== 'solid') T.setMaterial(material);
 // 代码编辑器：演示诊断提示；十六进制查看：一段 PNG 文件头 + 文字
 document.getElementById('editor')._tsEditor?.setDiagnostics([{ line: 8, message: '返回值可能为负数：tiles 为空时 x - gap 等于 -3' }]);
 {
@@ -544,16 +548,15 @@ const force = new URLSearchParams(location.search).has('force');
 shapeEl.addEventListener('change', (e) => {
   const applied = T.setShape(e.target.value, { force });
   if (applied !== e.target.value) {
-    shapeEl.querySelector(`[value="${applied}"]`).checked = true;
     T.toast('当前设备不适合流韵的持续动效，已改用圆融外观');
   }
 });
+document.addEventListener('tessera:shape', (event) => { shapeEl.querySelector(`[value="${event.detail}"]`).checked = true; });
 { const want = new URLSearchParams(location.search).get('shape'); if (want === 'round' || want === 'flow') shapeEl.querySelector(`[value="${want}"]`).click(); }
-// 风格：TesseraUI / LiquidUI / 结合版。切换时一并套用该风格的外观与材质；地址栏 ?design=liquid 直接打开
+// 风格采用各自的外观，材质读取预览设置。
 const designEl = document.getElementById('design');
 designEl.addEventListener('change', (e) => {
-  const { shape } = T.setDesign(e.target.value, { force });
-  shapeEl.querySelector(`[value="${shape}"]`).checked = true;
+  T.setDesign(e.target.value, { force, material });
 });
 { const want = new URLSearchParams(location.search).get('design'); if (want === 'liquid' || want === 'fusion') designEl.querySelector(`[value="${want}"]`).click(); }
 
