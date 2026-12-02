@@ -1,0 +1,29 @@
+/* 应用外壳的样式。组件的样式都来自 TesseraUI（tessera.css）与 LiquidUI（随组件插入）。 */
+:root { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var(--ts-text-primary); font: var(--ts-font-body); }
+.app-bar { justify-content: space-between; gap: 16px; padding: 0 max(16px, calc((100vw - 1200px) / 2 + 24px)); padding-top: env(safe-area-inset-top); }
+.brand { display: flex; align-items: center; gap: 10px; font: var(--ts-font-headline); font-variation-settings: var(--ts-font-serif-axes); }
+.mark { display: grid; grid-template-columns: repeat(2, 9px); gap: 2px; }
+.mark i { width: 9px; height: 9px; border-radius: 2.5px; }
+.mark i:nth-child(1) { background: var(--ts-accent-solid); }
+.mark i:nth-child(2) { background: var(--ts-pigment-cinnabar); }
+.mark i:nth-child(3) { background: var(--ts-pigment-ochre); }
+.mark i:nth-child(4) { background: var(--ts-text-primary); }
+.app-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 16px 24px 0; box-sizing: border-box; }
+.app-material { width: 140px; }
+.app-page { max-width: 1200px; margin: 0 auto; padding: 24px 24px calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
+.card { padding: 20px; display: grid; gap: 12px; align-content: start; }
+.card h2, .card h3 { margin: 0; }
+.card p { margin: 0; color: var(--ts-text-secondary); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.stage { padding: 20px; border-radius: 24px; background:
+  radial-gradient(circle at 12% 30%, var(--ts-pigment-cinnabar) 0 9%, transparent 9.5%),
+  radial-gradient(circle at 46% 80%, var(--ts-pigment-ochre) 0 12%, transparent 12.5%),
+  radial-gradient(circle at 78% 26%, var(--ts-pigment-lapis) 0 13%, transparent 13.5%),
+  linear-gradient(135deg, var(--ts-accent-subtle), var(--ts-bg-surface)); }
+@media (max-width: 639px) {
+  .app-bar { height: auto; flex-wrap: wrap; padding-block: 10px; }
+  .app-bar nav, .app-controls > * { max-width: 100%; overflow-x: auto; }
+  .app-controls, .app-page { padding-inline: 16px; }
+}

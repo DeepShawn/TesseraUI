@@ -641,6 +641,8 @@ export function setDesign(design, { force = false, preset = true } = {}) {
   let shape = shapeName(root.dataset.shape);
   let material = root.dataset.material || 'solid';
   if (preset) ({ shape, material } = DESIGN_PRESETS[applied]);
+  // 先定下实际的外观再返回：过渡动画里的 apply 要等下一帧才执行。
+  if (preset && shape === 'flow' && !force && !flowCapable()) shape = 'round';
   const apply = () => {
     if (applied === 'tessera') delete root.dataset.design;
     else root.dataset.design = applied;
