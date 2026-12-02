@@ -2,7 +2,7 @@
 
 本项目的所有重要变更均记录于此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [0.6.2] - 2026-12-02
 
 - Web 新增 Liquid Glass 材质，可全局应用于导航栏、标签栏、菜单和提示消息，也可为单个容器启用。实现基于 [DeepShawn/glisse](https://github.com/DeepShawn/glisse)。
 
