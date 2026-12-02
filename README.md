@@ -12,6 +12,10 @@
 
 ---
 
+## 在线预览
+
+在浏览器中体验 TesseraUI 的三种外观与 Web 组件。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://deepshawn.github.io/TesseraUI/) · [Liquid Glass 演示](https://deepshawn.github.io/TesseraUI/demo/?material=liquid-glass)
+
 ## 简介
 
 TesseraUI 是一套跨平台 UI 设计标准库，包含设计规范、设计令牌（Design Tokens）、图标库与组件实现。全部视觉参数集中定义在一组 JSON 源文件中，由构建工具导出为 SwiftUI、Jetpack Compose、WinUI 3 与 CSS 的原生格式，从而保证四个平台的界面在颜色、字体、间距、圆角、阴影与动效上保持一致。
