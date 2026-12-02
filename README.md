@@ -14,7 +14,7 @@
 
 ## 在线预览
 
-在浏览器中体验 TesseraUI 的三种外观与 Web 组件。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://deepshawn.github.io/TesseraUI/) · [Liquid Glass 演示](https://deepshawn.github.io/TesseraUI/demo/?material=liquid-glass)
+在浏览器中体验 TesseraUI 的三种外观与 Web 组件。液态玻璃默认关闭，可在设置的材质选项中开启。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://deepshawn.github.io/TesseraUI/) · [液态玻璃设置](https://deepshawn.github.io/TesseraUI/demo/#settings)
 
 ## 简介
 

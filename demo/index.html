@@ -23,6 +23,7 @@
   .mark i:nth-child(3) { background: var(--ts-pigment-ochre); border-bottom-left-radius: 5px; }
   .mark i:nth-child(4) { background: var(--ts-text-primary); border-bottom-right-radius: 5px; }
   .controls { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .settings-material { display: grid; gap: var(--ts-space-2); }
 
   /* 首屏 */
   .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; padding: 72px 0 56px; }
@@ -206,13 +207,7 @@
       <label><input type="radio" name="shape" value="round"><span>圆融</span></label>
       <label><input type="radio" name="shape" value="flow"><span>流韵</span></label>
     </div>
-    <div class="ts-input ts-select ts-sm">
-      <select id="material" aria-label="材质">
-        <option value="solid">实色</option>
-        <option value="glass">毛玻璃</option>
-        <option value="liquid-glass">Liquid Glass</option>
-      </select>
-    </div>
+    <button type="button" id="open-settings" class="ts-button ts-sm ts-pressable ts-state" aria-haspopup="dialog"><i data-icon="settings"></i>设置</button>
     <div class="ts-segmented ts-sm" role="radiogroup" aria-label="主题" id="theme">
       <label><input type="radio" name="theme" value="system" checked><span>跟随系统</span></label>
       <label><input type="radio" name="theme" value="light"><span>石灰</span></label>
@@ -549,6 +544,24 @@
   <button class="ts-menu-item ts-danger"><i data-icon="trash"></i>删除</button>
 </div>
 
+<dialog class="ts-dialog" id="settings" aria-labelledby="settings-title">
+  <h2 class="ts-dialog-title" id="settings-title">设置</h2>
+  <div class="settings-material">
+    <label class="ts-label" for="material">材质</label>
+    <div class="ts-input ts-select">
+      <select id="material" aria-describedby="material-energy">
+        <option value="solid" selected>实色（默认）</option>
+        <option value="glass">毛玻璃</option>
+        <option value="liquid-glass">液态玻璃（Liquid Glass）</option>
+      </select>
+    </div>
+    <p class="ts-dialog-body" id="material-energy">液态玻璃默认关闭。开启后会实时计算背景折射，可能增加 GPU 负载和耗电。省电时可切回实色。</p>
+  </div>
+  <div class="ts-dialog-actions ts-tiles">
+    <button type="button" class="ts-button ts-primary ts-pressable ts-state" id="close-settings">完成</button>
+  </div>
+</dialog>
+
 <dialog class="ts-dialog" id="dialog" aria-labelledby="dlg-title">
   <h2 class="ts-dialog-title" id="dlg-title">发布 v0.6？</h2>
   <p class="ts-dialog-body">发布后会生成 0.6.2 标签和更新日志，四端产物同步打包。这一步可以随时回滚。</p>
@@ -672,7 +685,12 @@ document.getElementById('indet').indeterminate = true;
 document.getElementById('theme').addEventListener('change', (e) => { T.setTheme(e.target.value); setTimeout(refreshSwatches, 30); });
 document.getElementById('contrast').addEventListener('change', (e) => { T.setContrast(e.target.checked); setTimeout(refreshSwatches, 30); });
 const params = new URLSearchParams(location.search);
+const settings = document.getElementById('settings');
 const material = document.getElementById('material');
+const materialKey = 'tessera-preview-material';
+const showSettings = () => T.openDialog(settings);
+document.getElementById('open-settings').addEventListener('click', showSettings);
+document.getElementById('close-settings').addEventListener('click', () => T.closeDialog(settings));
 const liquidDemo = document.getElementById('liquid-demo');
 let liquidPreview;
 function applyMaterial() {
@@ -685,11 +703,16 @@ function applyMaterial() {
   }
   T.setMaterial(material.value);
 }
-material.addEventListener('change', applyMaterial);
-if (params.get('material') === 'liquid-glass' || params.get('material') === 'glass') {
-  material.value = params.get('material');
+material.addEventListener('change', () => {
+  try { localStorage.setItem(materialKey, material.value); } catch { /* 无法保存时仍可切换 */ }
   applyMaterial();
-}
+});
+let savedMaterial;
+try { savedMaterial = localStorage.getItem(materialKey); } catch { /* 存储不可用时使用默认值 */ }
+if (['solid', 'glass', 'liquid-glass'].includes(savedMaterial)) material.value = savedMaterial;
+else material.value = params.get('material') === 'glass' ? 'glass' : 'solid';
+if (material.value !== 'solid') applyMaterial();
+if (location.hash === '#settings' || params.get('material') === 'liquid-glass') showSettings();
 // 外观：拼贴 / 圆融；地址栏 ?shape=round 直接打开圆融
 const shapeEl = document.getElementById('shape');
 // 流韵只在性能较好的设备上启用；不满足时自动改用圆融。地址栏加 &force 可强制打开

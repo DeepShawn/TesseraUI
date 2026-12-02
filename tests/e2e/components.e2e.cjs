@@ -733,10 +733,19 @@ async function check(name, fn) {
     ip.on('pageerror', (e) => errors.push(e.message));
     const material = ip.locator('#material');
     const panes = ip.locator('.ts-liquid-pane');
-    await check('Liquid Glass 按需加载，常规与透明材质均由 Glisse 绘制', async () => {
+    const settings = ip.getByRole('dialog', { name: '设置' });
+    const closeSettings = async () => {
+      await settings.getByRole('button', { name: '完成' }).click();
+      await settings.waitFor({ state: 'hidden' });
+    };
+    await check('Liquid Glass 默认关闭，设置中提示耗电并可手动开启', async () => {
+      await ip.goto(`${BASE}/demo/?material=liquid-glass`);
+      await settings.waitFor();
+      assert.equal(await material.inputValue(), 'solid');
+      assert.match(await settings.locator('#material-energy').textContent(), /耗电/);
       assert.equal(await ip.locator('#glisse-styles').count(), 0);
-      await ip.evaluate(() => window.scrollTo(0, 0));
       await material.selectOption('liquid-glass');
+      await closeSettings();
       await ip.locator('.liquid-card > .lg-glass[data-variant="regular"][data-rim]').waitFor({ timeout: 8000 });
       await ip.locator('.liquid-lens > .lg-glass[data-variant="clear"][data-rim]').waitFor({ timeout: 8000 });
       await ip.waitForFunction(() => getComputedStyle(document.getElementById('mosaic')).filter.includes('#glisse-lens-'), null, { timeout: 8000 });
@@ -753,9 +762,13 @@ async function check(name, fn) {
       await panes.first().waitFor({ state: 'detached', timeout: 4000 });
       await ip.locator('#contrast').setChecked(false);
       await ip.locator('header.ts-navbar > .ts-liquid-pane').waitFor({ timeout: 4000 });
+      await ip.getByRole('button', { name: '设置', exact: true }).click();
       await material.selectOption('glass');
+      await closeSettings();
       await panes.first().waitFor({ state: 'detached', timeout: 4000 });
       assert.equal(await ip.locator('html').getAttribute('data-material'), 'glass');
+      await ip.reload();
+      await ip.waitForFunction(() => document.documentElement.dataset.material === 'glass');
     });
   }
   await ip.close();
