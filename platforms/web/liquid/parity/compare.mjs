@@ -216,10 +216,22 @@ async function capture(name, browser, theme) {
     return false;
   });
   assert(headlessFrames, "Pixel/motion parity requires Chromium Headless Shell with beginFrame support; use CHROMIUM_PATH or Playwright chromium-headless-shell");
+  const originUs = Math.round(origin * 1000);
+  let compositorTimeUs = originUs;
+  let compositorFrames = 1;
+  let minimumCompositorStepUs = Infinity;
   async function paint(screenshot = false) {
     if (headlessFrames) {
+      // Chromium's CompositorController advances timestamps for extra flushes
+      // at one virtual time. Keep that separate from our 16ms fixture clock.
+      // Integer microseconds and a 10us guard avoid double/TimeTicks rounding.
+      const nextTimeUs = Math.max(originUs + elapsed * 1000, compositorTimeUs + 10);
+      assert(nextTimeUs / 1000 > compositorTimeUs / 1000, `${theme}/${name}: compositor timestamps must strictly increase`);
+      minimumCompositorStepUs = Math.min(minimumCompositorStepUs, nextTimeUs - compositorTimeUs);
+      compositorTimeUs = nextTimeUs;
+      compositorFrames++;
       const { screenshotData } = await send("HeadlessExperimental.beginFrame", {
-        frameTimeTicks: origin + elapsed, interval: 16,
+        frameTimeTicks: compositorTimeUs / 1000, interval: 16,
         ...(screenshot ? { screenshot: { format: "png" } } : {}),
       }, `HeadlessExperimental.beginFrame (${screenshot ? "screenshot" : "paint"})`);
       if (screenshot) return Buffer.from(screenshotData, "base64");
@@ -333,6 +345,7 @@ async function capture(name, browser, theme) {
     const state = label => frames.get(label).geometry.find(entry => entry.control === control).nodes;
     assert.notDeepEqual(state(first), state(second), name + " " + control + " must actually animate");
   }
+  console.log(theme, name, "completed", compositorFrames, "strictly increasing compositor frames; minimum step", minimumCompositorStepUs, "us");
   await operation("page.close", () => page.close(), CLEANUP_TIMEOUT_MS);
   return frames;
 }
