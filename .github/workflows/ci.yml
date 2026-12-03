@@ -10,6 +10,9 @@ on:
         description: 完整版：同时编译并测试 Android、Apple、Windows 三端
         type: boolean
         default: false
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -96,7 +99,7 @@ jobs:
         env:
           LIQUIDUI_UPSTREAM_DIR: ${{ github.workspace }}/.upstream-liquidui
           PARITY_ARTIFACT_DIR: tests/e2e/screenshots/parity
-        run: npm run test:liquid-parity -- ${{ matrix.renderer == 'fallback' && '--no-webgl' || '' }} ${{ matrix.integration && '--integration-css' || '' }}
+        run: npm run test:liquid-parity -- --verbose ${{ matrix.renderer == 'fallback' && '--no-webgl' || '' }} ${{ matrix.integration && '--integration-css' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -105,7 +108,7 @@ jobs:
 
   apple-webview-check:
     name: Apple WebView accessibility bridge compilation
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

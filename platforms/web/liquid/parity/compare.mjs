@@ -137,6 +137,33 @@ const server = createServer((req, res) => {
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const url = "http://127.0.0.1:" + server.address().port;
 
+const OPERATION_TIMEOUT_MS = 30_000;
+const CLEANUP_TIMEOUT_MS = 10_000;
+let diagnostics = () => ({ theme: themes.join(","), name: "browser", pageErrors: [] });
+
+// The fixture replaces browser timers, so every deadline must run in Node.
+// Promise.race also observes a late rejection from an operation that timed out.
+async function bounded(operation, run, context = diagnostics, timeout = OPERATION_TIMEOUT_MS) {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(run),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          const error = new Error(`${operation} exceeded ${timeout}ms; ${JSON.stringify(context())}`);
+          error.name = "ParityOperationTimeout";
+          reject(error);
+        }, timeout);
+      }),
+    ]);
+  } catch (error) {
+    if (error.name === "ParityOperationTimeout") throw error;
+    throw new Error(`${operation} failed; ${JSON.stringify(context())}`, { cause: error });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function measure() {
   const rounded = n => Math.round(n * 10000) / 10000;
   return Promise.all(Array.from(document.querySelectorAll(".cell"), async cell => {
@@ -162,41 +189,59 @@ async function measure() {
 }
 
 async function capture(name, browser, theme) {
-  const page = await browser.newPage({ viewport: { width: 840, height: 540 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "no-preference" });
   const errors = [];
-  page.on("pageerror", error => { errors.push(error.message); console.error(name, error); });
-  const cdp = await page.context().newCDPSession(page);
-  // Flush the compositor explicitly. Headless Shell exposes the full frame API.
-  await cdp.send("Performance.enable");
-  const { metrics } = await cdp.send("Performance.getMetrics");
-  const origin = Math.ceil(metrics.find(metric => metric.name === "Timestamp").value * 1000);
   let elapsed = 0;
-  const headlessFrames = await cdp.send("HeadlessExperimental.beginFrame", { frameTimeTicks: origin }).then(() => true, () => false);
+  let lastFrame = null;
+  const context = () => ({ theme, name, elapsed, lastFrame, pageErrors: [...errors] });
+  diagnostics = context;
+  const operation = (label, run, timeout) => bounded(label, run, context, timeout);
+  console.log(theme, name, "preparing page");
+  const page = await operation("browser.newPage", () => browser.newPage({ viewport: { width: 840, height: 540 }, deviceScaleFactor: 1, colorScheme: theme, reducedMotion: "no-preference" }));
+  page.on("pageerror", error => { errors.push(error.message); console.error(name, error); });
+  const cdp = await operation("newCDPSession", () => page.context().newCDPSession(page));
+  const send = (method, params, label = method) => operation(`CDP ${label}`, () => cdp.send(method, params));
+  const mouse = {
+    move: (x, y) => operation("page.mouse.move", () => page.mouse.move(x, y)),
+    down: () => operation("page.mouse.down", () => page.mouse.down()),
+    up: () => operation("page.mouse.up", () => page.mouse.up()),
+  };
+  // Flush the compositor explicitly. Headless Shell exposes the full frame API.
+  await send("Performance.enable");
+  const { metrics } = await send("Performance.getMetrics");
+  const origin = Math.ceil(metrics.find(metric => metric.name === "Timestamp").value * 1000);
+  console.log(theme, name, "first beginFrame");
+  const headlessFrames = await send("HeadlessExperimental.beginFrame", { frameTimeTicks: origin }, "HeadlessExperimental.beginFrame (first)").then(() => true, error => {
+    if (error.name === "ParityOperationTimeout") throw error;
+    console.error(error);
+    return false;
+  });
   assert(headlessFrames, "Pixel/motion parity requires Chromium Headless Shell with beginFrame support; use CHROMIUM_PATH or Playwright chromium-headless-shell");
   async function paint(screenshot = false) {
     if (headlessFrames) {
-      const { screenshotData } = await cdp.send("HeadlessExperimental.beginFrame", {
+      const { screenshotData } = await send("HeadlessExperimental.beginFrame", {
         frameTimeTicks: origin + elapsed, interval: 16,
         ...(screenshot ? { screenshot: { format: "png" } } : {}),
-      });
+      }, `HeadlessExperimental.beginFrame (${screenshot ? "screenshot" : "paint"})`);
       if (screenshot) return Buffer.from(screenshotData, "base64");
     } else {
-      const { data } = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true });
+      const { data } = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
       if (screenshot) return Buffer.from(data, "base64");
     }
   }
-  await cdp.send("Animation.enable");
-  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
-  await page.addInitScript(installClock);
-  await page.goto(url + "/" + name + "?theme=" + theme);
-  await page.evaluate(() => window.fixtureReady || new Promise(resolve => window.addEventListener("fixture-ready", resolve, { once: true })));
-  assert.equal(await page.locator(".cell").count(), 17);
+  await send("Animation.enable");
+  await send("Animation.setPlaybackRate", { playbackRate: 0 });
+  await operation("page.addInitScript", () => page.addInitScript(installClock));
+  console.log(theme, name, "goto fixture");
+  await operation("page.goto", () => page.goto(url + "/" + name + "?theme=" + theme));
+  console.log(theme, name, "waiting fixtureReady");
+  await operation("page.evaluate(fixtureReady)", () => page.evaluate(() => window.fixtureReady || new Promise(resolve => window.addEventListener("fixture-ready", resolve, { once: true }))));
+  assert.equal(await operation("fixture count", () => page.locator(".cell").count()), 17);
   console.log(theme, name, "mounted");
-  const renderer = await page.evaluate(() => {
+  const renderer = await operation("page.evaluate(renderer)", () => page.evaluate(() => {
     const gl = document.createElement("canvas").getContext("webgl2");
     const ext = gl?.getExtension("WEBGL_debug_renderer_info");
     return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : undefined;
-  });
+  }));
   if (noWebGL) assert.equal(renderer, undefined, "WebGL2 must be unavailable for the fallback run");
   else assert.match(renderer || "", /swiftshader/i, "Optics must use SwiftShader for both editions");
 
@@ -205,77 +250,78 @@ async function capture(name, browser, theme) {
   async function advance(ms) {
     for (let i = 0; i < ms; i += 16) {
       elapsed += 16;
-      await page.evaluate(() => window.advance(16));
+      await operation("page.evaluate(advance 16ms)", () => page.evaluate(() => window.advance(16)));
       await paint();
     }
   }
   async function frame(label) {
-    const geometry = await page.evaluate(measure);
+    const geometry = await operation(`page.evaluate(measure ${label})`, () => page.evaluate(measure));
     await paint();
     const pixels = await paint(true);
     frames.set(label, { pixels, geometry });
+    lastFrame = label;
     if (verbose) console.log(theme, name, label);
   }
   async function point(selector) {
-    const rect = await page.locator(selector).boundingBox();
+    const rect = await operation(`boundingBox(${selector})`, () => page.locator(selector).boundingBox());
     assert(rect, selector + " must be visible");
-    await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
     await paint();
   }
   await advance(960);
   await frame("rest");
   await point(".lg-switch");
-  await page.mouse.down();
+  await mouse.down();
   await advance(48);
   await frame("switch-held-48");
   await advance(80);
   await frame("switch-held-128");
-  await page.mouse.up();
+  await mouse.up();
   await advance(32);
   await frame("switch-release-32");
   await advance(96);
   await frame("switch-release-128");
   await advance(704);
   await point('.lg-segmented [role="radio"]:last-child');
-  await page.mouse.down();
+  await mouse.down();
   await advance(96);
-  await page.mouse.up();
+  await mouse.up();
   await advance(48);
   await frame("segment-selection-48");
   await advance(80);
   await frame("segment-selection-128");
   await advance(640);
   await point('.lg-slider input');
-  await page.mouse.down();
+  await mouse.down();
   await advance(48);
   await frame("slider-held-48");
   await advance(96);
   await frame("slider-held-144");
-  await page.mouse.up();
+  await mouse.up();
   await advance(640);
   await point('.lg-tab-bar [role="tab"]:last-child');
-  await page.mouse.down();
+  await mouse.down();
   await advance(80);
   await frame("tab-held-80");
-  await page.mouse.up();
+  await mouse.up();
   await advance(64);
   await frame("tab-release-64");
   await advance(640);
   await point('.lg-menu > button');
-  await page.mouse.down();
+  await mouse.down();
   await advance(32);
   await paint();
-  await page.mouse.up();
+  await mouse.up();
   await advance(32);
   await frame("menu-open-32");
   await advance(96);
   await frame("menu-open-128");
   await advance(640);
   await frame("menu-open-settled");
-  assert.equal(await page.getByRole("switch").getAttribute("aria-checked"), "true");
-  assert.equal(await page.locator('.lg-segmented [role="radio"]:last-child').getAttribute("aria-checked"), "true");
-  assert.equal(await page.locator('.lg-tab-bar [role="tab"]:last-child').getAttribute("aria-selected"), "true");
-  assert.equal(await page.getByRole("menu").count(), 1);
+  assert.equal(await operation("switch selected state", () => page.getByRole("switch").getAttribute("aria-checked")), "true");
+  assert.equal(await operation("segment selected state", () => page.locator('.lg-segmented [role="radio"]:last-child').getAttribute("aria-checked")), "true");
+  assert.equal(await operation("tab selected state", () => page.locator('.lg-tab-bar [role="tab"]:last-child').getAttribute("aria-selected")), "true");
+  assert.equal(await operation("menu count", () => page.getByRole("menu").count()), 1);
   assert.deepEqual(errors, []);
   for (const [control, first, second] of [
     ["Switch", "switch-held-48", "switch-held-128"],
@@ -287,7 +333,7 @@ async function capture(name, browser, theme) {
     const state = label => frames.get(label).geometry.find(entry => entry.control === control).nodes;
     assert.notDeepEqual(state(first), state(second), name + " " + control + " must actually animate");
   }
-  await page.close();
+  await operation("page.close", () => page.close(), CLEANUP_TIMEOUT_MS);
   return frames;
 }
 
@@ -310,8 +356,10 @@ function compareFrame(label, a, b) {
 }
 
 let browser;
+let failure;
 try {
-  browser = await chromium.launch({
+  console.log("Launching Chromium for upstream parity");
+  browser = await bounded("chromium.launch", () => chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
     args: [
       ...(noWebGL ? ["--disable-webgl"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),
@@ -319,7 +367,7 @@ try {
       "--enable-begin-frame-control", "--deterministic-mode", "--run-all-compositor-stages-before-draw",
       "--disable-threaded-animation", "--disable-threaded-scrolling",
     ],
-  });
+  }));
   const failures = [];
   const results = [];
   for (const theme of themes) {
@@ -347,7 +395,23 @@ try {
   await writeFile(join(artifacts, "report.json"), JSON.stringify(report, null, 2));
   assert.equal(failures.length, 0, 'Pixel or layout differences. Artifacts in ' + artifacts + '\n' + JSON.stringify(failures, null, 2));
   console.log('Identical RGBA pixels, layout, canvas output and computed motion in all', results.length, 'paired frames. Report:', join(artifacts, "report.json"));
+} catch (error) {
+  failure = error;
+  throw error;
 } finally {
-  await browser?.close();
-  server.close();
+  const cleanup = await Promise.allSettled([
+    bounded("browser.close", () => browser?.close(), diagnostics, CLEANUP_TIMEOUT_MS),
+    bounded("server.close", () => new Promise((resolve, reject) => {
+      server.close(error => error ? reject(error) : resolve());
+      server.closeAllConnections();
+    }), diagnostics, CLEANUP_TIMEOUT_MS),
+  ]);
+  const cleanupErrors = cleanup.filter(result => result.status === "rejected");
+  if (cleanupErrors.length) {
+    if (failure) console.error("Parity failed before cleanup:", failure);
+    for (const result of cleanupErrors) console.error("Parity cleanup failed:", result.reason);
+    // A stuck browser transport must not keep the CI process alive after the
+    // bounded cleanup failed. Preserve the failure and exit unsuccessfully.
+    process.exit(1);
+  }
 }
