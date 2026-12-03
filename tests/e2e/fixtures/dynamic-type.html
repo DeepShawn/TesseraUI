@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" data-material="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../../../platforms/web/dist/tessera.css">
+  <title>Dynamic type control regression fixture</title>
+  <style>
+    body { margin: 16px; }
+    section { margin-block: 16px; }
+    .index-host { position: relative; height: 200px; }
+    #type-index-list { position: relative; height: 100%; overflow-y: auto; }
+    #type-index-list > [data-index] { min-height: 200px; }
+  </style>
+</head>
+<body class="ts-root">
+  <section><div id="type-wheel"></div></section>
+  <section><div id="type-otp" class="ts-otp" data-length="6" aria-label="验证码"></div></section>
+  <section><div id="type-tags" class="ts-input ts-taginput" data-value="甲,乙"><input aria-label="标签输入"></div></section>
+  <section><nav id="type-tabs" class="ts-tabbar" aria-label="通用导航">
+    <button class="ts-tabbar-item" type="button"><i class="ts-icon" data-icon="home"></i>概览</button>
+    <button class="ts-tabbar-item" type="button"><i class="ts-icon" data-icon="grid"></i>组件</button>
+    <button class="ts-tabbar-item" type="button"><i class="ts-icon" data-icon="layers"></i>玻璃</button>
+    <button class="ts-tabbar-item" type="button"><i class="ts-icon" data-icon="info"></i>关于</button>
+  </nav></section>
+  <section><ol id="type-steps" class="ts-steps"><li class="ts-step"><span class="ts-step-title">一</span></li><li class="ts-step"><span class="ts-step-title">二</span></li></ol></section>
+  <section class="index-host"><div id="type-index-list" data-indexbar>
+    <div data-index="A">A</div><div data-index="B">B</div><div data-index="C">C</div>
+    <div data-index="D">D</div><div data-index="E">E</div><div data-index="F">F</div>
+  </div></section>
+  <script type="module">
+    import Tessera from '../../../platforms/web/dist/tessera.js';
+    Tessera.init();
+    window.createTypeWheel = () => Tessera.wheel(document.querySelector('#type-wheel'), {
+      columns: [{ label: '数字', value: 6, items: Array.from({ length: 30 }, (_, value) => ({ value, label: String(value).padStart(2, '0') })) }],
+    });
+    window.typeWheel = window.createTypeWheel();
+    window.typeIndex = Tessera.indexBar(document.querySelector('#type-index-list'));
+    window.fixtureReady = true;
+  </script>
+</body>
+</html>

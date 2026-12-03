@@ -138,7 +138,7 @@ const part = (node: ReactNode, type: unknown): node is VNode => isValidElement(n
  * what it holds scrolls when it's taller than the window.
  */
 export const Modal: ReturnType<typeof forwardRef<ModalProps, HTMLDialogElement>> & ModalParts = /* @__PURE__ */ Object.assign(
-  forwardRef<ModalProps, HTMLDialogElement>("LgModal", { props: ["title", "action", "footer", "size"], booleans: ["defaultOpen", "closeButton", "dismissible"], models: { open: "onOpenChange" } }, function Modal(
+  forwardRef<ModalProps, HTMLDialogElement>("LgModal", { props: ["title", "action", "footer", "size"], booleans: ["open", "defaultOpen", "closeButton", "dismissible"], models: { open: "onOpenChange" } }, function Modal(
   {
     open: controlled,
     defaultOpen = false,

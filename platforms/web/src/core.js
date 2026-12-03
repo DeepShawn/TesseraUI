@@ -731,7 +731,9 @@ function applyMaterial(material) {
   const root = document.documentElement;
   if (material === 'liquid-glass') root.dataset.material = material;
   else if (material === true || material === 'glass') root.dataset.material = 'glass';
-  else delete root.dataset.material;
+  // An explicit solid choice must survive initCore's design defaults, including
+  // a temporary accessibility fallback in LiquidUI / fusion designs.
+  else root.dataset.material = 'solid';
   initLiquidGlass();
 }
 

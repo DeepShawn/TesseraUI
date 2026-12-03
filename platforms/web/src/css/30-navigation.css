@@ -46,8 +46,8 @@
 .ts-pages::-webkit-scrollbar { display: none; }
 .ts-page { flex: none; }
 .ts-page {
-  min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: var(--ts-radius-grout); cursor: pointer;
-  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 13px/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
+  min-width: 2.25rem; height: 2.25rem; padding: 0 8px; border: 0; border-radius: var(--ts-radius-grout); cursor: pointer;
+  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 0.8125rem/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
   background-image: var(--ts-layer-edge-soft); display: inline-grid; place-items: center;
 }
 .ts-pages > button:first-of-type { border-radius: 12px var(--ts-radius-grout) var(--ts-radius-grout) 12px; }
@@ -65,15 +65,15 @@
 
 /* ---------- 步骤条 Steps ---------- */
 .ts-steps { display: flex; margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.ts-step { flex: 1; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--ts-space-3); position: relative; counter-increment: step; min-width: 0; }
+.ts-step { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--ts-space-3); position: relative; counter-increment: step; min-width: 0; }
 .ts-step::before {
-  content: counter(step); grid-row: span 2; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 11px;
-  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 14px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
+  content: counter(step); grid-row: span 2; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 11px;
+  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 0.875rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
   box-shadow: var(--ts-recess); position: relative; z-index: 1;
 }
 /* 连接线是一道砖缝样式的细槽 */
-.ts-step:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: 44px; right: 12px; height: 3px; border-radius: 2px; background: var(--ts-fill-control-off); }
-.ts-step-title { font: var(--ts-font-label); padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline-end: var(--ts-space-3); background: var(--_bg, var(--ts-bg-surface)); position: relative; z-index: 1; justify-self: start; }
+.ts-step:not(:last-child)::after { content: ""; position: absolute; top: calc(1rem - 1px); left: calc(2rem + 12px); right: 12px; height: 3px; border-radius: 2px; background: var(--ts-fill-control-off); }
+.ts-step-title { font: var(--ts-font-label); max-width: 100%; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline-end: var(--ts-space-3); background: var(--_bg, var(--ts-bg-surface)); position: relative; z-index: 1; justify-self: start; }
 .ts-step-desc { font: var(--ts-font-caption); color: var(--ts-text-secondary); padding-inline-end: var(--ts-space-3); }
 .ts-step[data-status="done"]::before { content: ""; box-shadow: none; background:
   url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>') center / 16px no-repeat, var(--ts-layer-sheen), var(--ts-layer-edge-solid), var(--ts-accent-control); }
@@ -81,7 +81,7 @@
 .ts-step[data-status="current"]::before { background-color: var(--ts-text-primary); color: var(--ts-bg-surface); background-image: var(--ts-layer-sheen), var(--ts-layer-edge-solid); box-shadow: 0 0 0 4px var(--ts-accent-subtle); }
 .ts-step[data-status="error"]::before { content: "!"; background-color: var(--ts-danger-solid); color: #fff; box-shadow: none; }
 .ts-steps.ts-vertical { flex-direction: column; gap: var(--ts-space-5); }
-.ts-steps.ts-vertical .ts-step:not(:last-child)::after { top: 40px; bottom: calc(var(--ts-space-5) * -1 + 6px); left: 14.5px; right: auto; width: 3px; height: auto; }
+.ts-steps.ts-vertical .ts-step:not(:last-child)::after { top: calc(2rem + 8px); bottom: calc(var(--ts-space-5) * -1 + 6px); left: calc(1rem - 1.5px); right: auto; width: 3px; height: auto; }
 
 /* ---------- 命令面板 CommandPalette ---------- */
 dialog.ts-command {
@@ -91,9 +91,9 @@ dialog.ts-command {
 }
 dialog.ts-command[open] { display: flex; flex-direction: column; }
 dialog.ts-command::backdrop { background: var(--ts-bg-scrim); }
-.ts-command-search { display: flex; align-items: center; gap: var(--ts-space-3); padding: 0 var(--ts-space-5); height: 60px; box-shadow: inset 0 -1px 0 var(--ts-border-subtle); }
+.ts-command-search { display: flex; align-items: center; gap: var(--ts-space-3); padding: 0 var(--ts-space-5); height: 3.75rem; box-shadow: inset 0 -1px 0 var(--ts-border-subtle); }
 .ts-command-search .ts-icon { width: 20px; height: 20px; color: var(--ts-text-tertiary); }
-.ts-command-search input { flex: 1; height: 100%; border: 0; outline: 0; background: none; color: var(--ts-text-primary); font: var(--ts-font-body); font-size: 17px; }
+.ts-command-search input { flex: 1; height: 100%; border: 0; outline: 0; background: none; color: var(--ts-text-primary); font: var(--ts-font-body); font-size: 1.0625rem; }
 .ts-command-search input::placeholder { color: var(--ts-text-tertiary); }
 .ts-command-list { flex: 1; overflow: auto; padding: var(--ts-space-2); overscroll-behavior: contain; }
 .ts-command-group { margin: var(--ts-space-3) var(--ts-space-3) var(--ts-space-1); }

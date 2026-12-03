@@ -1062,31 +1062,23 @@ export const tokens = {
       "material": "liquid-glass",
       "font": {
         "sans": [
+          "Geist Variable",
           "-apple-system",
           "BlinkMacSystemFont",
-          "SF Pro Text",
-          "Inter",
-          "Segoe UI Variable Text",
           "Segoe UI",
           "Roboto",
           "PingFang SC",
-          "Hiragino Sans GB",
           "Microsoft YaHei UI",
-          "Noto Sans SC",
           "sans-serif"
         ],
         "display": [
+          "Geist Variable",
           "-apple-system",
           "BlinkMacSystemFont",
-          "SF Pro Display",
-          "Inter",
-          "Segoe UI Variable Display",
           "Segoe UI",
           "Roboto",
           "PingFang SC",
-          "Hiragino Sans GB",
           "Microsoft YaHei UI",
-          "Noto Sans SC",
           "sans-serif"
         ]
       },

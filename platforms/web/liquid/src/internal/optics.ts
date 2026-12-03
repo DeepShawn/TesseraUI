@@ -1,4 +1,4 @@
-import { depthOf, flat, mask, outline, shapeOf, tuning, whenIdle, type Lens, type LensOptions, type Shape } from "./lens";
+import { depthOf, flat, mask, outline, reducedTransparency, shapeOf, tuning, whenIdle, type Lens, type LensOptions, type Shape } from "./lens";
 
 // Glass over a picture, a video or a canvas draws all of itself. What's
 // behind it is already pixels, so it's made a texture straight from the
@@ -622,7 +622,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
   // A lens that's lifted later, as a thumb is, has its stage and its picture made ready meanwhile, so its first
   // lift doesn't wait on either. Not for someone who's asked for less transparency, who is shown neither.
   const ready = whenIdle(() => {
-    if (gone || matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) return;
+    if (gone || reducedTransparency() || matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) return;
     const on = stage();
     if (on && from && !from.texture && media instanceof HTMLImageElement) refresh(on, from, frames);
   });
@@ -718,7 +718,7 @@ export function createOpticLens(glass: HTMLElement, media: Media | null, options
       if (active) other.setActive(true);
     },
     draw(on, frame) {
-      if (!to || !shape || !style) return;
+      if (!to || !shape || !style || reducedTransparency()) return;
       // Laid out at another size, as a menu's card is while it grows, it has
       // another shape: only glass scaled as it stands keeps the one it had.
       if (glass.offsetWidth !== shape.width || glass.offsetHeight !== shape.height) {

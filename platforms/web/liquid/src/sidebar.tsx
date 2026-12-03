@@ -1,4 +1,5 @@
 import {
+  Children,
   childrenOf,
   present,
   type RefObject,
@@ -20,7 +21,7 @@ import {
   type ReactElement,
   type ReactNode, bind, component, px } from "./internal/hooks";
 import { createPortal, flushSync } from "./internal/hooks";
-import { h, mergeProps } from "vue";
+import { h, inject, mergeProps } from "vue";
 
 import { Button, type ButtonProps } from "./button";
 import { useControllable } from "./internal/controllable";
@@ -53,9 +54,18 @@ const SidebarContext = createContext<Shared | null>(null);
 
 /** The sidebar's state, and what changes it, anywhere under a `SidebarProvider`. */
 export function useSidebar(): SidebarContextValue {
-  const context = useContext(SidebarContext);
-  if (!context) throw new Error("useSidebar must be used within a SidebarProvider.");
-  return context;
+  const shared = inject(SidebarContext.key);
+  if (!shared?.value) throw new Error("useSidebar must be used within a SidebarProvider.");
+  // setup() runs once. Read the current provider value when the consumer renders or acts.
+  return {
+    get state() { return shared.value!.state; },
+    get open() { return shared.value!.open; },
+    get openMobile() { return shared.value!.openMobile; },
+    get isMobile() { return shared.value!.isMobile; },
+    setOpen: (open) => shared.value!.setOpen(open),
+    setOpenMobile: (open) => shared.value!.setOpenMobile(open),
+    toggleSidebar: () => shared.value!.toggleSidebar(),
+  };
 }
 
 export interface SidebarProviderProps extends HTMLAttributes<HTMLDivElement> {
@@ -74,7 +84,7 @@ export interface SidebarProviderProps extends HTMLAttributes<HTMLDivElement> {
  * Holds a sidebar and the content beside it, and whether the sidebar is open:
  * what `SidebarTrigger` and `useSidebar` reach.
  */
-export const SidebarProvider = /* @__PURE__ */ forwardRef<SidebarProviderProps, HTMLDivElement>("LgSidebarProvider", { props: ["shortcut", "breakpoint"], booleans: ["defaultOpen"], models: { open: "onOpenChange" } }, function SidebarProvider(
+export const SidebarProvider = /* @__PURE__ */ forwardRef<SidebarProviderProps, HTMLDivElement>("LgSidebarProvider", { props: ["shortcut", "breakpoint"], booleans: ["open", "defaultOpen"], models: { open: "onOpenChange" } }, function SidebarProvider(
     { defaultOpen = true, open: controlled, onOpenChange, shortcut = "b", breakpoint = 768, className, children, ...props },
     forwardedRef,
   ) {
@@ -317,7 +327,9 @@ const chevron = (
  * at the content's. In the content's toolbar it stays where it is.
  */
 export const SidebarTrigger = /* @__PURE__ */ forwardRef<ButtonProps, HTMLButtonElement>("LgSidebarTrigger", { props: ["icon"] }, function SidebarTrigger({ icon = sidebarIcon, className, onClick, ...props }, ref) {
-  const { id, isMobile, open, openMobile, toggleSidebar } = useSidebar() as Shared;
+  const sidebar = useContext(SidebarContext);
+  if (!sidebar) throw new Error("SidebarTrigger must be used within a SidebarProvider.");
+  const { id, isMobile, open, openMobile, toggleSidebar } = sidebar;
   const { bar, claim } = useContext(WithinContext);
   const own = bar !== undefined;
   useEffect(() => (own ? claim!() : undefined), [own, claim]);
@@ -426,7 +438,7 @@ const GroupContext = createContext<Disclosure | null>(null);
 export interface SidebarGroupProps extends DivProps, Collapses {}
 
 /** A section of the sidebar: a `SidebarGroupLabel` over a `SidebarGroupContent`. With `collapsible`, its label shows and hides its content. */
-export const SidebarGroup = /* @__PURE__ */ forwardRef<SidebarGroupProps, HTMLDivElement>("LgSidebarGroup", { booleans: ["collapsible", "defaultOpen"], models: { open: "onOpenChange" } }, function SidebarGroup({ collapsible, defaultOpen, open, onOpenChange, className, ...props }, ref) {
+export const SidebarGroup = /* @__PURE__ */ forwardRef<SidebarGroupProps, HTMLDivElement>("LgSidebarGroup", { booleans: ["collapsible", "open", "defaultOpen"], models: { open: "onOpenChange" } }, function SidebarGroup({ collapsible, defaultOpen, open, onOpenChange, className, ...props }, ref) {
   const disclosure = useDisclosure({ collapsible, defaultOpen, open, onOpenChange });
   return (
     <GroupContext.Provider value={disclosure}>
@@ -504,7 +516,7 @@ export interface SidebarMenuItemProps extends HTMLAttributes<HTMLLIElement>, Col
  * action. With `collapsible`, it gets a chevron that shows and hides the
  * `SidebarMenuSub` under it.
  */
-export const SidebarMenuItem = /* @__PURE__ */ forwardRef<SidebarMenuItemProps, HTMLLIElement>("LgSidebarMenuItem", { booleans: ["collapsible", "defaultOpen"], models: { open: "onOpenChange" } }, function SidebarMenuItem(
+export const SidebarMenuItem = /* @__PURE__ */ forwardRef<SidebarMenuItemProps, HTMLLIElement>("LgSidebarMenuItem", { booleans: ["collapsible", "open", "defaultOpen"], models: { open: "onOpenChange" } }, function SidebarMenuItem(
     { collapsible, defaultOpen, open, onOpenChange, className, children, ...props },
     ref,
   ) {
@@ -548,8 +560,16 @@ function slot(render: ReactElement | undefined, props: Record<string, unknown>, 
     );
   }
   // Theirs win where both set a value; classes, styles and listeners are combined.
-  const theirs = (render.props ?? {}) as Record<string, unknown>;
-  return h(render.type as string, mergeProps(ours, theirs), (present(children) ? children : childrenOf(render)) as never);
+  const element = Children.only(render);
+  const theirs = (element.props ?? {}) as Record<string, unknown>;
+  const merged = mergeProps(ours, theirs);
+  // Let a supplied link cancel the press before the sidebar moves its selection.
+  for (const name of Object.keys(theirs)) {
+    if (/^on[A-Z]/.test(name) && ours[name] && theirs[name]) {
+      merged[name] = mergeProps({ [name]: theirs[name] }, { [name]: ours[name] })[name];
+    }
+  }
+  return h(element.type as string, merged, (present(children) ? children : childrenOf(element)) as never);
 }
 
 interface Row {

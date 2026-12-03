@@ -32,6 +32,7 @@ jobs:
           cp -R demo _site/demo
           cp -R platforms/web/dist _site/platforms/web/dist
           cp -R apps/tessera/dist _site/app
+          node -e "require('fs').writeFileSync('_site/build-info.json', JSON.stringify({commit: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID}) + '\n')"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

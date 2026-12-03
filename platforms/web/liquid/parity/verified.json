@@ -1,0 +1,40 @@
+{
+  "upstream": "090f183fa66b402f2f81c982d01dfd476d49f16e",
+  "rootFontSize": 16,
+  "viewport": {
+    "width": 840,
+    "height": 540
+  },
+  "fixtureCount": 17,
+  "comparisons": [
+    {
+      "mode": "webgl",
+      "browser": "158.0.8127.0",
+      "frames": 28,
+      "failures": 0,
+      "sourceDigest": "47e7e3bb11c5cf99a621cf7bef9665c10953741941528dbce0659f11af79a6b3"
+    },
+    {
+      "mode": "fallback",
+      "browser": "158.0.8127.0",
+      "frames": 28,
+      "failures": 0,
+      "sourceDigest": "47e7e3bb11c5cf99a621cf7bef9665c10953741941528dbce0659f11af79a6b3"
+    },
+    {
+      "mode": "integration-webgl",
+      "browser": "158.0.8127.0",
+      "frames": 28,
+      "failures": 0,
+      "sourceDigest": "47e7e3bb11c5cf99a621cf7bef9665c10953741941528dbce0659f11af79a6b3"
+    },
+    {
+      "mode": "integration-fallback",
+      "browser": "158.0.8127.0",
+      "frames": 28,
+      "failures": 0,
+      "sourceDigest": "47e7e3bb11c5cf99a621cf7bef9665c10953741941528dbce0659f11af79a6b3"
+    }
+  ],
+  "result": "Identical RGBA pixels, geometry, canvas output and computed motion in all 112 paired frames."
+}

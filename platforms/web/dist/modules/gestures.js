@@ -151,7 +151,9 @@ export function infiniteScroll(root, { onLoad, rootMargin = '200px' } = {}) {
 // 字母索引栏：点击或在索引条上滑动快速跳到分组；滑动时显示大字气泡
 // 结构：滚动容器里的每个分组标题带 data-index="A"
 // ------------------------------------------------------------------
+const indexBarInstances = new WeakMap();
 export function indexBar(container) {
+  indexBarInstances.get(container)?.destroy();
   const groups = [...container.querySelectorAll('[data-index]')];
   if (!groups.length) return;
   // 分组标题是吸顶元素，吸住时 offsetTop 会变；在每个标题前放一个不吸顶的标记，用它的位置来跳转
@@ -188,7 +190,11 @@ export function indexBar(container) {
     bubble.style.top = `${r.top - hr.top + r.height / 2}px`;
     navigator.vibrate?.(5);
   };
-  const at = (y) => { const r = bar.getBoundingClientRect(); return Math.floor(((y - r.top - 6) / (r.height - 12)) * groups.length); };
+  // Use visible button positions, including the bar's internal scroll offset.
+  const at = (y) => {
+    const i = [...bar.children].findIndex((button) => y < button.getBoundingClientRect().bottom);
+    return i < 0 ? groups.length - 1 : i;
+  };
   bar.addEventListener('pointerdown', (e) => {
     bar.setPointerCapture(e.pointerId);
     bar.setAttribute('data-active', '');
@@ -200,13 +206,34 @@ export function indexBar(container) {
   const end = () => { bar.onpointermove = null; bar.removeAttribute('data-active'); bubble.hidden = true; };
   bar.addEventListener('pointerup', end);
   bar.addEventListener('pointercancel', end);
+  bar.addEventListener('scroll', end, { passive: true });
+  const resizeObserver = new ResizeObserver(() => {
+    bar.toggleAttribute('data-scrollable', bar.scrollHeight > bar.clientHeight + 1);
+  });
+  resizeObserver.observe(bar);
   bar.addEventListener('keydown', (e) => { const b = e.target.closest('button'); if (b && e.key === 'Enter') { current = -1; jump([...bar.children].indexOf(b), true); } });
-  container.addEventListener('scroll', () => {
+  const onScroll = () => {
     if (bar.hasAttribute('data-active')) return;
     let i = 0;
     marks.forEach((m, k) => { if (m.offsetTop <= container.scrollTop + 1) i = k; });
     [...bar.children].forEach((b, k) => b.setAttribute('aria-current', k === i));
-  }, { passive: true });
+  };
+  container.addEventListener('scroll', onScroll, { passive: true });
+  let disposed = false;
+  const api = {
+    destroy() {
+      if (disposed) return;
+      disposed = true;
+      resizeObserver.disconnect();
+      container.removeEventListener('scroll', onScroll);
+      bar.remove(); bubble.remove();
+      marks.forEach((mark) => mark.remove());
+      container.classList.remove('ts-has-indexbar');
+      if (indexBarInstances.get(container) === api) indexBarInstances.delete(container);
+    },
+  };
+  indexBarInstances.set(container, api);
+  return api;
 }
 
 export function initGestures(root = document) {

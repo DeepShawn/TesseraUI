@@ -210,7 +210,9 @@ export function calendar(root, { mode = 'single', value = null, min = null, max 
 // ------------------------------------------------------------------
 // 滚轮选择器：每列是一个原生滚动容器（scroll-snap 吸附），惯性和手感交给系统
 // ------------------------------------------------------------------
+const wheelInstances = new WeakMap();
 export function wheel(root, { columns, onChange = () => {} } = {}) {
+  wheelInstances.get(root)?.destroy();
   root.classList.add('ts-wheel');
   root.replaceChildren();
   const cols = columns.map((col, ci) => {
@@ -220,13 +222,23 @@ export function wheel(root, { columns, onChange = () => {} } = {}) {
     return c;
   }).filter(Boolean);
   const values = () => cols.map((c) => c.value);
-  return {
+  let disposed = false;
+  const api = {
     get value() { return values(); },
     /** 滚到第 i 列的第 valueIndex 项（弹簧动画） */
     set(i, valueIndex) { cols[i].scrollTo(valueIndex, true); },
     /** 替换第 i 列的选项（例如月份变了，“日”的天数跟着变），尽量保持原来的值 */
     setItems(i, items, value) { cols[i].setItems(items, value); },
+    /** Dispose observers and gestures before permanently removing the wheel. */
+    destroy() {
+      if (disposed) return;
+      disposed = true;
+      cols.forEach((col) => col.destroy());
+      if (wheelInstances.get(root) === api) wheelInstances.delete(root);
+    },
   };
+  wheelInstances.set(root, api);
+  return api;
 }
 
 // 滚轮的一列：自己处理拖动、惯性和吸附，不用浏览器的滚动吸附（那是硬停，没有弹簧）。
@@ -236,6 +248,8 @@ export function wheel(root, { columns, onChange = () => {} } = {}) {
 const WHEEL_SPRING = { omega: 13, zeta: 0.7 };
 function wheelColumn(col, ci, changed) {
   const el = document.createElement('div');
+  const lifetime = new AbortController();
+  const listen = (type, handler, options) => el.addEventListener(type, handler, { ...options, signal: lifetime.signal });
   el.className = 'ts-wheel-col';
   el.tabIndex = 0;
   el.setAttribute('role', 'listbox');
@@ -244,8 +258,9 @@ function wheelColumn(col, ci, changed) {
   track.className = 'ts-wheel-track';
   el.append(track);
 
-  let items = [], nodes = [], index = 0;
-  const row = () => parseFloat(getComputedStyle(el).getPropertyValue('--_row')) || 36;
+  let items = [], nodes = [], index = 0, disposed = false;
+  // A custom property retains its rem unit; computed line-height resolves it to px.
+  const row = () => parseFloat(getComputedStyle(el).lineHeight) || 36;
   const maxPos = () => Math.max(0, (items.length - 1) * row());
   const { omega, zeta } = WHEEL_SPRING;
   const spring = new Spring(0, { stiffness: omega * omega, damping: 2 * zeta * omega }, (v) => render(v));
@@ -281,6 +296,7 @@ function wheelColumn(col, ci, changed) {
     }
   }
   const settle = () => {
+    if (disposed) return;
     const i = clamp(Math.round(pos / row()), 0, items.length - 1);
     if (i !== index) { index = i; changed(); }
   };
@@ -312,14 +328,14 @@ function wheelColumn(col, ci, changed) {
 
   // ---------- 拖动 ----------
   const tracker = new VelocityTracker();
-  el.addEventListener('pointerdown', (e) => {
+  listen('pointerdown', (e) => {
     if (e.button !== 0) return;
     spring.stop();
     dragging = true; moved = false; pid = e.pointerId;
     startY = e.clientY; startPos = pos;
     tracker.points = []; tracker.add(pos);
   });
-  el.addEventListener('pointermove', (e) => {
+  listen('pointermove', (e) => {
     if (!dragging || e.pointerId !== pid) return;
     const dy = startY - e.clientY;
     if (!moved && Math.abs(dy) < 4) return;
@@ -344,12 +360,12 @@ function wheelColumn(col, ci, changed) {
     const projected = pos + v * (2 * zeta / omega);
     scrollTo(Math.round(projected / row()), true, v);
   };
-  el.addEventListener('pointerup', release);
-  el.addEventListener('pointercancel', release);
+  listen('pointerup', release);
+  listen('pointercancel', release);
 
   // ---------- 鼠标滚轮与触控板 ----------
   let wheelTarget = null, wheelTimer = 0;
-  el.addEventListener('wheel', (e) => {
+  listen('wheel', (e) => {
     const r = row();
     const d = e.deltaMode === 1 ? e.deltaY * r : e.deltaMode === 2 ? e.deltaY * el.clientHeight : e.deltaY;
     const base = wheelTarget ?? spring.target;
@@ -375,7 +391,7 @@ function wheelColumn(col, ci, changed) {
   }, { passive: false });
 
   // ---------- 键盘 ----------
-  el.addEventListener('keydown', (e) => {
+  listen('keydown', (e) => {
     const d = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key];
     // 动画还没停时连按，以上一次的目标为基准累加
     const target = Math.round(spring.target / row());
@@ -386,9 +402,34 @@ function wheelColumn(col, ci, changed) {
 
   setItems(col.items, col.value);
   // 加入页面、量出行高之后再摆一次
-  requestAnimationFrame(() => spring.set(index * row()));
+  const initialFrame = requestAnimationFrame(() => spring.set(index * row()));
+  let measuredRow = row();
+  const resizeObserver = new ResizeObserver(() => {
+    const next = row();
+    if (next === measuredRow) return;
+    measuredRow = next;
+    // A text-size change is geometry, not a value change. Keep the committed
+    // selection, and discard any gesture coordinates measured in the old scale.
+    clearTimeout(wheelTimer);
+    wheelTarget = null;
+    dragging = false;
+    el.classList.remove('is-dragging');
+    if (pid !== null && el.hasPointerCapture(pid)) el.releasePointerCapture(pid);
+    spring.set(index * next);
+  });
+  resizeObserver.observe(el);
   return {
     el, col, scrollTo, setItems,
+    destroy() {
+      if (disposed) return;
+      disposed = true;
+      resizeObserver.disconnect();
+      lifetime.abort();
+      cancelAnimationFrame(initialFrame);
+      clearTimeout(wheelTimer);
+      spring.stop();
+      if (pid !== null && el.hasPointerCapture(pid)) el.releasePointerCapture(pid);
+    },
     get index() { return index; },
     get value() { return items[index]?.value; },
   };
@@ -472,10 +513,11 @@ export function datePicker(root) {
   const min = root.dataset.min || null, max = root.dataset.max || null;
   let value = root.dataset.value || null;
   const show = () => { input.value = value ? formatDate(value) : ''; hidden.value = value || ''; };
-  let surface = null;
+  let surface = null, activeWheel = null;
   const commit = (k) => { value = k; show(); emit(root, 'change', { value }); surface.close(); input.focus(); };
   const open = () => {
     surface ??= makeSurface(root, '选择日期');
+    activeWheel?.destroy(); activeWheel = null;
     surface.body.replaceChildren();
     if (surface.compact) {
       // 手机：年 / 月 / 日 三列滚轮
@@ -484,7 +526,7 @@ export function datePicker(root) {
       const w = document.createElement('div');
       let y = d.getFullYear(), mo = d.getMonth() + 1, da = d.getDate();
       const daysOf = (yy, mm) => Array.from({ length: new Date(yy, mm, 0).getDate() }, (_, i) => ({ label: `${i + 1} 日`, value: i + 1 }));
-      const wp = wheel(w, {
+      const wp = activeWheel = wheel(w, {
         columns: [
           { label: '年', value: y, items: years.map((v) => ({ label: `${v} 年`, value: v })) },
           { label: '月', value: mo, items: Array.from({ length: 12 }, (_, i) => ({ label: `${i + 1} 月`, value: i + 1 })) },
@@ -551,15 +593,16 @@ export function timePicker(root) {
   const step = Number(root.dataset.step || 1);
   let value = root.dataset.value || '';
   const show = () => { input.value = value; };
-  let surface = null;
+  let surface = null, activeWheel = null;
   const open = () => {
     surface ??= makeSurface(root, '选择时间');
+    activeWheel?.destroy();
     surface.body.replaceChildren();
     let [h, m] = (value || '09:00').split(':').map(Number);
     m = Math.round(m / step) * step % 60;
     const w = document.createElement('div');
     w.style.minWidth = '220px';
-    wheel(w, {
+    activeWheel = wheel(w, {
       columns: [
         { label: '时', value: h, items: Array.from({ length: 24 }, (_, i) => ({ label: pad(i), value: i })) },
         { separator: ':' },

@@ -2,6 +2,11 @@
   aspect-ratio: 3;
   border-radius: 999px;
   pointer-events: none;
+}
+
+/* Tessera's material study is deliberately stylised. LiquidUI keeps the
+   upstream optics, frost and rim values, including the defaults on controls. */
+:root:not([data-design="liquid"]) .glass-preview-clear {
   --lg-glass-bend: 2.45;
   --lg-glass-depth: .7;
   --lg-glass-zoom: 1.12;
@@ -9,7 +14,7 @@
   --ts-liquid-shine: .74;
 }
 
-.glass-preview-sample {
+:root:not([data-design="liquid"]) .glass-preview-sample {
   --lg-glass-dispersion: .56;
   --lg-rim-shine: .64;
   --ts-liquid-blur: 5px;
@@ -45,6 +50,9 @@
 
 .glass-stage > .glass-stage-navigation {
   width: min(100%, 320px);
+}
+
+:root:not([data-design="liquid"]) .glass-stage > .glass-stage-navigation {
   --lg-glass-bend: 2.75;
   --lg-glass-depth: .72;
   --lg-glass-zoom: 1.12;
@@ -64,6 +72,9 @@
 .glass-stage .glass-preview-sample {
   border-radius: 22px;
   padding: 16px 22px;
+}
+
+:root:not([data-design="liquid"]) .glass-stage .glass-preview-sample {
   --lg-blur: 5px;
 }
 

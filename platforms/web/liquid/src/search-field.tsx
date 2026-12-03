@@ -1,6 +1,6 @@
 import { forwardRef, bind } from "./internal/hooks";
 
-import { Input, type InputProps } from "./input";
+import { Input, inputSpec, type InputProps } from "./input";
 
 export type SearchFieldProps = Omit<InputProps, "type">;
 
@@ -12,6 +12,6 @@ const magnifier = (
 );
 
 /** An `Input` for searching: a magnifier icon, a "Search" placeholder and, once it has text, a button that clears it. */
-export const SearchField = /* @__PURE__ */ forwardRef<SearchFieldProps, HTMLInputElement>("LgSearchField", {  }, function SearchField({ icon = magnifier, placeholder = "Search", ...props }, ref) {
+export const SearchField = /* @__PURE__ */ forwardRef<SearchFieldProps, HTMLInputElement>("LgSearchField", inputSpec, function SearchField({ icon = magnifier, placeholder = "Search", ...props }, ref) {
   return <Input ref={bind(ref)} type="search" icon={icon} placeholder={placeholder} {...props} />;
 });

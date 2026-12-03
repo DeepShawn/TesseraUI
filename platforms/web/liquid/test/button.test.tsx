@@ -1,5 +1,6 @@
 import { act, bind, createRef, fireEvent, render, screen } from "./utils";
 import type { CSSProperties } from "../src/internal/hooks";
+import { defineComponent, h, ref } from "vue";
 import { expect, test, vi } from "vitest";
 
 import { Button } from "../src";
@@ -283,6 +284,25 @@ test("loading shows a spinner, keeps focus and takes no presses", async () => {
   expect(button.hasAttribute("aria-disabled")).toBe(false);
   await fireEvent.click(button);
   expect(onClick).toHaveBeenCalledTimes(2);
+});
+
+test("a new label and loading spinner spring from the button's previous width", async () => {
+  const busy = ref(false);
+  const App = defineComponent(() => () =>
+    h(Button, { loading: busy.value }, () => busy.value ? "Preparing document" : "Print"),
+  );
+  const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (this: HTMLElement) {
+    return this.textContent?.includes("Preparing document") ? 180 : 60;
+  });
+  try {
+    await render(<App />);
+    const button = screen.getByRole("button", { name: "Print" });
+    await act(() => { busy.value = true; });
+    expect(button.hasAttribute("data-morphing")).toBe(true);
+    expect(button.style.width).toBe("60px");
+  } finally {
+    width.mockRestore();
+  }
 });
 
 test("a drag stretches it under a press, and --lg-press-stretch: none keeps it its shape, set on it or above it", async () => {

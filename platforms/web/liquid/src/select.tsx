@@ -30,7 +30,7 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
  * pop-up button. The list is the browser's own, so it's the system's on a
  * phone, and it labels and submits as a select.
  */
-export const Select = /* @__PURE__ */ forwardRef<SelectProps, HTMLSelectElement>("LgSelect", { props: ["items", "defaultValue", "style", "size"], models: {value: "onValueChange"} }, function Select({ items, value: controlled, defaultValue, onValueChange, size, className, style, ...props }, forwardedRef) {
+export const Select = /* @__PURE__ */ forwardRef<SelectProps, HTMLSelectElement>("LgSelect", { props: ["items", "defaultValue", "style", "size"], booleans: ["disabled"], models: {value: "onValueChange"} }, function Select({ items, value: controlled, defaultValue, onValueChange, size, className, style, ...props }, forwardedRef) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
   useImperativeHandle(forwardedRef, () => selectRef.current!);

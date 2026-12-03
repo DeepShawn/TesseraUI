@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-material="liquid-glass">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../../../platforms/web/dist/tessera.css">
+    <link rel="stylesheet" href="../../../platforms/web/dist/liquid-ui.css">
+    <title>Apple accessibility regression fixture</title>
+    <style>
+      body { margin: 16px; background: var(--ts-bg-canvas); }
+      #local { position: relative; padding: 20px; border-radius: 16px; }
+      #opaque-reference { background-color: var(--ts-bg-elevated); }
+    </style>
+  </head>
+  <body class="ts-root">
+    <nav id="global" class="ts-navbar">全局材质</nav>
+    <section id="local" data-liquid-glass="clear">
+      <label>保留输入 <input id="preserved" value="未改动"></label>
+      <button id="action" type="button">保留事件</button>
+    </section>
+    <nav id="frosted" class="ts-navbar ts-glass">局部毛玻璃</nav>
+    <input id="local-switch" type="checkbox" class="ts-switch ts-glass" aria-label="局部玻璃开关">
+    <div id="local-segmented" class="ts-segmented ts-glass" role="radiogroup" aria-label="局部分段">
+      <label><input type="radio" name="fixture-range" checked><span>选中项</span></label>
+      <label><input type="radio" name="fixture-range"><span>其它项</span></label>
+    </div>
+    <div id="active-slider" class="ts-slider" data-dragging><span class="ts-slider-thumb" data-active></span></div>
+    <div id="opaque-reference">不透明参考</div>
+    <script type="module">
+      import Tessera from '../../../platforms/web/dist/tessera.js';
+      window.actionCount = 0;
+      document.querySelector('#action').addEventListener('click', () => ++window.actionCount);
+      Tessera.init();
+      window.fixtureReady = true;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/DeepShawn/LiquidUI.git",
+  "commit": "090f183fa66b402f2f81c982d01dfd476d49f16e",
+  "ref": "vue-v1.0.2",
+  "framework": "Vue 3",
+  "source": "vue/src",
+  "styles": "src/styles.css",
+  "syncedComponents": [
+    "button.tsx",
+    "combobox.tsx",
+    "input.tsx",
+    "modal.tsx",
+    "search-field.tsx",
+    "select.tsx",
+    "sheet.tsx",
+    "sidebar.tsx",
+    "slider.tsx",
+    "switch.tsx",
+    "internal/hooks.ts"
+  ],
+  "retainedAdaptations": [
+    "Dynamic Type sizes and text reflow",
+    "Native reduced-transparency notifications and renderer shutdown",
+    "Shared SVG filter ids across the lazy material bundle and Vue components",
+    "Responsive segment slots and menu containment"
+  ]
+}

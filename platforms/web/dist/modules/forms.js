@@ -121,6 +121,7 @@ export function numberInput(root) {
 // ------------------------------------------------------------------
 export function otpInput(root) {
   const length = Number(root.dataset.length || 6);
+  root.style.setProperty('--_length', length);
   const input = document.createElement('input');
   Object.assign(input, { inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: length, spellcheck: false });
   input.setAttribute('aria-label', root.getAttribute('aria-label') || `${length} 位验证码`);

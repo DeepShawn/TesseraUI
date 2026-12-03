@@ -19,7 +19,7 @@
   right: max(var(--ts-space-5), env(safe-area-inset-right)); bottom: max(var(--ts-space-5), env(safe-area-inset-bottom));
   display: inline-flex; align-items: center; justify-content: center; gap: var(--ts-space-2);
   min-width: 56px; height: 56px; padding: 0 16px 2px; border: 0; border-radius: 20px; cursor: pointer;
-  background-color: var(--ts-accent-solid); color: var(--ts-text-on-solid); font: var(--ts-font-label); font-size: 15px;
+  background-color: var(--ts-accent-solid); color: var(--ts-text-on-solid); font: var(--ts-font-label); font-size: 0.9375rem;
   background-image: var(--ts-layer-sheen), var(--ts-layer-edge-solid);
   box-shadow: var(--ts-shadow-2);
 }
@@ -54,12 +54,17 @@
 .ts-number > :last-child { border-radius: var(--ts-radius-grout) var(--_outer) var(--_outer) var(--ts-radius-grout); }
 
 /* ---------- 验证码 OTPInput：一排凹槽砖；真正的输入框盖在上面、透明 ---------- */
-/* 窄屏时每格从 48 收到最小 32，不撑出屏幕 */
-.ts-otp { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(32px, 48px); gap: var(--ts-space-2); max-width: 100%; }
+/* 默认每格 32–48px。放大文字后按可用宽度换行，真实输入框仍覆盖整个区域。 */
+.ts-otp {
+  position: relative; display: inline-grid;
+  width: min(100%, calc(var(--_length, 6) * 3rem + (var(--_length, 6) - 1) * var(--ts-space-2)));
+  grid-template-columns: repeat(auto-fit, minmax(min(2rem, 100%), 1fr));
+  gap: var(--ts-space-2); max-width: 100%;
+}
 .ts-otp-cell {
-  width: 100%; height: 56px; display: grid; place-items: center; border-radius: var(--ts-radius-md);
+  width: 100%; height: 3.5rem; display: grid; place-items: center; border-radius: var(--ts-radius-md);
   background: var(--ts-fill-default); box-shadow: var(--ts-recess), 0 0 0 var(--ts-border-width) var(--ts-border-field);
-  font: 600 24px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); font-variant-numeric: tabular-nums;
+  font: 600 1.5rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); font-variant-numeric: tabular-nums;
   transition: background-color var(--ts-duration-fast) var(--ts-ease-standard), box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
 .ts-otp-cell[data-filled] { animation: ts-settle var(--ts-spring-snappy-duration) var(--ts-spring-snappy); }
@@ -68,7 +73,7 @@
 @keyframes ts-caret { 50% { opacity: 0; } }
 .ts-otp > input {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0;
-  font-size: 16px; /* 防止 iOS 聚焦时自动放大 */ letter-spacing: 2em; caret-color: transparent; color: transparent;
+  font-size: 1rem; /* 防止 iOS 聚焦时自动放大 */ letter-spacing: 2em; caret-color: transparent; color: transparent;
 }
 .ts-otp[data-invalid] .ts-otp-cell { box-shadow: inset 0 0 0 1px var(--ts-danger-text); animation: ts-shake 300ms var(--ts-ease-standard); }
 @keyframes ts-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
@@ -91,8 +96,8 @@
 
 /* ---------- 标签输入 TagInput ---------- */
 .ts-taginput { height: auto; min-height: var(--ts-size-md); flex-wrap: wrap; padding: 5px 6px; gap: 4px; cursor: text; }
-.ts-taginput > input { min-width: 80px; height: 28px; padding: 0 6px; }
-.ts-taginput .ts-tag { height: 28px; padding: 0 4px 0 10px; font: var(--ts-font-label); font-size: 13px; background: var(--ts-bg-surface); color: var(--ts-text-primary); box-shadow: 0 0 0 1px var(--ts-border-subtle); background-image: var(--ts-layer-edge-soft); animation: ts-settle var(--ts-spring-snappy-duration) var(--ts-spring-snappy); }
+.ts-taginput > input { min-width: 80px; height: 1.75rem; padding: 0 6px; }
+.ts-taginput .ts-tag { min-height: 1.75rem; padding: 0 4px 0 10px; font: var(--ts-font-label); font-size: 0.8125rem; background: var(--ts-bg-surface); color: var(--ts-text-primary); box-shadow: 0 0 0 1px var(--ts-border-subtle); background-image: var(--ts-layer-edge-soft); animation: ts-settle var(--ts-spring-snappy-duration) var(--ts-spring-snappy); }
 .ts-taginput .ts-tag button { display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 6px; background: none; color: var(--ts-text-tertiary); cursor: pointer; padding: 0; }
 .ts-taginput .ts-tag button:hover { background: var(--ts-state-hover); color: var(--ts-text-primary); }
 .ts-taginput .ts-tag[data-armed] { box-shadow: 0 0 0 1.5px var(--ts-danger-text); }
@@ -118,7 +123,7 @@
 .ts-slider-value {
   position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(4px) scale(.9); opacity: 0;
   padding: 4px 8px; border-radius: 8px; background: var(--ts-bg-inverse); color: var(--ts-text-inverse);
-  font: 600 12px/1.2 var(--ts-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+  font: 600 0.75rem/1.2 var(--ts-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
   transition: opacity var(--ts-duration-fast) var(--ts-ease-standard), transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy);
 }
 .ts-slider-thumb:focus-visible .ts-slider-value, .ts-slider[data-dragging] .ts-slider-thumb[data-active] .ts-slider-value { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }

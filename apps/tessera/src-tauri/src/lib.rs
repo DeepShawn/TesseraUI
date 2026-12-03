@@ -1,6 +1,7 @@
 //! TesseraUI 的 Tauri 窗口、系统信息与界面偏好（见 preferences.rs）。
 
 mod preferences;
+mod appearance;
 
 use preferences::Preferences;
 use serde::Serialize;
@@ -17,33 +18,10 @@ struct AppInfo {
     tauri: &'static str,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct SystemAppearance {
-    reduce_transparency: bool,
-    dynamic_type: bool,
-}
-
-#[cfg(target_os = "macos")]
-fn reduce_transparency() -> bool {
-    objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceTransparency()
-}
-
-#[cfg(target_os = "ios")]
-fn reduce_transparency() -> bool {
-    objc2_ui_kit::UIAccessibilityIsReduceTransparencyEnabled()
-}
-
-#[cfg(not(any(target_os = "macos", target_os = "ios")))]
-fn reduce_transparency() -> bool { false }
-
 /// Apple WebView 通过宿主补上网页无法读取的系统辅助功能。
 #[tauri::command]
-fn system_appearance() -> SystemAppearance {
-    SystemAppearance {
-        reduce_transparency: reduce_transparency(),
-        dynamic_type: cfg!(target_os = "ios"),
-    }
+async fn system_appearance<R: Runtime>(app: AppHandle<R>) -> Result<appearance::SystemAppearance, String> {
+    appearance::read(&app).await
 }
 
 /// 应用名称、版本与运行平台，显示在“关于”页。
@@ -78,9 +56,17 @@ fn save_preferences<R: Runtime>(app: AppHandle<R>, preferences: Preferences) -> 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![app_info, load_preferences, save_preferences, system_appearance])
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("TesseraUI 应用启动失败");
+    let mut observers: Option<appearance::Observers> = None;
+    app.run(move |app, event| match event {
+        // Ready 在原生事件循环的主线程运行，且此时 UIKit/AppKit 已初始化。
+        tauri::RunEvent::Ready => observers = Some(appearance::observe(app)),
+        // Tauri run() 直接退出进程，不会自动执行栈上的 Drop；这里显式解除监听。
+        tauri::RunEvent::Exit => drop(observers.take()),
+        _ => {}
+    });
 }

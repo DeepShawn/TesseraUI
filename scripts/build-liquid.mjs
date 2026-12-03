@@ -1,5 +1,5 @@
 // LiquidUI（Glisse，Vue 版）构建：platforms/web/liquid/src → dist/liquid-glass.js、dist/liquid-ui.js、dist/liquid-ui.css 与演示应用
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { build, transform } from 'esbuild';
@@ -9,6 +9,20 @@ const require = createRequire(import.meta.url);
 const packageDir = (name) => dirname(require.resolve(`${name}/package.json`));
 const liquidDir = join(ROOT, 'platforms/web/liquid');
 const liquidSource = join(liquidDir, 'src');
+// The standalone gallery uses the same locally served Geist face as upstream.
+// No external font request is needed on a phone or in the regression fixtures.
+const fontDir = join(ROOT, 'demo/fonts');
+mkdirSync(fontDir, { recursive: true });
+copyFileSync(join(packageDir('@fontsource-variable/geist'), 'files/geist-latin-wght-normal.woff2'), join(fontDir, 'geist-latin-wght-normal.woff2'));
+copyFileSync(join(packageDir('@fontsource-variable/geist'), 'LICENSE'), join(fontDir, 'Geist-LICENSE.txt'));
+for (const [name, file, license] of [
+  ['fraunces', 'fraunces-latin-full-normal.woff2', 'Fraunces'],
+  ['instrument-sans', 'instrument-sans-latin-wght-normal.woff2', 'Instrument-Sans'],
+]) {
+  const source = packageDir(`@fontsource-variable/${name}`);
+  copyFileSync(join(source, 'files', file), join(fontDir, file));
+  copyFileSync(join(source, 'LICENSE'), join(fontDir, `${license}-LICENSE.txt`));
+}
 const css = await transform(readFileSync(join(liquidSource, 'styles.css'), 'utf8'), { loader: 'css', minify: true });
 
 const vueLicense = readFileSync(join(packageDir('vue'), 'LICENSE'), 'utf8').trim();
@@ -70,6 +84,9 @@ await build({
   outfile: 'demo/liquid-demo.js',
   alias: { 'liquid-ui': join(liquidSource, 'index.ts') },
   define: vueFlags,
-  plugins: [inlineCss],
+  // Keep Tessera's module URL intact so its lazy glass/modules resolve in dist/.
+  plugins: [inlineCss, { name: 'demo-runtime', setup(b) {
+    b.onResolve({ filter: /^tessera-runtime$/ }, () => ({ path: '../platforms/web/dist/tessera.js', external: true }));
+  } }],
   banner: { js: withVue },
 });

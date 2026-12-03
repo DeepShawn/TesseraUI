@@ -841,8 +841,11 @@ export function shapeOf(glass: HTMLElement, style: CSSStyleDeclaration = getComp
 /** What says whether glass bends: `data-glisse-refraction="off"`, on it or on anything above it, and the nearest one says. */
 export const REFRACTION = "data-glisse-refraction";
 
+/** Native accessibility settings take precedence over local material overrides. */
+export const reducedTransparency = (): boolean => document.documentElement.dataset.transparency === "reduce";
+
 /** Whether the glass is to stay flat: frosted, tinted and lit at its rim, but bending nothing. */
-export const flat = (glass: Element): boolean => glass.closest(`[${REFRACTION}]`)?.getAttribute(REFRACTION) === "off";
+export const flat = (glass: Element): boolean => reducedTransparency() || glass.closest(`[${REFRACTION}]`)?.getAttribute(REFRACTION) === "off";
 
 /** What a lens reads off its glass: how far it reaches, in px, and how far its colours split. */
 export function tuning(
@@ -1127,7 +1130,7 @@ export function whenShown(callback: () => void): () => void {
 
 /** Whether nothing should be drawn ahead: on a page that isn't shown, where frames don't come, or for someone who's asked for less to move or less transparency. */
 export const quiet = (): boolean =>
-  document.hidden || matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more), (prefers-reduced-motion: reduce)").matches;
+  document.hidden || reducedTransparency() || matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more), (prefers-reduced-motion: reduce)").matches;
 
 /** Whether `control` isn't laid out, so has no first lift to draw ahead: off the page, undisplayed, or where nothing is drawn at all, as under a test's DOM. */
 export const unseen = (control: Element): boolean => !control.getClientRects().length;

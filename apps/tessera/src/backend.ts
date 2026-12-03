@@ -1,6 +1,7 @@
 // 与 Rust 后端（src-tauri）通信。在 Tauri 应用里调用后端命令；在浏览器里打开时没有后端，
 // 偏好退回到 localStorage，应用信息只给出浏览器能知道的部分。
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type { Design, Material, Shape } from "@tessera/tessera.js";
 import { appPreferencesKey, readMaterial } from "../../../demo/preview-material.js";
 
@@ -23,8 +24,17 @@ export interface AppInfo {
 export const native = isTauri();
 const DEFAULTS: Preferences = { design: "tessera", theme: "system", shape: null, material: null };
 
+export interface SystemAppearance {
+  reduceTransparency: boolean;
+  dynamicType: boolean;
+}
+
 export function systemAppearance() {
-  return invoke<{ reduceTransparency: boolean; dynamicType: boolean }>("system_appearance");
+  return invoke<SystemAppearance>("system_appearance");
+}
+
+export function listenSystemAppearance(changed: (appearance: SystemAppearance) => void) {
+  return listen<SystemAppearance>("system-appearance-changed", ({ payload }) => changed(payload));
 }
 
 export async function loadPreferences(): Promise<Preferences> {

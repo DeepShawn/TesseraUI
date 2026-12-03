@@ -57,37 +57,75 @@ const TARGETS = [
 ];
 const PROPS = ['borderTopLeftRadius', 'borderBottomRightRadius', 'backgroundColor', 'backgroundImage', 'color', 'boxShadow', 'height', 'paddingLeft', 'paddingTop', 'columnGap', 'rowGap', 'fontSize', 'fontWeight', 'borderTopWidth'];
 
+// Read the entire page's targets together, after styles and geometry have
+// stopped changing. A fixed delay can catch a late style switch mid-transition.
+async function settledStyles(page, targets) {
+  return page.evaluate(async ({ targets, props }) => {
+    const elements = targets.map(([, name, selector]) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`视觉目标缺失：${name}（${selector}）`);
+      return element;
+    });
+    const deadline = performance.now() + 5000;
+    let previous = '';
+    let stableSince = performance.now();
+    let values;
+    do {
+      values = elements.map((element) => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        const snapshot = Object.fromEntries(props.map((key) => [key,
+          key === 'height' ? `${Math.round(rect.height)}px` : style[key],
+        ]));
+        return { snapshot, geometry: [rect.x, rect.y, rect.width, rect.height].map((n) => Math.round(n * 1000) / 1000) };
+      });
+      const moving = document.getAnimations().some((animation) => {
+        const target = animation.effect?.target;
+        if (!(target instanceof Element) || animation.effect.getTiming().iterations === Infinity) return false;
+        if (!animation.pending && animation.playState !== 'running') return false;
+        return elements.some((element) => target.contains(element) || element.contains(target));
+      });
+      const signature = JSON.stringify(values);
+      const now = performance.now();
+      if (moving || document.fonts.status === 'loading' || signature !== previous) stableSince = now;
+      else if (now - stableSince >= 200) return values.map(({ snapshot }) => snapshot);
+      previous = signature;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    } while (performance.now() < deadline);
+    throw new Error(`视觉样式在 5 秒内未稳定：${targets.map(([, name]) => name).join(', ')}`);
+  }, { targets, props: PROPS });
+}
+
 (async () => {
   const b = await chromium.launch();
   const current = {};
   // tile / round / flow 是 TesseraUI 风格的三种外观；liquid / fusion 采用各自的默认外观。
-  const VARIANTS = { tile: '', round: '?shape=round&force', flow: '?shape=flow&force', liquid: '?design=liquid&force', fusion: '?design=fusion&force' };
+  const VARIANTS = { tile: '', round: '?shape=round&force', flow: '?shape=flow&force', liquid: '?shape=round&force', fusion: '?shape=flow&force' };
   for (const shape of Object.keys(VARIANTS)) for (const theme of ['light', 'dark']) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
-    // 不加载网络字体，样式与字体无关
+    // 阻断远程字体，避免网络时序改变回退字体；字体相关高度沿用下方容差。
     await p.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     for (const page of ['index', 'components']) {
       await p.goto(`${BASE}/demo/${page}.html${VARIANTS[shape]}`, { waitUntil: 'networkidle' });
-      await p.waitForTimeout(600);
-      for (const [pg, name, sel] of TARGETS) {
-        if (pg !== page) continue;
-        const style = await p.evaluate(([sel, props]) => {
-          const el = document.querySelector(sel);
-          if (!el) return null;
-          const s = getComputedStyle(el);
-          const o = {};
-          // 高度四舍五入；颜色、阴影原样记录
-          for (const k of props) o[k] = k === 'height' ? `${Math.round(el.getBoundingClientRect().height)}px` : s[k];
-          return o;
-        }, [sel, PROPS]);
-        current[`${shape}/${theme}/${name}`] = style;
-      }
+      // Keep the full Tessera component contract under every token palette.
+      // Public Liquid/Fusion entry links now lead to real Vue showcases, whose
+      // upstream pixels and interaction are checked separately.
+      if (['liquid', 'fusion'].includes(shape)) await p.evaluate(async (design) => {
+        const { default: T } = await import('../platforms/web/dist/tessera.js');
+        T.setDesign(design, { force: true, material: 'solid' });
+      }, shape);
+      const targets = TARGETS.filter(([pg]) => pg === page);
+      const styles = await settledStyles(p, targets);
+      targets.forEach(([, name], i) => { current[`${shape}/${theme}/${name}`] = styles[i]; });
       await p.screenshot({ path: path.join(OUT, `${shape}-${theme}-${page}.png`), fullPage: true });
     }
     await ctx.close();
   }
   await b.close();
+
+  const missing = Object.entries(current).filter(([, value]) => value === null).map(([key]) => key);
+  if (missing.length) throw new Error(`视觉目标缺失，禁止更新基准：${missing.join(', ')}`);
 
   if (UPDATE || !fs.existsSync(FILE)) {
     fs.writeFileSync(FILE, JSON.stringify(current, null, 1) + '\n');

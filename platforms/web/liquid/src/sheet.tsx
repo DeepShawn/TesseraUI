@@ -493,7 +493,7 @@ const Panel = component("LgPanel", {}, function Panel({
  * A sheet of glass that slides up over the page from its bottom edge, as
  * iOS 26's does: dragged between the heights it rests at, and down to close.
  */
-export const Sheet = /* @__PURE__ */ forwardRef<SheetProps, HTMLDialogElement>("LgSheet", { props: ["snapPoints", "activeSnapPoint", "setActiveSnapPoint", "fadeFromIndex", "title", "action"], booleans: ["open", "defaultOpen", "dismissible", "handle", "closeButton", "fullWidth"], models: {open: "onOpenChange"} }, function Sheet(
+export const Sheet = /* @__PURE__ */ forwardRef<SheetProps, HTMLDialogElement>("LgSheet", { props: ["snapPoints", "fadeFromIndex", "title", "action"], booleans: ["open", "defaultOpen", "dismissible", "handle", "closeButton", "fullWidth"], models: { open: "onOpenChange", activeSnapPoint: "setActiveSnapPoint" } }, function Sheet(
   {
     open: controlled,
     defaultOpen = false,
@@ -547,7 +547,7 @@ export const Sheet = /* @__PURE__ */ forwardRef<SheetProps, HTMLDialogElement>("
       aria-labelledby={title != null && shown && props["aria-label"] === undefined ? titleId : undefined}
       {...props}
     >
-      {(shown || ahead) && (
+      {shown || ahead ? (
         <Panel
           key={shown ? "shown" : "ahead"}
           dialog={ref}
@@ -563,9 +563,9 @@ export const Sheet = /* @__PURE__ */ forwardRef<SheetProps, HTMLDialogElement>("
           closeButton={closeButton}
           action={shown ? action : null}
         >
-          {shown && children}
+          {shown ? children : null}
         </Panel>
-      )}
+      ) : null}
     </dialog>
   );
 });

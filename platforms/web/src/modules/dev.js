@@ -194,7 +194,8 @@ export function hexView(root, { data = new Uint8Array(0), highlights = [], colum
   const scroll = root.querySelector('.ts-hex-scroll'), space = root.querySelector('.ts-hex-space'), rowsEl = root.querySelector('.ts-hex-rows');
   const head = root.querySelector('.ts-hex-bytes'), status = root.querySelector('.ts-hex-status'), legend = root.querySelector('.ts-hex-legend');
   let cols = columns || 16, anchor = 0, focus = 0, hover = -1;
-  const rowH = () => parseFloat(getComputedStyle(root).getPropertyValue('--_row')) || 26;
+  // Read the resolved line height in CSS pixels: --_row may be in rem.
+  const rowH = () => parseFloat(getComputedStyle(root).lineHeight) || 26;
   const toneOf = (i) => highlights.find((h) => i >= h.from && i < h.to);
   legend.innerHTML = highlights.map((h) => `<span><i data-tone="${h.tone || 'accent'}"></i>${esc(h.label || '')} <code>${h.from}–${h.to - 1}</code></span>`).join('');
 

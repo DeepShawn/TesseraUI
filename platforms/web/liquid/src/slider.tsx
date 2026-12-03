@@ -120,7 +120,7 @@ function rehearse(root: HTMLElement, busy: () => boolean): Rehearsal {
   return rehearsing(run, end, () => kindOf(root, root.querySelector(".lg-slider-thumb")!), root);
 }
 
-export const Slider = /* @__PURE__ */ forwardRef<SliderProps, HTMLInputElement>("LgSlider", { props: ["defaultValue", "min", "max", "step"], models: {value: "onValueChange"} }, function Slider(
+export const Slider = /* @__PURE__ */ forwardRef<SliderProps, HTMLInputElement>("LgSlider", { props: ["defaultValue", "min", "max", "step"], booleans: ["disabled"], models: {value: "onValueChange"} }, function Slider(
   { value: valueProp, defaultValue, onValueChange, min = 0, max = 100, step = 1, className, style, ...props },
   forwardedRef,
 ) {

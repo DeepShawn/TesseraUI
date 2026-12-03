@@ -3,18 +3,19 @@
 /* ================= 风格 data-design =================
    tessera（默认）不写任何规则。liquid 与 fusion 的颜色、字体由 tokens/design.json 生成到 tokens.css；
    外观与材质由 Tessera.setDesign() 一并设为 round / flow 与 liquid-glass。
-   这里只放两种风格共有的 LiquidUI 控件手感：胶囊开关与玻璃滑块、玻璃分段指示器、胶囊滑块。 */
+   这里只调整结合版中的 Tessera 控件。LiquidUI 展示与应用导航直接使用上游 Vue 组件，
+   不再用 .ts-* 的近似几何与弹簧冒充 LiquidUI。 */
 
 /* ---------- 开关：LiquidUI 的 62×28 胶囊轨道与横向胶囊滑块，按住时滑块变成一块放大的玻璃透镜 ---------- */
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch {
+:root[data-design="fusion"] .ts-switch {
   --_w: 62px; --_h: 28px; --_pad: 2px; --_thumb: 24px; --_thumb-w: 38px;
   --_travel: calc(var(--_w) - var(--_pad) * 2 - var(--_thumb-w) - var(--_stretch));
   --_r: 999px; --_tr: 999px;
   box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch.ts-sm { --_w: 46px; --_h: 22px; --_thumb: 18px; --_thumb-w: 28px; }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:checked { box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field); }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch::before {
+:root[data-design="fusion"] .ts-switch.ts-sm { --_w: 46px; --_h: 22px; --_thumb: 18px; --_thumb-w: 28px; }
+:root[data-design="fusion"] .ts-switch:checked { box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field); }
+:root[data-design="fusion"] .ts-switch::before {
   width: calc(var(--_thumb-w) + var(--_stretch));
   background-color: #fff; background-image: none;
   box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 3px 8px rgb(0 0 0 / .12);
@@ -23,8 +24,8 @@
               background-color var(--ts-duration-fast) var(--ts-ease-standard),
               box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active:not(:disabled), .is-dragging) { --_stretch: 4px; }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active:not(:disabled), .is-dragging)::before {
+:root[data-design="fusion"] .ts-switch:is(:active:not(:disabled), .is-dragging) { --_stretch: 4px; }
+:root[data-design="fusion"] .ts-switch:is(:active:not(:disabled), .is-dragging)::before {
   background-color: rgb(255 255 255 / .16);
   -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
   backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
@@ -32,24 +33,18 @@
               inset 0 0 0 .5px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .16);
   transform: translateX(calc(var(--_travel) * var(--_pos))) scale(1.4);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch.is-dragging::before {
+:root[data-design="fusion"] .ts-switch.is-dragging::before {
   transition: width var(--ts-spring-snappy-duration) var(--ts-spring-snappy);
 }
-/* LiquidUI 的开关开启是系统绿；结合版沿用 Tessera 的孔雀釉 */
-:root[data-design="liquid"] .ts-switch:checked,
-:root[data-design="liquid"] .ts-switch.is-dragging[data-preview="on"] { background-color: var(--ts-success-solid); }
-/* LiquidUI 的开关没有开 / 关标记；结合版保留 Tessera 的标记，不只靠颜色区分状态 */
-:root[data-design="liquid"] .ts-switch::after { display: none; }
-
 /* ---------- 分段控制：白色胶囊指示器，拖动时抬起成玻璃 ---------- */
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented-indicator {
+:root[data-design="fusion"] .ts-segmented-indicator {
   background-image: none;
   transition: border-radius var(--ts-duration-normal) var(--ts-ease-standard),
               background-color var(--ts-duration-fast) var(--ts-ease-standard),
               box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented.is-dragging .ts-segmented-indicator,
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented:active .ts-segmented-indicator {
+:root[data-design="fusion"] .ts-segmented.is-dragging .ts-segmented-indicator,
+:root[data-design="fusion"] .ts-segmented:active .ts-segmented-indicator {
   background-color: rgb(255 255 255 / .18);
   -webkit-backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
   backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
@@ -59,16 +54,16 @@
 :root[data-design="liquid"] .ts-segmented-indicator { background-color: var(--ts-bg-elevated); }
 
 /* ---------- 滑块：细轨道与胶囊滑块，拖动时滑块变成玻璃 ---------- */
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider { --_h: 6px; }
-:root:is([data-design="liquid"], [data-design="fusion"]) :is(.ts-slider-track, .ts-slider-fill) { border-radius: 999px; box-shadow: none; background-image: none; }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider-thumb {
+:root[data-design="fusion"] .ts-slider { --_h: 6px; }
+:root[data-design="fusion"] :is(.ts-slider-track, .ts-slider-fill) { border-radius: 999px; box-shadow: none; background-image: none; }
+:root[data-design="fusion"] .ts-slider-thumb {
   width: 38px; height: 24px; margin: -12px 0 0 -19px; border-radius: 999px;
   background-color: #fff; background-image: none;
   box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 3px 8px rgb(0 0 0 / .12), 0 0 0 var(--ts-border-width) var(--ts-border-field);
   transition: transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy),
               background-color var(--ts-duration-fast) var(--ts-ease-standard);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider[data-dragging] .ts-slider-thumb[data-active] {
+:root[data-design="fusion"] .ts-slider[data-dragging] .ts-slider-thumb[data-active] {
   background-color: rgb(255 255 255 / .16);
   -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
   backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
@@ -81,12 +76,14 @@
 
 /* 减弱透明度、增强对比度、强制颜色：玻璃滑块回到实色 */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active, .is-dragging)::before,
-  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-design="fusion"] .ts-switch:is(:active, .is-dragging)::before,
+  :root[data-design="fusion"] .ts-slider-thumb { background-color: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :root[data-design="fusion"] .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-design="fusion"] .ts-segmented input:checked + span { color: var(--ts-text-primary); }
 }
-:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-switch:is(:active, .is-dragging)::before,
-:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-switch:is(:active, .is-dragging)::before,
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-slider-thumb { background-color: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-segmented input:checked + span { color: var(--ts-text-primary); }
 
 }

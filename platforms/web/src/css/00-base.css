@@ -129,7 +129,7 @@
   --_h: var(--ts-size-md);
   --_px: var(--ts-space-4);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--ts-space-2);
-  height: var(--_h); padding: 0 var(--_px) 1px;
+  min-height: var(--_h); height: auto; padding: 0 var(--_px) 1px;
   border: 0; border-radius: var(--ts-radius-md);
   font: var(--ts-font-label); white-space: nowrap; cursor: pointer;
   background-color: var(--ts-fill-default); background-image: var(--ts-layer-edge-soft); color: var(--ts-text-primary);
@@ -137,7 +137,7 @@
   position: relative;
 }
 .ts-button.ts-sm { --_h: var(--ts-size-sm); --_px: var(--ts-space-3); border-radius: 11px; }
-.ts-button.ts-lg { --_h: var(--ts-size-lg); --_px: var(--ts-space-6); font-size: 16px; border-radius: 17px; }
+.ts-button.ts-lg { --_h: var(--ts-size-lg); --_px: var(--ts-space-6); font-size: 1rem; border-radius: 17px; }
 @media (pointer: coarse) {
   .ts-button.ts-sm::before, .ts-icon-button.ts-sm::before { content: ""; position: absolute; inset: -6px; }
 }
@@ -222,7 +222,7 @@
 /* 输入框内部的原生控件不画自己的焦点框，焦点由外层 .ts-input 的光晕表示（否则会出现双重框） */
 .ts-input > :is(input, select, textarea):focus-visible, .ts-otp > input:focus-visible, .ts-number input:focus-visible { outline: none; }
 .ts-input .ts-icon { width: 18px; height: 18px; }
-.ts-input > select { cursor: pointer; padding-inline-end: var(--ts-space-6); }
+.ts-input > select { cursor: pointer; padding-inline-end: var(--ts-space-6); overflow: hidden; text-overflow: ellipsis; }
 .ts-select { position: relative; }
 .ts-select::after {
   content: ""; position: absolute; right: var(--ts-space-3); width: 16px; height: 16px; pointer-events: none;
@@ -434,16 +434,16 @@ label.ts-list-item { cursor: pointer; }
 
 .ts-avatar {
   --_s: 40px; --_tint: var(--ts-accent-subtle);
-  width: var(--_s); height: var(--_s); border-radius: 36%; flex: none; position: relative;
+  width: var(--_s); height: var(--_s); min-width: 1.5em; min-height: 1.5em; border-radius: 36%; flex: none; position: relative;
   display: inline-grid; place-items: center;
   /* 浅底色是半透明的，先垫一层砖面色，重叠时不会透出下面那块 */
   background: linear-gradient(var(--_tint), var(--_tint)), var(--ts-bg-surface);
   color: var(--ts-accent-text);
-  font: 600 16px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
+  font: 600 1rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
 }
 .ts-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-.ts-avatar.ts-sm { --_s: 32px; font-size: 13px; }
-.ts-avatar.ts-lg { --_s: 56px; font-size: 22px; }
+.ts-avatar.ts-sm { --_s: 32px; font-size: 0.8125rem; }
+.ts-avatar.ts-lg { --_s: 56px; font-size: 1.375rem; }
 .ts-avatar-group { display: inline-flex; }
 .ts-avatar-group > .ts-avatar { box-shadow: 0 0 0 var(--ts-tile-grout) var(--ts-bg-surface); }
 .ts-avatar-group > .ts-avatar + .ts-avatar { margin-inline-start: -6px; }
@@ -459,17 +459,17 @@ label.ts-list-item { cursor: pointer; }
 /* ================= 徽标 Badge / 标签 Tag ================= */
 
 .ts-badge {
-  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: 7px; font: 600 11px/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
+  display: inline-grid; place-items: center; min-width: 1.125rem; min-height: 1.125rem; padding: 0 5px;
+  border-radius: 7px; font: 600 0.6875rem/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
   background: var(--ts-danger-solid); color: var(--ts-text-on-solid);
 }
-.ts-badge.ts-dot { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 3px; }
+.ts-badge.ts-dot { min-width: 8px; min-height: 8px; width: 8px; height: 8px; padding: 0; border-radius: 3px; }
 .ts-avatar > .ts-badge, .ts-icon-button > .ts-badge { position: absolute; top: -3px; right: -3px; box-shadow: 0 0 0 2px var(--ts-bg-surface); }
 .ts-icon-button > .ts-badge { top: 3px; right: 1px; }
 .ts-icon-button > .ts-badge.ts-dot { top: 7px; right: 7px; }
 
 .ts-tag {
-  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--ts-radius-sm);
+  display: inline-flex; align-items: center; gap: 4px; min-height: 1.5rem; padding: 0 8px; border-radius: var(--ts-radius-sm);
   font: var(--ts-font-caption); font-weight: 600; white-space: nowrap;
   background: var(--ts-fill-default); color: var(--ts-text-secondary);
 }
@@ -509,12 +509,13 @@ label.ts-list-item { cursor: pointer; }
 .ts-menu-item.ts-danger, .ts-menu-item.ts-danger .ts-icon { color: var(--ts-danger-text); }
 /* 分隔线是一道砖缝 */
 .ts-menu-sep { height: var(--ts-tile-grout); margin: var(--ts-space-1) calc(var(--ts-space-1) * -1); background: var(--ts-bg-canvas); }
-.ts-kbd { margin-inline-start: auto; font: 500 11px/1 var(--ts-font-mono); color: var(--ts-text-secondary); padding: 3px 6px 4px; border-radius: 6px; background-image: var(--ts-layer-edge-soft); box-shadow: 0 0 0 1px var(--ts-border-subtle); }
+.ts-kbd { margin-inline-start: auto; font: 500 0.6875rem/1 var(--ts-font-mono); color: var(--ts-text-secondary); padding: 3px 6px 4px; border-radius: 6px; background-image: var(--ts-layer-edge-soft); box-shadow: 0 0 0 1px var(--ts-border-subtle); }
 
 .ts-scrim { position: fixed; inset: 0; z-index: var(--ts-z-overlay); background: var(--ts-bg-scrim); }
 
 dialog.ts-dialog {
-  z-index: var(--ts-z-modal); width: min(440px, calc(100vw - 32px)); padding: var(--ts-space-6); border: 0;
+  /* Override the UA's em-based maximum: increasing text must not shrink the dialog. */
+  z-index: var(--ts-z-modal); width: min(440px, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: var(--ts-space-6); border: 0;
   border-radius: var(--ts-radius-2xl); background: var(--ts-bg-elevated); color: var(--ts-text-primary);
   box-shadow: var(--ts-shadow-3), 0 0 0 var(--ts-border-width) var(--ts-border-surface);
 }
@@ -565,14 +566,15 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 
 /* 底部标签栏：一排砖，选中的那块上釉 */
 .ts-tabbar {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--ts-tile-grout);
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--ts-tile-grout);
   padding: var(--ts-space-2) var(--ts-space-3) max(var(--ts-space-3), env(safe-area-inset-bottom));
   background: var(--ts-bg-canvas); box-shadow: 0 -1px 0 var(--ts-border-subtle);
 }
 .ts-tabbar-item {
-  display: grid; place-items: center; align-content: center; gap: 3px; height: 52px; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center; align-content: center; gap: 3px; min-height: 3.25rem; min-width: 0; height: auto; border: 0; background: none; cursor: pointer;
+  white-space: normal; overflow-wrap: anywhere;
   border-radius: var(--ts-radius-md);
-  font: 600 10px/14px var(--ts-font-sans); color: var(--ts-text-secondary);
+  font: 600 0.625rem/0.875rem var(--ts-font-sans); color: var(--ts-text-secondary);
   transition: background-color var(--ts-duration-normal) var(--ts-ease-standard), color var(--ts-duration-normal) var(--ts-ease-standard);
 }
 .ts-tabbar-item .ts-icon { width: 22px; height: 22px; }
@@ -603,7 +605,33 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
   :root[data-material="glass"] .ts-toast .ts-button.ts-text { color: var(--ts-accent-text); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-material="glass"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast) { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--ts-bg-elevated); }
+  :root[data-material="glass"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast),
+  :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast).ts-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--ts-bg-elevated); }
+  .ts-switch.ts-glass::before, :root[data-material="glass"] .ts-switch::before {
+    background-color: #fff !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .ts-segmented.ts-glass .ts-segmented-indicator, :root[data-material="glass"] .ts-segmented-indicator {
+    background-color: var(--ts-bg-elevated) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+}
+/* Native Apple hosts supply the same preference even where WebKit lacks the media feature. */
+:root[data-transparency="reduce"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast).ts-glass,
+:root[data-transparency="reduce"][data-material="glass"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--ts-bg-elevated);
+}
+:root[data-transparency="reduce"] .ts-switch.ts-glass::before,
+:root[data-transparency="reduce"][data-material="glass"] .ts-switch::before {
+  background-color: #fff !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+:root[data-transparency="reduce"] .ts-segmented.ts-glass .ts-segmented-indicator,
+:root[data-transparency="reduce"][data-material="glass"] .ts-segmented-indicator {
+  background-color: var(--ts-bg-elevated) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 
 /* 连续曲率圆角：Web 端暂不启用 corner-shape。Chromium 当前的实现边缘抗锯齿不足，

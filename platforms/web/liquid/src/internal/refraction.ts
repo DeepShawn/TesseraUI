@@ -705,7 +705,7 @@ export function onBackdropChange(found: () => void): () => void {
         tell();
       });
     });
-    watcher.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: [MARK, REFRACTION] });
+    watcher.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: [MARK, REFRACTION, "data-transparency"] });
     sizes = new ResizeObserver(() => {
       let changed = false;
       for (const [content, was] of sized) {

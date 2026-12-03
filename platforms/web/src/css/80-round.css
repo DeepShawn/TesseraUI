@@ -133,7 +133,7 @@
   padding: 6px; border-radius: var(--ts-round-pill);
   background: var(--ts-bg-elevated); box-shadow: var(--ts-shadow-2), 0 0 0 var(--ts-border-width) var(--ts-border-subtle);
 }
-:root:is([data-shape="round"], [data-shape="flow"]) .ts-tabbar-item { height: 50px; border-radius: var(--ts-round-pill); }
+:root:is([data-shape="round"], [data-shape="flow"]) .ts-tabbar-item { min-height: 3.125rem; border-radius: var(--ts-round-pill); }
 
 /* 毛玻璃仍然可选：放在最后，盖过上面的实色选中块 */
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-segmented.ts-glass .ts-segmented-indicator,
@@ -308,7 +308,7 @@
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-swipe-actions > button { background-image: none; }
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-ptr-indicator { border-radius: 50%; }
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-indexbar { border-radius: var(--ts-round-pill); }
-:root:is([data-shape="round"], [data-shape="flow"]) .ts-indexbar button { border-radius: 50%; width: 18px; height: 18px; }
+:root:is([data-shape="round"], [data-shape="flow"]) .ts-indexbar button { border-radius: 50%; width: 1.125rem; height: 1.125rem; }
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-index-bubble { border-radius: 50%; background-image: var(--ts-layer-sheen); }
 
 

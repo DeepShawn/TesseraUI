@@ -324,24 +324,26 @@
 
 /* Button */
 
-/* A control's size: `size` on it, or on a Modal for everything inside. With
+/* Text and text-bearing controls share a 16px/rem baseline. A host using
+   -apple-system-body or a larger browser font grows both together.
+   A control's size: `size` on it, or on a Modal for everything inside. With
    none, each keeps its own. */
 :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size="sm"] {
-  --lg-control-size: 28px;
+  --lg-control-size: 1.75rem;
   --lg-control-pad: 12px;
-  --lg-control-font: 13px;
+  --lg-control-font: 0.8125rem;
 }
 
 :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size="md"] {
-  --lg-control-size: 32px;
+  --lg-control-size: 2rem;
   --lg-control-pad: 14px;
-  --lg-control-font: 13px;
+  --lg-control-font: 0.8125rem;
 }
 
 :is(.lg-button, .lg-input, .lg-select, .lg-stepper, .lg-segmented, .lg-dialog)[data-size="lg"] {
-  --lg-control-size: 40px;
+  --lg-control-size: 2.5rem;
   --lg-control-pad: 16px;
-  --lg-control-font: 14px;
+  --lg-control-font: 0.875rem;
 }
 
 .lg-button {
@@ -349,13 +351,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: var(--lg-control-size, 40px);
+  height: var(--lg-control-size, 2.5rem);
   padding: 0 var(--lg-control-pad, 16px);
   border: 0;
-  border-radius: calc(var(--lg-control-size, 40px) / 2);
+  border-radius: calc(var(--lg-control-size, 2.5rem) / 2);
   color: var(--lg-foreground);
   font: inherit;
-  font-size: var(--lg-control-font, 14px);
+  font-size: var(--lg-control-font, 0.875rem);
   cursor: pointer;
   /* A long press keeps pressing, as on iOS, rather than selecting the label. */
   touch-action: manipulation;
@@ -389,7 +391,7 @@
 }
 
 .lg-button[data-icon="only"] {
-  width: var(--lg-control-size, 40px);
+  width: var(--lg-control-size, 2.5rem);
   padding: 0;
 }
 
@@ -511,7 +513,7 @@
    --lg-thumb-inset on every side: none here, 2px on a segmented control. */
 .lg-tab-bar {
   --lg-tab-width: 84px;
-  --lg-tab-height: 32px;
+  --lg-tab-height: 2rem;
   --lg-tab-inset: 4px;
   --lg-thumb-inset: 0px;
   --lg-lens-grow-x: 27px;
@@ -623,7 +625,7 @@
   width: var(--lg-tab-slot, var(--lg-tab-width));
   height: var(--lg-tab-height);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .lg-tab {
@@ -665,9 +667,8 @@
 .lg-tab-text {
   display: block;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* text-box trims the line box, not the ink: clipping here cuts descenders
+     even at the default size and differs from LiquidUI's rendered labels. */
   text-box: trim-both cap alphabetic;
 }
 
@@ -675,7 +676,7 @@
    others in full colour and the selected one in --lg-tab-selected. */
 .lg-tab-bar[data-icons] {
   --lg-tab-width: 72px;
-  --lg-tab-height: 52px;
+  --lg-tab-height: 3.25rem;
   --lg-lens-grow-x: 24px;
   --lg-lens-grow-y: 16px;
   --lg-tab-selected: color-mix(in srgb, var(--lg-fill), var(--lg-tab-vivid));
@@ -684,7 +685,7 @@
 .lg-tab-bar[data-icons] :is(.lg-tab, .lg-tab-copy) {
   flex-direction: column;
   gap: 1px;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 500;
 }
 
@@ -884,7 +885,7 @@
    alone, exactly as the tab bar's. */
 .lg-segmented {
   --lg-tab-width: 84px;
-  --lg-tab-height: var(--lg-control-size, 32px);
+  --lg-tab-height: var(--lg-control-size, 2rem);
   --lg-tab-inset: 0px;
   --lg-thumb-inset: 2px;
   --lg-lens-grow-x: 24px;
@@ -904,7 +905,7 @@
 }
 
 .lg-segmented :is(.lg-tab, .lg-tab-copy) {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* Every label in full colour, the selected one in medium, as UIKit sets it.
@@ -950,9 +951,9 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 360px;
-  height: var(--lg-control-size, 40px);
+  height: var(--lg-control-size, 2.5rem);
   padding: 0 var(--lg-control-pad, 14px);
-  border-radius: calc(var(--lg-control-size, 40px) / 2);
+  border-radius: calc(var(--lg-control-size, 2.5rem) / 2);
   color: var(--lg-foreground);
   --lg-glass: var(--lg-field-glass);
   --lg-saturate: var(--lg-field-saturate);
@@ -984,7 +985,7 @@
   color: inherit;
   background: none;
   font: inherit;
-  font-size: var(--lg-control-font, 14px);
+  font-size: var(--lg-control-font, 0.875rem);
 }
 
 .lg-input input::placeholder {
@@ -1042,7 +1043,7 @@
   align-items: center;
   gap: 6px;
   color: var(--lg-placeholder);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .lg-input-trailing kbd {
@@ -1056,7 +1057,7 @@
   color: var(--lg-muted);
   background: var(--lg-within);
   box-shadow: inset 0 0 0 0.5px color-mix(in srgb, currentColor 30%, transparent);
-  font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 500 0.75rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .lg-input-trailing:has(> kbd:only-child) {
@@ -1404,7 +1405,7 @@
   width: min(200px, calc(100vw - 16px));
   border-radius: 20px;
   color: var(--lg-foreground);
-  font-size: 14px;
+  font-size: 0.875rem;
   transform-origin: calc(100% - 20px) 20px;
   touch-action: none;
   user-select: none;
@@ -1738,7 +1739,7 @@
   overflow: visible;
   color: var(--lg-foreground);
   background: none;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* Its glass grows out of the field (see combobox.tsx): down from its top
@@ -1889,6 +1890,28 @@
     color: var(--lg-placeholder);
   }
 }
+
+/* WKWebView receives this flag from its native host. Keep the fallback in the
+   component library so standalone and dynamically mounted controls share it. */
+:root[data-transparency="reduce"] .lg-glass:not(.lg-tab-lens, .lg-button:is([data-variant="filled"], [data-destructive])) {
+  background-color: Canvas;
+  background-image: linear-gradient(var(--lg-glass), var(--lg-glass));
+}
+:root[data-transparency="reduce"] .lg-button[data-destructive]:not([data-variant="filled"]) {
+  --lg-button-fill: var(--lg-tint);
+}
+:root[data-transparency="reduce"] :is(.lg-glass, .lg-tab-rim, .lg-switch-thumb, .lg-slider-thumb) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-transparency="reduce"] .lg-thumb-face { opacity: 1 !important; }
+:root[data-transparency="reduce"] .lg-drawn { display: none; }
+:root[data-transparency="reduce"] .lg-input[data-drawn] :is(input, .lg-input-icon) {
+  mix-blend-mode: normal;
+  caret-color: auto;
+}
+:root[data-transparency="reduce"] .lg-input[data-drawn] input::placeholder,
+:root[data-transparency="reduce"] .lg-input[data-drawn] .lg-input-icon { color: var(--lg-placeholder); }
 
 /* And for more contrast it has an edge that tells it from what it lies on. */
 @media (prefers-contrast: more) {
@@ -2068,16 +2091,17 @@
   overflow: hidden;
   color: inherit;
   font-family: inherit;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-style: normal;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 1.375rem;
   letter-spacing: normal;
   text-align: center;
   text-decoration: none;
   text-overflow: ellipsis;
   text-transform: none;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* A control for a title, such as a segmented control, keeps its own type
@@ -2192,7 +2216,7 @@ button.lg-sheet-handle:focus-visible {
   box-shadow:
     inset 0 0 0 0.5px var(--lg-edge),
     0 16px 48px var(--lg-shadow);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.3;
   will-change: transform, opacity;
 }
@@ -2218,7 +2242,7 @@ button.lg-sheet-handle:focus-visible {
   margin: 0 4px;
   padding: 0;
   border: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0;
@@ -2228,7 +2252,7 @@ button.lg-sheet-handle:focus-visible {
   margin: 8px 4px 0;
   padding: 0;
   color: var(--lg-foreground);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.3;
 }
 
@@ -2272,7 +2296,7 @@ button.lg-sheet-handle:focus-visible {
   --lg-blur: 30px;
   border-radius: var(--lg-modal-radius, 16px);
   overflow: hidden;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 
@@ -2307,9 +2331,9 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-modal-bar .lg-sheet-title:not(:has(> :is(.lg-glass, .lg-segmented))) {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
-  line-height: 16px;
+  line-height: 1rem;
   text-align: start;
 }
 
@@ -2905,7 +2929,7 @@ button.lg-sheet-handle:focus-visible {
   max-height: calc(100svh - 2 * var(--lg-sidebar-inset, 0px));
   border-radius: var(--lg-sidebar-radius, 16px);
   color: var(--lg-foreground);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.25;
   outline: none;
   transition:
@@ -3132,7 +3156,7 @@ button.lg-sheet-handle:focus-visible {
   background: none;
   color: var(--lg-muted);
   font: inherit;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   text-align: start;
   white-space: nowrap;
@@ -3334,7 +3358,7 @@ button.lg-sheet-handle:focus-visible {
 .lg-sidebar-menu-sub-button {
   min-height: 24px;
   padding-block: 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .lg-sidebar-menu-button[data-size="lg"] {
@@ -3395,7 +3419,7 @@ button.lg-sheet-handle:focus-visible {
   align-items: center;
   height: 30px;
   color: var(--lg-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -3470,7 +3494,7 @@ button.lg-sheet-handle:focus-visible {
   padding: 5px 10px;
   border-radius: 9px;
   color: var(--lg-foreground);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
@@ -3512,7 +3536,7 @@ button.lg-sheet-handle:focus-visible {
   gap: 8px;
   min-width: 0;
   color: var(--lg-foreground);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .lg-toolbar-spacer {
@@ -3548,13 +3572,13 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-toolbar-title-text {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
 .lg-toolbar-subtitle {
   color: var(--lg-muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 400;
 }
 
@@ -3562,7 +3586,7 @@ button.lg-sheet-handle:focus-visible {
   display: flex;
   flex: none;
   align-items: center;
-  height: 36px;
+  min-height: 2.25rem;
   gap: 4px;
   padding: 0 4px;
   border-radius: 18px;
@@ -3590,7 +3614,7 @@ button.lg-sheet-handle:focus-visible {
 }
 
 .lg-toolbar .lg-input {
-  height: 36px;
+  height: 2.25rem;
   border-radius: 18px;
 }
 
@@ -3603,7 +3627,7 @@ button.lg-sheet-handle:focus-visible {
   place-items: center;
   box-sizing: border-box;
   min-width: 36px;
-  height: 28px;
+  min-height: 1.75rem;
   margin: 0;
   padding: 0 8px;
   border: 0;
@@ -3626,7 +3650,7 @@ button.lg-sheet-handle:focus-visible {
 
 /* A button alone on its glass is the glass: it fills it, edge to edge. */
 .lg-toolbar-item:only-child {
-  height: 36px;
+  min-height: 2.25rem;
   margin-inline: -4px;
   border-radius: 18px;
 }
@@ -3737,7 +3761,7 @@ button.lg-sheet-handle:focus-visible {
   flex-direction: column;
   gap: 10px;
   color: var(--lg-foreground);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .lg-radio-group[data-orientation="horizontal"] {
@@ -3754,15 +3778,15 @@ button.lg-sheet-handle:focus-visible {
 .lg-stepper.lg-glass {
   display: inline-flex;
   align-items: center;
-  height: var(--lg-control-size, 32px);
-  border-radius: calc(var(--lg-control-size, 32px) / 2);
+  height: var(--lg-control-size, 2rem);
+  border-radius: calc(var(--lg-control-size, 2rem) / 2);
   color: var(--lg-foreground);
 }
 
 .lg-stepper button {
   display: grid;
   place-items: center;
-  width: calc(var(--lg-control-size, 32px) + 12px);
+  width: calc(var(--lg-control-size, 2rem) + 12px);
   height: 100%;
   margin: 0;
   padding: 0;
@@ -3822,8 +3846,8 @@ button.lg-sheet-handle:focus-visible {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: var(--lg-control-size, 40px);
-  border-radius: calc(var(--lg-control-size, 40px) / 2);
+  height: var(--lg-control-size, 2.5rem);
+  border-radius: calc(var(--lg-control-size, 2.5rem) / 2);
   color: var(--lg-foreground);
   transition: background-color 200ms ease;
   --lg-glass: var(--lg-field-glass);
@@ -3852,7 +3876,7 @@ button.lg-sheet-handle:focus-visible {
   background: none;
   color: inherit;
   font: inherit;
-  font-size: var(--lg-control-font, 14px);
+  font-size: var(--lg-control-font, 0.875rem);
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -3871,7 +3895,7 @@ button.lg-sheet-handle:focus-visible {
 @supports (-webkit-touch-callout: none) {
   .lg-input input,
   .lg-select select {
-    font-size: max(16px, var(--lg-control-font, 14px));
+    font-size: max(16px, var(--lg-control-font, 0.875rem));
   }
 }
 

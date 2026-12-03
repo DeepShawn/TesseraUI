@@ -23,7 +23,13 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   size?: "sm" | "md" | "lg";
 }
 
-export const Input = /* @__PURE__ */ forwardRef<InputProps, HTMLInputElement>("LgInput", { props: ["defaultValue", "icon", "trailing", "size"], booleans: ["clearable"], models: {value: "onValueChange"} }, function Input(
+export const inputSpec = {
+  props: ["defaultValue", "icon", "trailing", "size"],
+  booleans: ["clearable", "disabled"],
+  models: { value: "onValueChange" },
+};
+
+export const Input = /* @__PURE__ */ forwardRef<InputProps, HTMLInputElement>("LgInput", inputSpec, function Input(
   { value: valueProp, defaultValue = "", onValueChange, icon, trailing, clearable, size, className, style, ...props },
   forwardedRef,
 ) {

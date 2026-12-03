@@ -1,5 +1,5 @@
 {
-  "$description": "风格。tessera（默认）：TesseraUI 原有的镶嵌设计，石色、孔雀釉、软衬线与釉面砖；liquid：LiquidUI（原 Glisse）的设计，Apple 系统色、系统字体、胶囊形状、液态玻璃材质与玻璃滑块；fusion：二者结合，保留 Tessera 的矿物色与软衬线，形状、材质与控件手感取自 LiquidUI。shape / material 是切换风格时套用的外观与材质，之后仍可单独修改。",
+  "$description": "三套风格：tessera 保留矿物配色、软衬线和釉面砖；liquid 使用 DeepShawn/LiquidUI 上游 Vue 控件、原始光学参数与 Geist 字体；fusion 为釉光工作台，以实色矿物内容区搭配玻璃操作层。shape / material 仍可独立选择。",
   "default": "tessera",
   "tessera": {
     "shape": "tile",
@@ -10,31 +10,23 @@
     "material": "liquid-glass",
     "font": {
       "sans": [
+        "Geist Variable",
         "-apple-system",
         "BlinkMacSystemFont",
-        "SF Pro Text",
-        "Inter",
-        "Segoe UI Variable Text",
         "Segoe UI",
         "Roboto",
         "PingFang SC",
-        "Hiragino Sans GB",
         "Microsoft YaHei UI",
-        "Noto Sans SC",
         "sans-serif"
       ],
       "display": [
+        "Geist Variable",
         "-apple-system",
         "BlinkMacSystemFont",
-        "SF Pro Display",
-        "Inter",
-        "Segoe UI Variable Display",
         "Segoe UI",
         "Roboto",
         "PingFang SC",
-        "Hiragino Sans GB",
         "Microsoft YaHei UI",
-        "Noto Sans SC",
         "sans-serif"
       ]
     },

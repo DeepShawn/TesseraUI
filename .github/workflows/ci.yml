@@ -1,5 +1,5 @@
 name: CI
-# 平时只检查 Web 端（test、e2e）。原生三端（Android、Apple、Windows）只在发布完整版时手动运行：
+# 平时检查 Web、上游对照和 Apple WebView 桥接编译。原生组件库三端（Android、Apple、Windows）只在发布完整版时手动运行：
 # Actions → CI → Run workflow，勾选“完整版”。
 on:
   push:
@@ -30,8 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 安装 Playwright（仅用于测试，不是项目依赖）
-        run: npm install --no-save playwright axe-core@4 && npx playwright install --with-deps chromium
+      - name: 安装锁定的测试依赖和浏览器
+        run: npm ci && npx playwright install --with-deps chromium webkit
       - run: npm run build
       - name: 启动静态服务器
         run: python3 -m http.server 5173 &
@@ -39,6 +39,12 @@ jobs:
       - name: 展示应用交互检查
         if: always()
         run: npm run test:app-ui
+      - name: Apple 无障碍前端回归（Chromium 与 WebKit；设备验证另行执行）
+        if: always()
+        run: npm run test:apple-a11y
+      - name: LiquidUI 与釉光结合版的实际展示页
+        if: always()
+        run: npm run test:design-showcase && TESSERA_BROWSER=webkit npm run test:design-showcase
       - name: 端到端测试（圆融外观）
         if: always()
         run: npm run test:e2e
@@ -66,6 +72,51 @@ jobs:
           name: e2e-screenshots
           path: tests/e2e/screenshots/
           retention-days: 14
+
+  liquid-parity:
+    name: LiquidUI upstream parity (${{ matrix.renderer }}, integration=${{ matrix.integration }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [webgl, fallback]
+        integration: [false, true]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: DeepShawn/LiquidUI
+          ref: 090f183fa66b402f2f81c982d01dfd476d49f16e
+          path: .upstream-liquidui
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - name: Compare actual upstream pixels and motion
+        env:
+          LIQUIDUI_UPSTREAM_DIR: ${{ github.workspace }}/.upstream-liquidui
+          PARITY_ARTIFACT_DIR: tests/e2e/screenshots/parity
+        run: npm run test:liquid-parity -- ${{ matrix.renderer == 'fallback' && '--no-webgl' || '' }} ${{ matrix.integration && '--integration-css' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: liquid-parity-${{ matrix.renderer }}-${{ matrix.integration }}
+          path: tests/e2e/screenshots/parity/
+
+  apple-webview-check:
+    name: Apple WebView accessibility bridge compilation
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build && npm run app:build && npm run tauri:icons
+      - run: rustup update stable && rustup target add aarch64-apple-ios-sim
+      - name: Check macOS notification bridge
+        run: cargo check --locked --manifest-path apps/tessera/src-tauri/Cargo.toml
+      - name: Check iOS simulator notification bridge
+        run: cargo check --locked --manifest-path apps/tessera/src-tauri/Cargo.toml --target aarch64-apple-ios-sim
 
   android:
     if: github.event_name == 'workflow_dispatch' && inputs.full

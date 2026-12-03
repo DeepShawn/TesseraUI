@@ -85,7 +85,7 @@ function rehearse(el: HTMLButtonElement, travel: () => number, busy: () => boole
   return rehearsing(run, end, () => kindOf(el, el.querySelector(".lg-switch-thumb")!), el);
 }
 
-export const Switch = /* @__PURE__ */ forwardRef<SwitchProps, HTMLButtonElement>("LgSwitch", { booleans: ["checked", "defaultChecked"], models: {checked: "onCheckedChange"} }, function Switch(
+export const Switch = /* @__PURE__ */ forwardRef<SwitchProps, HTMLButtonElement>("LgSwitch", { booleans: ["checked", "defaultChecked", "disabled"], models: {checked: "onCheckedChange"} }, function Switch(
   { checked: checkedProp, defaultChecked = false, onCheckedChange, className, ...props },
   forwardedRef,
 ) {
@@ -184,7 +184,6 @@ export const Switch = /* @__PURE__ */ forwardRef<SwitchProps, HTMLButtonElement>
     const down = (event: PointerEvent) => {
       if (!event.isPrimary || event.button !== 0 || el.disabled) return;
       event.preventDefault();
-      if (event.pointerType === "mouse") el.focus({ preventScroll: true });
       ignoreClick = false;
       const box = el.getBoundingClientRect();
       gesture = {

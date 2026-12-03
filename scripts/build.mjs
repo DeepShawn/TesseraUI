@@ -72,7 +72,8 @@ function buildWeb() {
     ),
     `  --ts-line-height-reading: ${F.font.readingLineHeight};`,
     ...Object.entries(F.space).map(([k, v]) => `  --ts-space-${k}: ${v}px;`),
-    ...Object.entries(F.size).map(([k, v]) => `  --ts-size-${k}: ${v}px;`),
+    // Text controls grow with the same root size as their labels. Decoration stays in px.
+    ...Object.entries(F.size).map(([k, v]) => `  --ts-size-${k}: ${rem(v)};`),
     ...Object.entries(F.radius).map(([k, v]) => `  --ts-radius-${k}: ${v}px;`),
     `  --ts-border-width: ${F.border.width}px;`,
     `  --ts-focus-ring-width: ${F.focus.ringWidth}px;`,

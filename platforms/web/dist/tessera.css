@@ -38,10 +38,10 @@
   --ts-space-10: 40px;
   --ts-space-12: 48px;
   --ts-space-16: 64px;
-  --ts-size-sm: 32px;
-  --ts-size-md: 40px;
-  --ts-size-lg: 48px;
-  --ts-size-touch-min: 44px;
+  --ts-size-sm: 2rem;
+  --ts-size-md: 2.5rem;
+  --ts-size-lg: 3rem;
+  --ts-size-touch-min: 2.75rem;
   --ts-radius-grout: 6px;
   --ts-radius-sm: 8px;
   --ts-radius-md: 14px;
@@ -358,8 +358,8 @@
 
 /* ---------- 风格：liquid ---------- */
 :root[data-design="liquid"] {
-  --ts-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI Variable Text", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
-  --ts-font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI Variable Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --ts-font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --ts-font-serif: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei UI", sans-serif;
   --ts-font-serif-axes: normal;
   --ts-bg-canvas: #F2F2F7;
   --ts-bg-surface: #FFFFFF;
@@ -1059,7 +1059,7 @@
   --_h: var(--ts-size-md);
   --_px: var(--ts-space-4);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--ts-space-2);
-  height: var(--_h); padding: 0 var(--_px) 1px;
+  min-height: var(--_h); height: auto; padding: 0 var(--_px) 1px;
   border: 0; border-radius: var(--ts-radius-md);
   font: var(--ts-font-label); white-space: nowrap; cursor: pointer;
   background-color: var(--ts-fill-default); background-image: var(--ts-layer-edge-soft); color: var(--ts-text-primary);
@@ -1067,7 +1067,7 @@
   position: relative;
 }
 .ts-button.ts-sm { --_h: var(--ts-size-sm); --_px: var(--ts-space-3); border-radius: 11px; }
-.ts-button.ts-lg { --_h: var(--ts-size-lg); --_px: var(--ts-space-6); font-size: 16px; border-radius: 17px; }
+.ts-button.ts-lg { --_h: var(--ts-size-lg); --_px: var(--ts-space-6); font-size: 1rem; border-radius: 17px; }
 @media (pointer: coarse) {
   .ts-button.ts-sm::before, .ts-icon-button.ts-sm::before { content: ""; position: absolute; inset: -6px; }
 }
@@ -1152,7 +1152,7 @@
 /* 输入框内部的原生控件不画自己的焦点框，焦点由外层 .ts-input 的光晕表示（否则会出现双重框） */
 .ts-input > :is(input, select, textarea):focus-visible, .ts-otp > input:focus-visible, .ts-number input:focus-visible { outline: none; }
 .ts-input .ts-icon { width: 18px; height: 18px; }
-.ts-input > select { cursor: pointer; padding-inline-end: var(--ts-space-6); }
+.ts-input > select { cursor: pointer; padding-inline-end: var(--ts-space-6); overflow: hidden; text-overflow: ellipsis; }
 .ts-select { position: relative; }
 .ts-select::after {
   content: ""; position: absolute; right: var(--ts-space-3); width: 16px; height: 16px; pointer-events: none;
@@ -1364,16 +1364,16 @@ label.ts-list-item { cursor: pointer; }
 
 .ts-avatar {
   --_s: 40px; --_tint: var(--ts-accent-subtle);
-  width: var(--_s); height: var(--_s); border-radius: 36%; flex: none; position: relative;
+  width: var(--_s); height: var(--_s); min-width: 1.5em; min-height: 1.5em; border-radius: 36%; flex: none; position: relative;
   display: inline-grid; place-items: center;
   /* 浅底色是半透明的，先垫一层砖面色，重叠时不会透出下面那块 */
   background: linear-gradient(var(--_tint), var(--_tint)), var(--ts-bg-surface);
   color: var(--ts-accent-text);
-  font: 600 16px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
+  font: 600 1rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
 }
 .ts-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-.ts-avatar.ts-sm { --_s: 32px; font-size: 13px; }
-.ts-avatar.ts-lg { --_s: 56px; font-size: 22px; }
+.ts-avatar.ts-sm { --_s: 32px; font-size: 0.8125rem; }
+.ts-avatar.ts-lg { --_s: 56px; font-size: 1.375rem; }
 .ts-avatar-group { display: inline-flex; }
 .ts-avatar-group > .ts-avatar { box-shadow: 0 0 0 var(--ts-tile-grout) var(--ts-bg-surface); }
 .ts-avatar-group > .ts-avatar + .ts-avatar { margin-inline-start: -6px; }
@@ -1389,17 +1389,17 @@ label.ts-list-item { cursor: pointer; }
 /* ================= 徽标 Badge / 标签 Tag ================= */
 
 .ts-badge {
-  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: 7px; font: 600 11px/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
+  display: inline-grid; place-items: center; min-width: 1.125rem; min-height: 1.125rem; padding: 0 5px;
+  border-radius: 7px; font: 600 0.6875rem/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
   background: var(--ts-danger-solid); color: var(--ts-text-on-solid);
 }
-.ts-badge.ts-dot { min-width: 8px; width: 8px; height: 8px; padding: 0; border-radius: 3px; }
+.ts-badge.ts-dot { min-width: 8px; min-height: 8px; width: 8px; height: 8px; padding: 0; border-radius: 3px; }
 .ts-avatar > .ts-badge, .ts-icon-button > .ts-badge { position: absolute; top: -3px; right: -3px; box-shadow: 0 0 0 2px var(--ts-bg-surface); }
 .ts-icon-button > .ts-badge { top: 3px; right: 1px; }
 .ts-icon-button > .ts-badge.ts-dot { top: 7px; right: 7px; }
 
 .ts-tag {
-  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--ts-radius-sm);
+  display: inline-flex; align-items: center; gap: 4px; min-height: 1.5rem; padding: 0 8px; border-radius: var(--ts-radius-sm);
   font: var(--ts-font-caption); font-weight: 600; white-space: nowrap;
   background: var(--ts-fill-default); color: var(--ts-text-secondary);
 }
@@ -1439,12 +1439,13 @@ label.ts-list-item { cursor: pointer; }
 .ts-menu-item.ts-danger, .ts-menu-item.ts-danger .ts-icon { color: var(--ts-danger-text); }
 /* 分隔线是一道砖缝 */
 .ts-menu-sep { height: var(--ts-tile-grout); margin: var(--ts-space-1) calc(var(--ts-space-1) * -1); background: var(--ts-bg-canvas); }
-.ts-kbd { margin-inline-start: auto; font: 500 11px/1 var(--ts-font-mono); color: var(--ts-text-secondary); padding: 3px 6px 4px; border-radius: 6px; background-image: var(--ts-layer-edge-soft); box-shadow: 0 0 0 1px var(--ts-border-subtle); }
+.ts-kbd { margin-inline-start: auto; font: 500 0.6875rem/1 var(--ts-font-mono); color: var(--ts-text-secondary); padding: 3px 6px 4px; border-radius: 6px; background-image: var(--ts-layer-edge-soft); box-shadow: 0 0 0 1px var(--ts-border-subtle); }
 
 .ts-scrim { position: fixed; inset: 0; z-index: var(--ts-z-overlay); background: var(--ts-bg-scrim); }
 
 dialog.ts-dialog {
-  z-index: var(--ts-z-modal); width: min(440px, calc(100vw - 32px)); padding: var(--ts-space-6); border: 0;
+  /* Override the UA's em-based maximum: increasing text must not shrink the dialog. */
+  z-index: var(--ts-z-modal); width: min(440px, calc(100vw - 32px)); max-width: calc(100vw - 32px); padding: var(--ts-space-6); border: 0;
   border-radius: var(--ts-radius-2xl); background: var(--ts-bg-elevated); color: var(--ts-text-primary);
   box-shadow: var(--ts-shadow-3), 0 0 0 var(--ts-border-width) var(--ts-border-surface);
 }
@@ -1495,14 +1496,15 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 
 /* 底部标签栏：一排砖，选中的那块上釉 */
 .ts-tabbar {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--ts-tile-grout);
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--ts-tile-grout);
   padding: var(--ts-space-2) var(--ts-space-3) max(var(--ts-space-3), env(safe-area-inset-bottom));
   background: var(--ts-bg-canvas); box-shadow: 0 -1px 0 var(--ts-border-subtle);
 }
 .ts-tabbar-item {
-  display: grid; place-items: center; align-content: center; gap: 3px; height: 52px; border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center; align-content: center; gap: 3px; min-height: 3.25rem; min-width: 0; height: auto; border: 0; background: none; cursor: pointer;
+  white-space: normal; overflow-wrap: anywhere;
   border-radius: var(--ts-radius-md);
-  font: 600 10px/14px var(--ts-font-sans); color: var(--ts-text-secondary);
+  font: 600 0.625rem/0.875rem var(--ts-font-sans); color: var(--ts-text-secondary);
   transition: background-color var(--ts-duration-normal) var(--ts-ease-standard), color var(--ts-duration-normal) var(--ts-ease-standard);
 }
 .ts-tabbar-item .ts-icon { width: 22px; height: 22px; }
@@ -1533,7 +1535,33 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
   :root[data-material="glass"] .ts-toast .ts-button.ts-text { color: var(--ts-accent-text); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-material="glass"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast) { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--ts-bg-elevated); }
+  :root[data-material="glass"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast),
+  :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast).ts-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--ts-bg-elevated); }
+  .ts-switch.ts-glass::before, :root[data-material="glass"] .ts-switch::before {
+    background-color: #fff !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .ts-segmented.ts-glass .ts-segmented-indicator, :root[data-material="glass"] .ts-segmented-indicator {
+    background-color: var(--ts-bg-elevated) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+}
+/* Native Apple hosts supply the same preference even where WebKit lacks the media feature. */
+:root[data-transparency="reduce"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast).ts-glass,
+:root[data-transparency="reduce"][data-material="glass"] :is(.ts-navbar, .ts-tabbar, .ts-menu, .ts-toast) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--ts-bg-elevated);
+}
+:root[data-transparency="reduce"] .ts-switch.ts-glass::before,
+:root[data-transparency="reduce"][data-material="glass"] .ts-switch::before {
+  background-color: #fff !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+:root[data-transparency="reduce"] .ts-segmented.ts-glass .ts-segmented-indicator,
+:root[data-transparency="reduce"][data-material="glass"] .ts-segmented-indicator {
+  background-color: var(--ts-bg-elevated) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 
 /* 连续曲率圆角：Web 端暂不启用 corner-shape。Chromium 当前的实现边缘抗锯齿不足，
@@ -1576,7 +1604,7 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
   right: max(var(--ts-space-5), env(safe-area-inset-right)); bottom: max(var(--ts-space-5), env(safe-area-inset-bottom));
   display: inline-flex; align-items: center; justify-content: center; gap: var(--ts-space-2);
   min-width: 56px; height: 56px; padding: 0 16px 2px; border: 0; border-radius: 20px; cursor: pointer;
-  background-color: var(--ts-accent-solid); color: var(--ts-text-on-solid); font: var(--ts-font-label); font-size: 15px;
+  background-color: var(--ts-accent-solid); color: var(--ts-text-on-solid); font: var(--ts-font-label); font-size: 0.9375rem;
   background-image: var(--ts-layer-sheen), var(--ts-layer-edge-solid);
   box-shadow: var(--ts-shadow-2);
 }
@@ -1611,12 +1639,17 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 .ts-number > :last-child { border-radius: var(--ts-radius-grout) var(--_outer) var(--_outer) var(--ts-radius-grout); }
 
 /* ---------- 验证码 OTPInput：一排凹槽砖；真正的输入框盖在上面、透明 ---------- */
-/* 窄屏时每格从 48 收到最小 32，不撑出屏幕 */
-.ts-otp { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(32px, 48px); gap: var(--ts-space-2); max-width: 100%; }
+/* 默认每格 32–48px。放大文字后按可用宽度换行，真实输入框仍覆盖整个区域。 */
+.ts-otp {
+  position: relative; display: inline-grid;
+  width: min(100%, calc(var(--_length, 6) * 3rem + (var(--_length, 6) - 1) * var(--ts-space-2)));
+  grid-template-columns: repeat(auto-fit, minmax(min(2rem, 100%), 1fr));
+  gap: var(--ts-space-2); max-width: 100%;
+}
 .ts-otp-cell {
-  width: 100%; height: 56px; display: grid; place-items: center; border-radius: var(--ts-radius-md);
+  width: 100%; height: 3.5rem; display: grid; place-items: center; border-radius: var(--ts-radius-md);
   background: var(--ts-fill-default); box-shadow: var(--ts-recess), 0 0 0 var(--ts-border-width) var(--ts-border-field);
-  font: 600 24px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); font-variant-numeric: tabular-nums;
+  font: 600 1.5rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); font-variant-numeric: tabular-nums;
   transition: background-color var(--ts-duration-fast) var(--ts-ease-standard), box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
 .ts-otp-cell[data-filled] { animation: ts-settle var(--ts-spring-snappy-duration) var(--ts-spring-snappy); }
@@ -1625,7 +1658,7 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 @keyframes ts-caret { 50% { opacity: 0; } }
 .ts-otp > input {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0;
-  font-size: 16px; /* 防止 iOS 聚焦时自动放大 */ letter-spacing: 2em; caret-color: transparent; color: transparent;
+  font-size: 1rem; /* 防止 iOS 聚焦时自动放大 */ letter-spacing: 2em; caret-color: transparent; color: transparent;
 }
 .ts-otp[data-invalid] .ts-otp-cell { box-shadow: inset 0 0 0 1px var(--ts-danger-text); animation: ts-shake 300ms var(--ts-ease-standard); }
 @keyframes ts-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
@@ -1648,8 +1681,8 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 
 /* ---------- 标签输入 TagInput ---------- */
 .ts-taginput { height: auto; min-height: var(--ts-size-md); flex-wrap: wrap; padding: 5px 6px; gap: 4px; cursor: text; }
-.ts-taginput > input { min-width: 80px; height: 28px; padding: 0 6px; }
-.ts-taginput .ts-tag { height: 28px; padding: 0 4px 0 10px; font: var(--ts-font-label); font-size: 13px; background: var(--ts-bg-surface); color: var(--ts-text-primary); box-shadow: 0 0 0 1px var(--ts-border-subtle); background-image: var(--ts-layer-edge-soft); animation: ts-settle var(--ts-spring-snappy-duration) var(--ts-spring-snappy); }
+.ts-taginput > input { min-width: 80px; height: 1.75rem; padding: 0 6px; }
+.ts-taginput .ts-tag { min-height: 1.75rem; padding: 0 4px 0 10px; font: var(--ts-font-label); font-size: 0.8125rem; background: var(--ts-bg-surface); color: var(--ts-text-primary); box-shadow: 0 0 0 1px var(--ts-border-subtle); background-image: var(--ts-layer-edge-soft); animation: ts-settle var(--ts-spring-snappy-duration) var(--ts-spring-snappy); }
 .ts-taginput .ts-tag button { display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 6px; background: none; color: var(--ts-text-tertiary); cursor: pointer; padding: 0; }
 .ts-taginput .ts-tag button:hover { background: var(--ts-state-hover); color: var(--ts-text-primary); }
 .ts-taginput .ts-tag[data-armed] { box-shadow: 0 0 0 1.5px var(--ts-danger-text); }
@@ -1675,7 +1708,7 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 .ts-slider-value {
   position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(4px) scale(.9); opacity: 0;
   padding: 4px 8px; border-radius: 8px; background: var(--ts-bg-inverse); color: var(--ts-text-inverse);
-  font: 600 12px/1.2 var(--ts-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+  font: 600 0.75rem/1.2 var(--ts-font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
   transition: opacity var(--ts-duration-fast) var(--ts-ease-standard), transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy);
 }
 .ts-slider-thumb:focus-visible .ts-slider-value, .ts-slider[data-dragging] .ts-slider-thumb[data-active] .ts-slider-value { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
@@ -1754,7 +1787,7 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 .ts-day {
   position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; cursor: pointer;
   border-radius: 12px; background: none; color: var(--ts-text-primary);
-  font: 400 14px/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
+  font: 400 0.875rem/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
   transition: background-color var(--ts-duration-instant) var(--ts-ease-standard), color var(--ts-duration-instant) var(--ts-ease-standard);
 }
 .ts-day:hover { background: var(--ts-state-hover); }
@@ -1781,7 +1814,7 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 @media (max-width: 700px) { .ts-calendars > :nth-child(2) { display: none; } }
 
 /* ---------- 滚轮选择器 WheelPicker：自绘拖动、惯性与弹簧吸附（modules/pickers.js），选项沿圆柱排开 ---------- */
-.ts-wheel { --_row: 36px; --_rows: 5; position: relative; display: flex; gap: var(--ts-space-1); height: calc(var(--_row) * var(--_rows)); user-select: none; -webkit-user-select: none; }
+.ts-wheel { --_row: 2.25rem; --_rows: 5; position: relative; display: flex; gap: var(--ts-space-1); height: calc(var(--_row) * var(--_rows)); user-select: none; -webkit-user-select: none; }
 /* 选中带：一块凹槽砖 */
 .ts-wheel::before {
   content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--_row); margin-top: calc(var(--_row) / -2);
@@ -1789,6 +1822,7 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 }
 .ts-wheel-col {
   position: relative; flex: 1; min-width: 56px; overflow: hidden; cursor: grab;
+  line-height: var(--_row); /* modules/pickers.js reads this resolved px value. */
   /* 手势全部自己处理：竖向拖动不让页面跟着滚 */
   touch-action: none; overscroll-behavior: contain;
   perspective: 520px; perspective-origin: 50% 50%;
@@ -1804,11 +1838,11 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 .ts-wheel-item {
   position: absolute; left: 0; right: 0; top: 50%; height: var(--_row); margin-top: calc(var(--_row) / -2);
   display: grid; place-items: center; backface-visibility: hidden; will-change: transform, opacity;
-  font: 400 17px/1 var(--ts-font-sans); font-variant-numeric: tabular-nums; color: var(--ts-text-secondary);
+  font: 400 1.0625rem/1 var(--ts-font-sans); font-variant-numeric: tabular-nums; color: var(--ts-text-secondary);
   transition: color var(--ts-duration-fast) var(--ts-ease-standard);
 }
 .ts-wheel-item[aria-selected="true"] { color: var(--ts-text-primary); font-weight: 600; }
-.ts-wheel-sep { align-self: center; font: 600 17px/1 var(--ts-font-sans); color: var(--ts-text-tertiary); }
+.ts-wheel-sep { align-self: center; font: 600 1.0625rem/1 var(--ts-font-sans); color: var(--ts-text-tertiary); }
 
 /* ---------- 颜色选择器 ColorPicker ---------- */
 .ts-colorpicker { width: 260px; display: grid; gap: var(--ts-space-3); }
@@ -1879,8 +1913,8 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 .ts-pages::-webkit-scrollbar { display: none; }
 .ts-page { flex: none; }
 .ts-page {
-  min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: var(--ts-radius-grout); cursor: pointer;
-  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 13px/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
+  min-width: 2.25rem; height: 2.25rem; padding: 0 8px; border: 0; border-radius: var(--ts-radius-grout); cursor: pointer;
+  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 0.8125rem/1 var(--ts-font-sans); font-variant-numeric: tabular-nums;
   background-image: var(--ts-layer-edge-soft); display: inline-grid; place-items: center;
 }
 .ts-pages > button:first-of-type { border-radius: 12px var(--ts-radius-grout) var(--ts-radius-grout) 12px; }
@@ -1898,15 +1932,15 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 
 /* ---------- 步骤条 Steps ---------- */
 .ts-steps { display: flex; margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.ts-step { flex: 1; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--ts-space-3); position: relative; counter-increment: step; min-width: 0; }
+.ts-step { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--ts-space-3); position: relative; counter-increment: step; min-width: 0; }
 .ts-step::before {
-  content: counter(step); grid-row: span 2; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 11px;
-  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 14px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
+  content: counter(step); grid-row: span 2; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 11px;
+  background-color: var(--ts-fill-default); color: var(--ts-text-secondary); font: 600 0.875rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes);
   box-shadow: var(--ts-recess); position: relative; z-index: 1;
 }
 /* 连接线是一道砖缝样式的细槽 */
-.ts-step:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: 44px; right: 12px; height: 3px; border-radius: 2px; background: var(--ts-fill-control-off); }
-.ts-step-title { font: var(--ts-font-label); padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline-end: var(--ts-space-3); background: var(--_bg, var(--ts-bg-surface)); position: relative; z-index: 1; justify-self: start; }
+.ts-step:not(:last-child)::after { content: ""; position: absolute; top: calc(1rem - 1px); left: calc(2rem + 12px); right: 12px; height: 3px; border-radius: 2px; background: var(--ts-fill-control-off); }
+.ts-step-title { font: var(--ts-font-label); max-width: 100%; padding-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline-end: var(--ts-space-3); background: var(--_bg, var(--ts-bg-surface)); position: relative; z-index: 1; justify-self: start; }
 .ts-step-desc { font: var(--ts-font-caption); color: var(--ts-text-secondary); padding-inline-end: var(--ts-space-3); }
 .ts-step[data-status="done"]::before { content: ""; box-shadow: none; background:
   url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>') center / 16px no-repeat, var(--ts-layer-sheen), var(--ts-layer-edge-solid), var(--ts-accent-control); }
@@ -1914,7 +1948,7 @@ dialog.ts-dialog::backdrop { background: var(--ts-bg-scrim); }
 .ts-step[data-status="current"]::before { background-color: var(--ts-text-primary); color: var(--ts-bg-surface); background-image: var(--ts-layer-sheen), var(--ts-layer-edge-solid); box-shadow: 0 0 0 4px var(--ts-accent-subtle); }
 .ts-step[data-status="error"]::before { content: "!"; background-color: var(--ts-danger-solid); color: #fff; box-shadow: none; }
 .ts-steps.ts-vertical { flex-direction: column; gap: var(--ts-space-5); }
-.ts-steps.ts-vertical .ts-step:not(:last-child)::after { top: 40px; bottom: calc(var(--ts-space-5) * -1 + 6px); left: 14.5px; right: auto; width: 3px; height: auto; }
+.ts-steps.ts-vertical .ts-step:not(:last-child)::after { top: calc(2rem + 8px); bottom: calc(var(--ts-space-5) * -1 + 6px); left: calc(1rem - 1.5px); right: auto; width: 3px; height: auto; }
 
 /* ---------- 命令面板 CommandPalette ---------- */
 dialog.ts-command {
@@ -1924,9 +1958,9 @@ dialog.ts-command {
 }
 dialog.ts-command[open] { display: flex; flex-direction: column; }
 dialog.ts-command::backdrop { background: var(--ts-bg-scrim); }
-.ts-command-search { display: flex; align-items: center; gap: var(--ts-space-3); padding: 0 var(--ts-space-5); height: 60px; box-shadow: inset 0 -1px 0 var(--ts-border-subtle); }
+.ts-command-search { display: flex; align-items: center; gap: var(--ts-space-3); padding: 0 var(--ts-space-5); height: 3.75rem; box-shadow: inset 0 -1px 0 var(--ts-border-subtle); }
 .ts-command-search .ts-icon { width: 20px; height: 20px; color: var(--ts-text-tertiary); }
-.ts-command-search input { flex: 1; height: 100%; border: 0; outline: 0; background: none; color: var(--ts-text-primary); font: var(--ts-font-body); font-size: 17px; }
+.ts-command-search input { flex: 1; height: 100%; border: 0; outline: 0; background: none; color: var(--ts-text-primary); font: var(--ts-font-body); font-size: 1.0625rem; }
 .ts-command-search input::placeholder { color: var(--ts-text-tertiary); }
 .ts-command-list { flex: 1; overflow: auto; padding: var(--ts-space-2); overscroll-behavior: contain; }
 .ts-command-group { margin: var(--ts-space-3) var(--ts-space-3) var(--ts-space-1); }
@@ -1977,7 +2011,7 @@ dialog.ts-command::backdrop { background: var(--ts-bg-scrim); }
 .ts-table th, .ts-table td { padding: var(--_py) var(--_px); text-align: start; white-space: nowrap; vertical-align: middle; }
 .ts-table thead th {
   position: sticky; top: 0; z-index: 2; background: var(--_head-bg);
-  font: var(--ts-font-label); font-size: 13px; color: var(--ts-text-secondary);
+  font: var(--ts-font-label); font-size: 0.8125rem; color: var(--ts-text-secondary);
   transition: box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
 /* 纵向滚动后表头下方出现一道淡阴影，表示内容在它下面 */
@@ -2075,7 +2109,7 @@ th[aria-sort="ascending"] .ts-sort .ts-icon, th[aria-sort="descending"] .ts-sort
   .ts-table[data-responsive] tbody td[data-label=""]::before { content: none; }
   .ts-table[data-responsive] .ts-cell-inner { padding: 6px 16px; text-align: end; white-space: normal; justify-self: end; align-self: center; min-width: 0; }
   /* 卡片标题：复选框 + 首列内容占一行 */
-  .ts-table[data-responsive] td.ts-card-title .ts-cell-inner { grid-column: 1 / -1; justify-self: start; text-align: start; font: var(--ts-font-label); font-size: 15px; padding-top: 8px; padding-bottom: 8px; }
+  .ts-table[data-responsive] td.ts-card-title .ts-cell-inner { grid-column: 1 / -1; justify-self: start; text-align: start; font: var(--ts-font-label); font-size: 0.9375rem; padding-top: 8px; padding-bottom: 8px; }
   .ts-table[data-responsive] tbody tr { position: relative; }
   .ts-table[data-responsive][data-selectable] .ts-select-cell .ts-cell-inner { position: absolute; left: 0; top: 2px; padding: 10px 16px; }
   .ts-table[data-responsive] .ts-select-cell .ts-checkbox { margin-inline-end: 0; }
@@ -2110,7 +2144,7 @@ th[aria-sort="ascending"] .ts-sort .ts-icon, th[aria-sort="descending"] .ts-sort
 .ts-accordion > details { background: var(--ts-bg-surface); border-radius: var(--ts-radius-grout); box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-surface); overflow: hidden; }
 .ts-accordion > details:first-child { border-top-left-radius: var(--ts-radius-lg); border-top-right-radius: var(--ts-radius-lg); }
 .ts-accordion > details:last-child { border-bottom-left-radius: var(--ts-radius-lg); border-bottom-right-radius: var(--ts-radius-lg); }
-.ts-accordion summary { display: flex; align-items: center; gap: var(--ts-space-3); min-height: 56px; padding: 0 var(--ts-space-5); cursor: pointer; list-style: none; font: var(--ts-font-label); font-size: 15px; }
+.ts-accordion summary { display: flex; align-items: center; gap: var(--ts-space-3); min-height: 56px; padding: 0 var(--ts-space-5); cursor: pointer; list-style: none; font: var(--ts-font-label); font-size: 0.9375rem; }
 .ts-accordion summary::-webkit-details-marker { display: none; }
 .ts-accordion summary::after {
   content: ""; margin-inline-start: auto; width: 16px; height: 16px; background: var(--ts-text-tertiary); flex: none;
@@ -2124,7 +2158,7 @@ th[aria-sort="ascending"] .ts-sort .ts-icon, th[aria-sort="descending"] .ts-sort
 /* ---------- 工具提示 Tooltip：一块小反色砖 ---------- */
 .ts-tooltip {
   position: fixed; z-index: var(--ts-z-tooltip); max-width: 260px; padding: 6px 10px; border-radius: var(--ts-radius-sm);
-  background: var(--ts-bg-inverse); color: var(--ts-text-inverse); font: 500 12.5px/1.45 var(--ts-font-sans); pointer-events: none;
+  background: var(--ts-bg-inverse); color: var(--ts-text-inverse); font: 500 0.78125rem/1.45 var(--ts-font-sans); pointer-events: none;
   box-shadow: var(--ts-shadow-2);
 }
 
@@ -2167,9 +2201,9 @@ th[aria-sort="ascending"] .ts-sort .ts-icon, th[aria-sort="descending"] .ts-sort
 .ts-stats > .ts-stat:first-child { border-top-left-radius: var(--ts-radius-xl); border-bottom-left-radius: var(--ts-radius-xl); }
 .ts-stats > .ts-stat:last-child { border-top-right-radius: var(--ts-radius-xl); border-bottom-right-radius: var(--ts-radius-xl); }
 .ts-stat-label { font: var(--ts-font-caption); color: var(--ts-text-secondary); }
-.ts-stat-value { font: 600 32px/1.15 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.ts-stat-value small { font: 500 14px/1 var(--ts-font-sans); color: var(--ts-text-secondary); margin-inline-start: 4px; letter-spacing: 0; }
-.ts-delta { display: inline-flex; align-items: center; gap: 2px; font: 600 12px/1 var(--ts-font-sans); }
+.ts-stat-value { font: 600 2rem/1.15 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ts-stat-value small { font: 500 0.875rem/1 var(--ts-font-sans); color: var(--ts-text-secondary); margin-inline-start: 4px; letter-spacing: 0; }
+.ts-delta { display: inline-flex; align-items: center; gap: 2px; font: 600 0.75rem/1 var(--ts-font-sans); }
 .ts-delta[data-trend="up"] { color: var(--ts-success-text); }
 .ts-delta[data-trend="down"] { color: var(--ts-danger-text); }
 .ts-delta .ts-icon { width: 14px; height: 14px; }
@@ -2213,8 +2247,8 @@ img[data-viewer] { cursor: zoom-in; }
 .ts-code { position: relative; border-radius: var(--ts-radius-md); background: var(--ts-fill-default); box-shadow: var(--ts-recess);
   /* 长代码行在代码块内部横向滚动，不撑开外层布局 */
   display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
-.ts-code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; font: 500 12px/1 var(--ts-font-mono); color: var(--ts-text-secondary); box-shadow: inset 0 -1px 0 var(--ts-border-subtle); }
-.ts-code pre { margin: 0; padding: 14px 16px; overflow: auto; font: 13px/1.65 var(--ts-font-mono); color: var(--ts-text-primary); tab-size: 2; }
+.ts-code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; font: 500 0.75rem/1 var(--ts-font-mono); color: var(--ts-text-secondary); box-shadow: inset 0 -1px 0 var(--ts-border-subtle); }
+.ts-code pre { margin: 0; padding: 14px 16px; overflow: auto; font: 0.8125rem/1.65 var(--ts-font-mono); color: var(--ts-text-primary); tab-size: 2; }
 .ts-code[data-lines] pre { counter-reset: line; }
 .ts-code[data-lines] pre .ts-line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.2em; margin-inline-end: 12px; text-align: end; color: var(--ts-text-tertiary); user-select: none; }
 .ts-code .ts-copy[data-copied] { color: var(--ts-success-text); }
@@ -2235,16 +2269,16 @@ img[data-viewer] { cursor: zoom-in; }
 
 /* ---------- 代码编辑器 CodeEditor：凹槽底色的输入框，左侧行号栏 ---------- */
 .ts-code-editor {
-  --_py: 12px; --_px: 14px; --_lh: 21px;
+  --_py: 12px; --_px: 14px; --_lh: 1.3125rem;
   display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%;
   border-radius: var(--ts-radius-md); background: var(--ts-fill-default);
   box-shadow: var(--ts-recess), 0 0 0 var(--ts-border-width) var(--ts-border-field);
   transition: box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
 .ts-code-editor:focus-within { box-shadow: 0 0 0 1px var(--ts-focus-ring), 0 0 0 var(--ts-focus-glow-width) var(--ts-focus-glow); }
-.ts-ce-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ts-space-3); padding: 8px var(--_px) 8px 16px; font: 500 12px/1 var(--ts-font-mono); color: var(--ts-text-secondary); box-shadow: inset 0 -1px 0 var(--ts-border-subtle); font-variant-numeric: tabular-nums; }
+.ts-ce-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ts-space-3); padding: 8px var(--_px) 8px 16px; font: 500 0.75rem/1 var(--ts-font-mono); color: var(--ts-text-secondary); box-shadow: inset 0 -1px 0 var(--ts-border-subtle); font-variant-numeric: tabular-nums; }
 .ts-ce-body { display: grid; grid-template-columns: auto minmax(0, 1fr); max-height: var(--max-height, 360px); overflow: auto; overscroll-behavior: contain; }
-.ts-ce-gutter { position: sticky; left: 0; z-index: 2; display: flex; flex-direction: column; padding: var(--_py) 10px var(--_py) 12px; background: var(--ts-fill-default); font: 13px/var(--_lh) var(--ts-font-mono); color: var(--ts-text-secondary); text-align: end; user-select: none; box-shadow: 1px 0 0 var(--ts-border-subtle); }
+.ts-ce-gutter { position: sticky; left: 0; z-index: 2; display: flex; flex-direction: column; padding: var(--_py) 10px var(--_py) 12px; background: var(--ts-fill-default); font: 0.8125rem/var(--_lh) var(--ts-font-mono); color: var(--ts-text-secondary); text-align: end; user-select: none; box-shadow: 1px 0 0 var(--ts-border-subtle); }
 .ts-ce-gutter span { min-width: 2ch; height: var(--_lh); }
 .ts-ce-gutter span[data-current] { color: var(--ts-text-primary); font-weight: 600; }
 .ts-ce-gutter span[data-error] { color: var(--ts-danger-text); font-weight: 600; }
@@ -2252,7 +2286,7 @@ img[data-viewer] { cursor: zoom-in; }
 /* 高亮层与输入框叠在同一格：同样的字体、行高、内边距，逐字对齐 */
 .ts-ce-highlight, .ts-ce-input {
   grid-area: 1 / 1; margin: 0; padding: var(--_py) var(--_px); border: 0;
-  font: 13px/var(--_lh) var(--ts-font-mono); tab-size: 2; letter-spacing: 0; white-space: pre; word-wrap: normal; overflow: hidden;
+  font: 0.8125rem/var(--_lh) var(--ts-font-mono); tab-size: 2; letter-spacing: 0; white-space: pre; word-wrap: normal; overflow: hidden;
 }
 .ts-ce-highlight { position: relative; z-index: 1; color: var(--ts-text-primary); pointer-events: none; }
 .ts-ce-input {
@@ -2276,14 +2310,14 @@ img[data-viewer] { cursor: zoom-in; }
 
 /* ---------- 十六进制查看 HexView ---------- */
 .ts-hex {
-  --_row: 26px; --_cols: 16; --_cell: 2.6ch;
+  --_row: 1.625rem; --_cols: 16; --_cell: 2.6ch;
   display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%;
   border-radius: var(--ts-radius-md); background: var(--ts-fill-default); box-shadow: var(--ts-recess);
-  font: 13px/var(--_row) var(--ts-font-mono); font-variant-numeric: tabular-nums;
+  font: 0.8125rem/var(--_row) var(--ts-font-mono); font-variant-numeric: tabular-nums;
 }
 .ts-hex-head, .ts-hex-row { display: grid; grid-template-columns: 9ch calc(var(--_cols) * var(--_cell) + 1ch) calc(var(--_cols) * 1.15ch); column-gap: 16px; padding: 0 14px; white-space: nowrap; }
 .ts-hex[data-narrow] :is(.ts-hex-head, .ts-hex-row) { column-gap: 10px; padding: 0 10px; }
-.ts-hex-head, .ts-hex[data-narrow] .ts-hex-head { padding-top: 6px; padding-bottom: 6px; color: var(--ts-text-secondary); font-size: 12px; box-shadow: inset 0 -1px 0 var(--ts-border-subtle); overflow: hidden; }
+.ts-hex-head, .ts-hex[data-narrow] .ts-hex-head { padding-top: 6px; padding-bottom: 6px; color: var(--ts-text-secondary); font-size: 0.75rem; box-shadow: inset 0 -1px 0 var(--ts-border-subtle); overflow: hidden; }
 .ts-hex-head .ts-hex-bytes span { display: inline-block; width: var(--_cell); text-align: center; }
 .ts-hex-head .ts-hex-bytes span:nth-child(9) { margin-inline-start: 1ch; }
 .ts-hex-scroll { position: relative; height: var(--height, 312px); overflow: auto; outline: none; overscroll-behavior: contain; border-radius: 0 0 var(--ts-radius-md) var(--ts-radius-md); }
@@ -2375,7 +2409,7 @@ img[data-viewer] { cursor: zoom-in; }
 .ts-action-title { padding: 14px 20px; text-align: center; font: var(--ts-font-caption); color: var(--ts-text-secondary); }
 .ts-action {
   display: flex; align-items: center; justify-content: center; gap: var(--ts-space-2); min-height: 56px; border: 0; width: 100%;
-  color: var(--ts-accent-text); font: 500 17px/1 var(--ts-font-sans); cursor: pointer;
+  color: var(--ts-accent-text); font: 500 1.0625rem/1 var(--ts-font-sans); cursor: pointer;
 }
 .ts-action[data-danger] { color: var(--ts-danger-text); }
 .ts-action.ts-cancel { font-weight: 600; color: var(--ts-text-primary); border-radius: var(--ts-radius-xl); background: var(--ts-bg-elevated); }
@@ -2399,9 +2433,9 @@ img[data-viewer] { cursor: zoom-in; }
 .ts-ring circle { fill: none; stroke-linecap: round; }
 .ts-ring .ts-ring-track { stroke: var(--ts-fill-control-off); }
 .ts-ring .ts-ring-bar { stroke: var(--ts-accent-control); stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--value)); transition: stroke-dashoffset var(--ts-spring-smooth-duration) var(--ts-spring-smooth); }
-.ts-ring-label { font: 600 12px/1 var(--ts-font-sans); font-variant-numeric: tabular-nums; }
+.ts-ring-label { font: 600 0.75rem/1 var(--ts-font-sans); font-variant-numeric: tabular-nums; }
 .ts-ring.ts-lg { --size: 96px; --thick: 8px; }
-.ts-ring.ts-lg .ts-ring-label { font: 600 22px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); }
+.ts-ring.ts-lg .ts-ring-label { font: 600 1.375rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); }
 
 /* ---------- 加载指示 Spinner：四块小砖轮流亮（只用在按钮和小区域里） ---------- */
 .ts-spinner { --size: 20px; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 2px; width: var(--size); height: var(--size); vertical-align: middle; }
@@ -2421,7 +2455,7 @@ img[data-viewer] { cursor: zoom-in; }
 .ts-result-icon .ts-icon { width: 36px; height: 36px; }
 .ts-result[data-status="success"] .ts-result-icon { background-color: var(--ts-success-solid); }
 .ts-result[data-status="error"] .ts-result-icon { background-color: var(--ts-danger-solid); }
-.ts-result[data-status="404"] .ts-result-icon { background-color: var(--ts-text-primary); color: var(--ts-bg-surface); font: 600 22px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); }
+.ts-result[data-status="404"] .ts-result-icon { background-color: var(--ts-text-primary); color: var(--ts-bg-surface); font: 600 1.375rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); }
 .ts-result-title { margin: 0; font: var(--ts-font-title-1); font-variation-settings: var(--ts-font-serif-axes); letter-spacing: var(--ts-tracking-title-1); }
 .ts-result-text { margin: 0 0 var(--ts-space-4); max-width: 420px; color: var(--ts-text-secondary); font: var(--ts-font-body); }
 .ts-result-actions { display: flex; gap: var(--ts-space-2); flex-wrap: wrap; justify-content: center; }
@@ -2504,7 +2538,7 @@ img[data-viewer] { cursor: zoom-in; }
 .ts-swipe-actions { position: absolute; inset: 0 0 0 auto; display: flex; gap: var(--ts-tile-grout); padding-inline-start: var(--ts-tile-grout); background: var(--ts-bg-canvas); }
 .ts-swipe-actions > button {
   min-width: 76px; border: 0; padding: 0 12px; display: grid; place-items: center; align-content: center; gap: 4px;
-  color: #fff; font: 600 12px/1 var(--ts-font-sans); cursor: pointer; background-color: var(--ts-text-secondary);
+  color: #fff; font: 600 0.75rem/1 var(--ts-font-sans); cursor: pointer; background-color: var(--ts-text-secondary);
   background-image: var(--ts-layer-sheen);
 }
 .ts-swipe-actions > button .ts-icon { width: 20px; height: 20px; }
@@ -2531,14 +2565,15 @@ img[data-viewer] { cursor: zoom-in; }
 /* 有字母索引的列表不显示滚动条：索引栏已经承担导航，两条竖栏并排显得多余 */
 .ts-has-indexbar, [data-indexbar] { scrollbar-width: none; }
 .ts-has-indexbar::-webkit-scrollbar, [data-indexbar]::-webkit-scrollbar { display: none; }
-.ts-indexbar { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); z-index: 3; display: grid; padding: 6px 2px; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ts-indexbar { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); z-index: 3; display: grid; align-content: start; max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 2px; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ts-indexbar[data-scrollable] { touch-action: pan-y; }
 .ts-indexbar[data-active] { background: var(--ts-fill-default); }
-.ts-indexbar button { width: 20px; height: 17px; padding: 0; border: 0; background: none; font: 600 10.5px/1 var(--ts-font-sans); color: var(--ts-accent-text); cursor: pointer; border-radius: 5px; }
+.ts-indexbar button { width: 1.25rem; height: 1.0625rem; padding: 0; border: 0; background: none; font: 600 0.65625rem/1 var(--ts-font-sans); color: var(--ts-accent-text); cursor: pointer; border-radius: 5px; }
 .ts-indexbar button[aria-current="true"] { background-color: var(--ts-accent-solid); color: #fff; }
 .ts-index-bubble {
-  position: absolute; right: 48px; z-index: 4; width: 56px; height: 56px; margin-top: -28px; display: grid; place-items: center; border-radius: 20px;
+  position: absolute; right: calc(1.25rem + 28px); z-index: 4; width: 3.5rem; height: 3.5rem; margin-top: -1.75rem; display: grid; place-items: center; border-radius: 20px;
   background-color: var(--ts-text-primary); color: var(--ts-bg-surface); background-image: var(--ts-layer-sheen), var(--ts-layer-edge-solid);
-  font: 600 26px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); box-shadow: var(--ts-shadow-2); pointer-events: none;
+  font: 600 1.625rem/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); box-shadow: var(--ts-shadow-2); pointer-events: none;
 }
 .ts-index-group { position: sticky; top: 0; z-index: 1; padding: 6px 16px; background: var(--ts-bg-canvas); font: var(--ts-font-overline); letter-spacing: var(--ts-tracking-overline); color: var(--ts-text-secondary); }
 
@@ -2685,7 +2720,7 @@ img[data-viewer] { cursor: zoom-in; }
   padding: 6px; border-radius: var(--ts-round-pill);
   background: var(--ts-bg-elevated); box-shadow: var(--ts-shadow-2), 0 0 0 var(--ts-border-width) var(--ts-border-subtle);
 }
-:root:is([data-shape="round"], [data-shape="flow"]) .ts-tabbar-item { height: 50px; border-radius: var(--ts-round-pill); }
+:root:is([data-shape="round"], [data-shape="flow"]) .ts-tabbar-item { min-height: 3.125rem; border-radius: var(--ts-round-pill); }
 
 /* 毛玻璃仍然可选：放在最后，盖过上面的实色选中块 */
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-segmented.ts-glass .ts-segmented-indicator,
@@ -2860,7 +2895,7 @@ img[data-viewer] { cursor: zoom-in; }
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-swipe-actions > button { background-image: none; }
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-ptr-indicator { border-radius: 50%; }
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-indexbar { border-radius: var(--ts-round-pill); }
-:root:is([data-shape="round"], [data-shape="flow"]) .ts-indexbar button { border-radius: 50%; width: 18px; height: 18px; }
+:root:is([data-shape="round"], [data-shape="flow"]) .ts-indexbar button { border-radius: 50%; width: 1.125rem; height: 1.125rem; }
 :root:is([data-shape="round"], [data-shape="flow"]) .ts-index-bubble { border-radius: 50%; background-image: var(--ts-layer-sheen); }
 
 
@@ -3029,7 +3064,7 @@ img[data-viewer] { cursor: zoom-in; }
 
 /* 令牌桥：Glisse 的材质变量取自 Tessera 令牌，随浅色、深色主题与矿物色一起切换。
    圆角由 border-radius: inherit 从宿主继承，所以拼贴、圆融、流韵三种外观无需另配。 */
-.ts-liquid-pane {
+:root:not([data-design="liquid"]) .ts-liquid-pane {
   --lg-glass: color-mix(in srgb, var(--ts-material-glass) 80%, transparent);
   --lg-glass-clear: color-mix(in srgb, var(--ts-material-glass) 20%, transparent);
   --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 22%, transparent);
@@ -3049,20 +3084,28 @@ img[data-viewer] { cursor: zoom-in; }
 }
 
 /* 浮层保留 Tessera 的投影层级，只去掉实色描边，玻璃边缘由 Glisse 绘制。 */
-:root .ts-popover:has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-2); }
-:root :is(dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-3); }
+:root:not([data-design="liquid"]) .ts-popover:has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-2); }
+:root:not([data-design="liquid"]) :is(dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-3); }
 
 .ts-toast:has(> .ts-liquid-pane) { color: var(--ts-text-primary); }
 .ts-toast:has(> .ts-liquid-pane) .ts-button.ts-text { color: var(--ts-accent-text); }
 
+/* Apply immediately, including the frame before the observer removes its panes. */
+:root[data-transparency="reduce"] :is([data-liquid-glass], .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast, .ts-popover, dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) {
+  background: var(--ts-bg-elevated);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-transparency="reduce"] .ts-liquid-pane { display: none !important; }
+
 }
 
 /* 缩短导航与卡片的模糊半径，保留 Glisse 在边缘折射出的轮廓。 */
-.ts-liquid-pane[data-variant="regular"] {
+:root:not([data-design="liquid"]) .ts-liquid-pane[data-variant="regular"] {
   --lg-blur: var(--ts-liquid-blur, 7px);
 }
 
-.ts-liquid-pane {
+:root:not([data-design="liquid"]) .ts-liquid-pane {
   --lg-rim-shine: var(--ts-liquid-shine, .48);
 }
 
@@ -3088,18 +3131,19 @@ img[data-viewer] { cursor: zoom-in; }
 /* ================= 风格 data-design =================
    tessera（默认）不写任何规则。liquid 与 fusion 的颜色、字体由 tokens/design.json 生成到 tokens.css；
    外观与材质由 Tessera.setDesign() 一并设为 round / flow 与 liquid-glass。
-   这里只放两种风格共有的 LiquidUI 控件手感：胶囊开关与玻璃滑块、玻璃分段指示器、胶囊滑块。 */
+   这里只调整结合版中的 Tessera 控件。LiquidUI 展示与应用导航直接使用上游 Vue 组件，
+   不再用 .ts-* 的近似几何与弹簧冒充 LiquidUI。 */
 
 /* ---------- 开关：LiquidUI 的 62×28 胶囊轨道与横向胶囊滑块，按住时滑块变成一块放大的玻璃透镜 ---------- */
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch {
+:root[data-design="fusion"] .ts-switch {
   --_w: 62px; --_h: 28px; --_pad: 2px; --_thumb: 24px; --_thumb-w: 38px;
   --_travel: calc(var(--_w) - var(--_pad) * 2 - var(--_thumb-w) - var(--_stretch));
   --_r: 999px; --_tr: 999px;
   box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch.ts-sm { --_w: 46px; --_h: 22px; --_thumb: 18px; --_thumb-w: 28px; }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:checked { box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field); }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch::before {
+:root[data-design="fusion"] .ts-switch.ts-sm { --_w: 46px; --_h: 22px; --_thumb: 18px; --_thumb-w: 28px; }
+:root[data-design="fusion"] .ts-switch:checked { box-shadow: 0 0 0 var(--ts-border-width) var(--ts-border-field); }
+:root[data-design="fusion"] .ts-switch::before {
   width: calc(var(--_thumb-w) + var(--_stretch));
   background-color: #fff; background-image: none;
   box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 3px 8px rgb(0 0 0 / .12);
@@ -3108,8 +3152,8 @@ img[data-viewer] { cursor: zoom-in; }
               background-color var(--ts-duration-fast) var(--ts-ease-standard),
               box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active:not(:disabled), .is-dragging) { --_stretch: 4px; }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active:not(:disabled), .is-dragging)::before {
+:root[data-design="fusion"] .ts-switch:is(:active:not(:disabled), .is-dragging) { --_stretch: 4px; }
+:root[data-design="fusion"] .ts-switch:is(:active:not(:disabled), .is-dragging)::before {
   background-color: rgb(255 255 255 / .16);
   -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
   backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
@@ -3117,24 +3161,18 @@ img[data-viewer] { cursor: zoom-in; }
               inset 0 0 0 .5px rgb(0 0 0 / .08), 0 4px 14px rgb(0 0 0 / .16);
   transform: translateX(calc(var(--_travel) * var(--_pos))) scale(1.4);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch.is-dragging::before {
+:root[data-design="fusion"] .ts-switch.is-dragging::before {
   transition: width var(--ts-spring-snappy-duration) var(--ts-spring-snappy);
 }
-/* LiquidUI 的开关开启是系统绿；结合版沿用 Tessera 的孔雀釉 */
-:root[data-design="liquid"] .ts-switch:checked,
-:root[data-design="liquid"] .ts-switch.is-dragging[data-preview="on"] { background-color: var(--ts-success-solid); }
-/* LiquidUI 的开关没有开 / 关标记；结合版保留 Tessera 的标记，不只靠颜色区分状态 */
-:root[data-design="liquid"] .ts-switch::after { display: none; }
-
 /* ---------- 分段控制：白色胶囊指示器，拖动时抬起成玻璃 ---------- */
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented-indicator {
+:root[data-design="fusion"] .ts-segmented-indicator {
   background-image: none;
   transition: border-radius var(--ts-duration-normal) var(--ts-ease-standard),
               background-color var(--ts-duration-fast) var(--ts-ease-standard),
               box-shadow var(--ts-duration-fast) var(--ts-ease-standard);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented.is-dragging .ts-segmented-indicator,
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented:active .ts-segmented-indicator {
+:root[data-design="fusion"] .ts-segmented.is-dragging .ts-segmented-indicator,
+:root[data-design="fusion"] .ts-segmented:active .ts-segmented-indicator {
   background-color: rgb(255 255 255 / .18);
   -webkit-backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
   backdrop-filter: blur(2px) saturate(1.8) brightness(1.06);
@@ -3144,16 +3182,16 @@ img[data-viewer] { cursor: zoom-in; }
 :root[data-design="liquid"] .ts-segmented-indicator { background-color: var(--ts-bg-elevated); }
 
 /* ---------- 滑块：细轨道与胶囊滑块，拖动时滑块变成玻璃 ---------- */
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider { --_h: 6px; }
-:root:is([data-design="liquid"], [data-design="fusion"]) :is(.ts-slider-track, .ts-slider-fill) { border-radius: 999px; box-shadow: none; background-image: none; }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider-thumb {
+:root[data-design="fusion"] .ts-slider { --_h: 6px; }
+:root[data-design="fusion"] :is(.ts-slider-track, .ts-slider-fill) { border-radius: 999px; box-shadow: none; background-image: none; }
+:root[data-design="fusion"] .ts-slider-thumb {
   width: 38px; height: 24px; margin: -12px 0 0 -19px; border-radius: 999px;
   background-color: #fff; background-image: none;
   box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 3px 8px rgb(0 0 0 / .12), 0 0 0 var(--ts-border-width) var(--ts-border-field);
   transition: transform var(--ts-spring-snappy-duration) var(--ts-spring-snappy),
               background-color var(--ts-duration-fast) var(--ts-ease-standard);
 }
-:root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider[data-dragging] .ts-slider-thumb[data-active] {
+:root[data-design="fusion"] .ts-slider[data-dragging] .ts-slider-thumb[data-active] {
   background-color: rgb(255 255 255 / .16);
   -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
   backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
@@ -3166,12 +3204,14 @@ img[data-viewer] { cursor: zoom-in; }
 
 /* 减弱透明度、增强对比度、强制颜色：玻璃滑块回到实色 */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-switch:is(:active, .is-dragging)::before,
-  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root:is([data-design="liquid"], [data-design="fusion"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-design="fusion"] .ts-switch:is(:active, .is-dragging)::before,
+  :root[data-design="fusion"] .ts-slider-thumb { background-color: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :root[data-design="fusion"] .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-design="fusion"] .ts-segmented input:checked + span { color: var(--ts-text-primary); }
 }
-:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-switch:is(:active, .is-dragging)::before,
-:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-slider-thumb { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root:is([data-design="liquid"], [data-design="fusion"]):is([data-contrast="more"], [data-transparency="reduce"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-switch:is(:active, .is-dragging)::before,
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-slider-thumb { background-color: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-segmented .ts-segmented-indicator { background-color: var(--ts-bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-design="fusion"]:is([data-contrast="more"], [data-transparency="reduce"]) .ts-segmented input:checked + span { color: var(--ts-text-primary); }
 
 }

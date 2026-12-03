@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TesseraUI v0.6 预览</title>
+<title>TesseraUI · 三种风格</title>
+<script>if (['liquid', 'fusion'].includes(new URLSearchParams(location.search).get('design'))) location.replace('./liquid.html' + location.search + location.hash);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Instrument+Sans:wght@400;600&family=Noto+Serif+SC:wght@600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -15,7 +16,8 @@
   @media (max-width: 639px) { .page { padding: 0 16px 64px; } }
 
   /* 顶栏 */
-  header.ts-navbar { justify-content: space-between; padding: 0 max(16px, calc((100vw - 1200px) / 2 + 32px)); }
+  /* 控件换行后由内容撑高，避免粘性页头把第一行挤出视口。 */
+  header.ts-navbar { justify-content: space-between; height: auto; min-height: 60px; padding: 10px max(16px, calc((100vw - 1200px) / 2 + 32px)); }
   .brand { display: flex; align-items: center; gap: 12px; font: 600 20px/1 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); }
   .mark { display: grid; grid-template-columns: repeat(2, 11px); gap: 2px; }
   .mark i { height: 11px; border-radius: 2px; }
@@ -24,6 +26,10 @@
   .mark i:nth-child(3) { background: var(--ts-pigment-ochre); border-bottom-left-radius: 5px; }
   .mark i:nth-child(4) { background: var(--ts-text-primary); border-bottom-right-radius: 5px; }
   .controls { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  @media (min-width: 640px) {
+    header.ts-navbar { flex-wrap: wrap; }
+    header.ts-navbar .controls { flex: 1; }
+  }
   .settings-material { display: grid; gap: var(--ts-space-2); }
 
   /* 首屏 */
@@ -201,7 +207,7 @@
 </head>
 <body>
 <header class="ts-navbar">
-  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>TesseraUI <span class="ts-tag ts-accent" style="font-family:var(--ts-font-mono);font-weight:500">0.4</span></div>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>TesseraUI <span class="ts-tag ts-accent" style="font-family:var(--ts-font-mono);font-weight:500">0.7</span></div>
   <div class="controls">
     <div class="ts-segmented ts-sm" role="radiogroup" aria-label="风格" id="design">
       <label><input type="radio" name="design" value="tessera" checked><span>TesseraUI</span></label>
@@ -724,6 +730,10 @@ document.addEventListener('tessera:shape', (event) => { shapeEl.querySelector(`[
 // 切换风格时套用其外观，材质取自设置。
 const designEl = document.getElementById('design');
 designEl.addEventListener('change', (e) => {
+  if (e.target.value === 'liquid' || e.target.value === 'fusion') {
+    location.assign(`./liquid.html?design=${e.target.value}`);
+    return;
+  }
   T.setDesign(e.target.value, { force, material: material.value });
   setTimeout(refreshSwatches, 30);
 });

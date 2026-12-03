@@ -33,6 +33,7 @@ declare module "liquid-ui" {
   import type { Component } from "vue";
   export const Button: Component, Checkbox: Component, Dialog: Component, Glass: Component, Input: Component, Menu: Component,
     Progress: Component, RadioGroup: Component, SearchField: Component, SegmentedControl: Component, Sheet: Component,
-    Slider: Component, Spinner: Component, Stepper: Component, Switch: Component, TabBar: Component, Toolbar: Component;
+    Slider: Component, Spinner: Component, Stepper: Component, Switch: Component, TabBar: Component, Toolbar: Component,
+    Select: Component, Modal: Component;
 }
 declare const __APP_VERSION__: string;

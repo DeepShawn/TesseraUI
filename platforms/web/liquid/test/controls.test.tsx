@@ -1,3 +1,5 @@
+import { createSSRApp } from "vue";
+import { renderToString } from "vue/server-renderer";
 import { act, fireEvent, render, screen } from "./utils";
 import { expect, test, vi } from "vitest";
 
@@ -201,4 +203,16 @@ test("Spinner is a progress bar of unknown length, named Loading unless told oth
   expect(spinner.hasAttribute("data-size")).toBe(false);
   await rerender(<Spinner size="lg" aria-label="Loading messages" />);
   expect(screen.getByRole("progressbar", { name: "Loading messages" }).dataset.size).toBe("lg");
+});
+
+test("radio names are distinct in one app and stable across server renders", async () => {
+  const items = [{ value: "day", label: "Day" }];
+  const app = () => createSSRApp({
+    render: () => <section><RadioGroup items={items} /><RadioGroup items={items} /></section>,
+  });
+  const first = await renderToString(app());
+  const names = [...first.matchAll(/name="([^"]+)"/g)].map((match) => match[1]);
+  expect(names).toHaveLength(2);
+  expect(names[0]).not.toBe(names[1]);
+  expect(await renderToString(app())).toBe(first);
 });

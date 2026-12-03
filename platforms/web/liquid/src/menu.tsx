@@ -141,7 +141,9 @@ export const Menu = /* @__PURE__ */ forwardRef<MenuProps, HTMLDivElement>("LgMen
         if (!fits(trailing ? end : start) && fits(trailing ? start : end)) trailing = !trailing;
         const x = trailing ? end : start;
         shift = Math.min(max, Math.max(min, x)) - x;
-        card.style.translate = `${shift}px 0`;
+        // Keep LiquidUI's untransformed containing block when no viewport
+        // correction is needed; translate: 0 still creates one.
+        card.style.translate = shift ? `${shift}px 0` : "";
         // With no room to fall it rises from the trigger's foot.
         up = rises(trigger, to.height);
       }

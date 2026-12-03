@@ -2,9 +2,18 @@
 
 本项目的所有重要变更均记录于此文件。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 站点更新 — 2026-12-03（未新增版本标签）
+
+- LiquidUI 同步 `DeepShawn/LiquidUI@090f183` 的正式 Vue 版；保留两位作者的 MIT 版权声明。
+- Liquid 模式使用真实 Vue 控件，删除 `.ts-*` 仿制开关/滑块的 Liquid 皮肤以及额外的模糊、折射、高光覆盖。使用本地 Geist 字体和上游展示背景。
+- 结合版重新设计为釉光工作台：矿物实色内容区、非对称釉面卡片和玻璃操作层，提供搜索、筛选、收藏持久化、列表/网格和详情面板。
+- 动态字体采用相对字号与可重排容器；macOS/iOS 原生通知桥同步降低透明度，停止并恢复折射绘制，保存用户原有材质偏好。
+- 新增固定上游的 RGBA、几何、画布与交互运动比较；新增实际展示页、大字号及原生偏好回归。CI 增加 macOS / iOS 模拟器目标的 Rust 编译检查。
+- 以默认分支提交更新现有 GitHub Pages，未创建新的 SemVer 标签或原生安装包 Release。
+
 ## [0.7.0] - 2026-12-02
 
-LiquidUI 并入 TesseraUI：新增“风格”一层，可在 TesseraUI、LiquidUI 与二者的结合版之间切换。LiquidUI 仓库不再维护。
+LiquidUI 并入 TesseraUI：新增“风格”一层，可在 TesseraUI、LiquidUI 与二者的结合版之间切换。后续上游同步策略见 2026-12-03 的站点更新。
 
 ### 新增（Web）
 

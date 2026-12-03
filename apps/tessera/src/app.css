@@ -1,9 +1,12 @@
 /* 应用外壳的样式。组件的样式都来自 TesseraUI（tessera.css）与 LiquidUI（随组件插入）。 */
 :root { -webkit-text-size-adjust: 100%; }
-/* iOS WebView 用系统正文字号作为 rem 基准。 */
+/* 用整个系统 font shorthand 接入 Dynamic Type；text-size-adjust 只控制网页自动放大。
+   iOS 默认正文为 17pt，Web 默认根字号为 16px。保留系统基准，不再叠加缩放。 */
 :root[data-dynamic-type] { font: -apple-system-body; }
 body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var(--ts-text-primary); font: var(--ts-font-body); }
 .app-bar {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 12px;
@@ -19,11 +22,37 @@ body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var
 .mark i:nth-child(3) { background: var(--ts-pigment-ochre); }
 .mark i:nth-child(4) { background: var(--ts-text-primary); }
 .app-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; max-width: 1200px; margin: 0 auto; padding: 16px 24px 0; box-sizing: border-box; }
+.app-bar .ts-segmented, .app-controls .ts-segmented {
+  min-width: 0; max-width: 100%; height: auto;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.app-bar .ts-segmented > label, .app-controls .ts-segmented > label { min-block-size: var(--_h); min-inline-size: 0; }
+.app-bar .ts-segmented span, .app-controls .ts-segmented span { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.app-bar > .ts-button { min-block-size: var(--_h); block-size: auto; }
 .app-material { display: grid; gap: var(--ts-space-2); }
-.app-mobile-nav, .app-compact-settings { display: none; }
+/* Keep WebKit's invisible filter extent out of the dialog's horizontal
+   scroll range; an 8px gutter preserves the controls' visible focus rings. */
+.app-settings > :is(.app-material, .app-compact-settings) { margin-inline: -8px; padding-inline: 8px; overflow-x: clip; }
+.app-mobile-nav, .app-liquid-navigation, .app-compact-settings { display: none; }
+.app-liquid-bar { position: sticky; top: 0; z-index: var(--ts-z-sticky); isolation: isolate; background: var(--ts-bg-canvas); }
+.app-liquid-bar:has(.app-bar-surface) { background: transparent; }
+.app-bar-surface { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 0; }
+.app-liquid-segmented { min-inline-size: 0; max-inline-size: 100%; }
+.app-liquid-segmented :is(.lg-tab, .lg-tab-copy) { min-inline-size: 0; line-height: 1.25; }
+.app-liquid-segmented .lg-tab-text { white-space: normal; overflow-wrap: anywhere; }
+/* Default geometry is upstream's 32px. Extra text space grows only when the
+   user enlarges the root font; the original physics remain upstream's. */
+.app-liquid-segmented { --lg-control-size: max(32px, calc(4.25rem - 36px)); }
+.app-settings .lg-select { min-inline-size: 0; max-inline-size: 100%; }
+.app-settings .lg-select select { max-inline-size: 100%; text-overflow: ellipsis; }
 .app-settings .ts-input { min-block-size: 2.75rem; }
-.app-settings { max-block-size: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))); }
-.app-page { max-width: 1200px; margin: 0 auto; padding: 24px 24px calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; overflow-wrap: anywhere; }
+.app-settings {
+  max-block-size: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+}
+.app-page { max-width: 1200px; margin: 0 auto; padding: 24px 24px calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; overflow-wrap: anywhere; overflow-x: clip; }
+/* WebKit includes the offscreen SVG lens extent in scrollWidth. Contain that
+   paint at the page viewport; keep vertical overflow and upstream optics. */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
 .card { padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .card h2, .card h3 { margin: 0; }
@@ -31,25 +60,24 @@ body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .card .row > :is(.ts-tag, .ts-button) { max-inline-size: 100%; white-space: normal; }
 .card .row > .ts-button { min-block-size: var(--_h); block-size: auto; }
+.card .row > .ts-tag { min-block-size: 1.5rem; block-size: auto; }
+.card .row > .lg-button { max-inline-size: 100%; min-block-size: var(--lg-control-size, 2.5rem); block-size: auto; overflow-wrap: anywhere; }
+.card .lg-radio-group { flex-wrap: wrap; }
+.card .ts-list-item { flex-wrap: wrap; }
+.card .ts-list-item > .ts-grow { flex-basis: 4rem; }
 .overview-glass { margin-bottom: 16px; }
 .liquid-gallery-stage { grid-column: 1 / -1; }
 /* 标签栏读出实际槽宽前，玻璃下的标签副本可能暂时超出示例区。 */
 .liquid-gallery-stage .glass-stage { overflow-x: clip; }
+/* These demo tabs have two-character labels. Keep the default 32px slot, with
+   room for both lines when larger text no longer fits side by side. */
+.glass-stage-navigation { --lg-tab-height: max(32px, calc(3rem - 16px)); }
+.glass-stage-navigation :is(.lg-tab, .lg-tab-copy) { line-height: 1.25; }
+.glass-stage-navigation .lg-tab-text { white-space: normal; overflow-wrap: anywhere; text-align: center; }
 
-/* WebKit 里由 Tauri 读取系统偏好。LiquidUI 控件也回退到不透明材质。 */
-:root[data-transparency="reduce"] .lg-glass:not(.lg-tab-lens, .lg-button:is([data-variant="filled"], [data-destructive])) {
-  background-color: Canvas;
-  background-image: linear-gradient(var(--lg-glass), var(--lg-glass));
-}
-:root[data-transparency="reduce"] .lg-button[data-destructive]:not([data-variant="filled"]) { --lg-button-fill: var(--lg-tint); }
-:root[data-transparency="reduce"] :is(.lg-glass, .lg-tab-rim, .lg-switch-thumb, .lg-slider-thumb) {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-:root[data-transparency="reduce"] .lg-thumb-face { opacity: 1 !important; }
-:root[data-transparency="reduce"] .lg-drawn { display: none; }
+/* 降低透明度的实色回退随两套组件库提供，动态创建的浮层也会生效。 */
 @media (pointer: coarse) {
-  .app-bar .ts-segmented.ts-sm, .app-controls .ts-segmented.ts-sm { --_h: 44px; }
+  .app-bar .ts-segmented.ts-sm, .app-controls .ts-segmented.ts-sm { --_h: max(44px, 2rem); }
   .app-bar .ts-button, .app-settings .ts-button { min-block-size: 44px; }
 }
 
@@ -74,6 +102,23 @@ body { margin: 0; min-height: 100vh; background: var(--ts-bg-canvas); color: var
     padding: 6px;
     border-radius: var(--ts-radius-xl);
   }
+  :root[data-design="liquid"] { --app-tab-height: max(52px, calc(3.75rem - 8px)); }
+  .app-liquid-navigation {
+    display: block; position: fixed; z-index: var(--ts-z-sticky);
+    inset: auto max(12px, env(safe-area-inset-right)) var(--app-nav-bottom) max(12px, env(safe-area-inset-left));
+  }
+  .app-liquid-mobile-nav {
+    display: flex;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    padding: var(--lg-tab-inset);
+    --lg-tab-height: max(52px, calc(3.75rem - 8px));
+  }
+  :root .app-liquid-mobile-nav { border-radius: calc(var(--lg-tab-height) / 2 + var(--lg-tab-inset)); }
+  .app-liquid-mobile-nav :is(.lg-tab, .lg-tab-copy) { min-inline-size: 0; line-height: 1.25; }
+  .app-liquid-mobile-nav .lg-tab-text { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+  .app-liquid-mobile-nav:not(:has(> .ts-liquid-pane)) { box-shadow: none; }
   .app-mobile-nav:not(:has(> .ts-liquid-pane)) {
     box-shadow: var(--ts-shadow-2), 0 0 0 var(--ts-border-width) var(--ts-border-subtle);
   }

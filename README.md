@@ -14,7 +14,7 @@
 
 ## 在线预览
 
-在浏览器中体验 TesseraUI 的三种风格、三种外观与 Web 组件。液态玻璃默认关闭，可在设置的材质选项中开启。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://wd-fz.github.io/TesseraUI/) · [液态玻璃设置](https://wd-fz.github.io/TesseraUI/demo/#settings) · [LiquidUI 组件](https://wd-fz.github.io/TesseraUI/demo/liquid.html)
+在浏览器中体验 TesseraUI 的三种风格、三种外观与 Web 组件。TesseraUI 默认实色；LiquidUI 与结合版展示页默认开启液态玻璃，并尊重已保存的材质选择。默认分支更新后，GitHub Actions 会重新构建并部署预览。[打开预览](https://wd-fz.github.io/TesseraUI/) · [液态玻璃设置](https://wd-fz.github.io/TesseraUI/demo/#settings) · [LiquidUI 组件](https://wd-fz.github.io/TesseraUI/demo/liquid.html?design=liquid) · [釉光结合版](https://wd-fz.github.io/TesseraUI/demo/liquid.html?design=fusion)
 
 ## 简介
 
@@ -39,15 +39,15 @@ TesseraUI 提供三种外观，共用全部组件代码，每次更新同时生�
 
 ### 三种风格：TesseraUI、LiquidUI 与结合版
 
-[LiquidUI](https://github.com/DeepShawn/LiquidUI)（即 Glisse，一套忠实还原 Apple Liquid Glass 的 Web 组件库）已整体并入 TesseraUI，原仓库不再维护。TesseraUI 由此提供三种风格，在外观与材质之上再选一层，全部 84 个 Web 组件都适用，详见[设计规范 0.5 节](docs/spec.md#05-三种风格tesserauiliquidui-与结合版)：
+[LiquidUI](https://github.com/DeepShawn/LiquidUI)（Glisse）的正式 Vue 版以 `vue-v1.0.2` / `090f183` 固定到本仓库。LiquidUI 模式直接使用上游 Vue 控件，并去除 Tessera 对折射、模糊、高光与阴影的覆盖。Tessera 的 84 个组件继续支持三套令牌配色；它们与上游 Vue 控件是不同的组件接口。详见[来源与像素回归](platforms/web/liquid/UPSTREAM.md)及[设计规范](docs/spec.md#05-三种风格tesserauiliquidui-与结合版)。
 
 | 风格 | 颜色与字体 | 默认外观与材质 | 控件 |
 |---|---|---|---|
 | **TesseraUI**（默认） | 石色、孔雀釉、矿物颜料；Fraunces 与思源宋体标题 | 拼贴 · 实色 | 釉面砖，按下下沉 |
-| **LiquidUI** | Apple 系统色（中性灰、蓝色操作色、绿色开关）；系统字体，无衬线 | 圆融 · 液态玻璃 | 胶囊开关与滑块，按住时变成玻璃透镜；玻璃分段指示器；去掉釉光与砖厚 |
-| **结合版** | 沿用 TesseraUI 的石色、孔雀釉与软衬线 | 流韵 · 液态玻璃 | 与 LiquidUI 相同的玻璃手感，开关保留 Tessera 的开 / 关标记 |
+| **LiquidUI** | 上游控件颜色与 Geist 字体；中文使用系统回退 | 圆融 · 液态玻璃 | 上游 Vue 组件的几何、光学与弹簧；真实 SegmentedControl / TabBar 导航 |
+| **结合版** | 暖石、孔雀釉、陶土与软衬线 | 流韵 · 液态玻璃 | 釉光工作台：实色内容卡片、非对称砖角与玻璃操作层；可搜索、收藏、筛选及查看详情 |
 
-LiquidUI 的 23 个组件（Button、Switch、Slider、SegmentedControl、TabBar、Sheet 等）已改写为 **Vue 3** 组件随库提供，支持 `v-model`、具名插槽与事件：源码在 `platforms/web/liquid/`，打包为 `dist/liquid-ui.js` 与 `dist/liquid-ui.css`。结合版下，这些组件同样改用 TesseraUI 的颜色。
+LiquidUI 的 23 个组件（Button、Switch、Slider、SegmentedControl、TabBar、Sheet 等）与上游正式 **Vue 3** 版同步并随库提供，支持 `v-model`、具名插槽与事件：源码在 `platforms/web/liquid/`，打包为 `dist/liquid-ui.js` 与 `dist/liquid-ui.css`。结合版下，这些组件同样改用 TesseraUI 的颜色。
 
 ### 应用：Vue 前端，Rust 后端
 
@@ -225,6 +225,9 @@ TesseraUI/
 | `npm run check:contrast` | 执行对比度检查，并生成 `docs/contrast-report.md` |
 | `npm run check:icons` | 检查图标的画布、线宽、颜色与命名 |
 | `npm test` | 依次执行构建、全部检查、单元测试，以及 LiquidUI 的类型检查与单元测试 |
+| `npm run test:liquid-parity` | 独立构建固定 SHA 的上游，比较真实 RGBA 像素、几何和运动；另跑 `-- --no-webgl`、`-- --integration-css` 及两者组合 |
+| `npm run test:design-showcase` | 实际 LiquidUI / 结合版页面的交互、48 个布局组合、大字号浮层与降低透明度；用 `TESSERA_BROWSER=webkit` 复跑 |
+| `npm run test:apple-a11y` | 自建临时服务器，在 Chromium / WebKit 回归动态字体与原生偏好桥；[真机及模拟器步骤](docs/apple-accessibility-validation.md) |
 | `npm run test:liquid` | 只跑 LiquidUI 的单元测试（Vitest + jsdom） |
 | `npm run app:dev` | 在 `http://localhost:5174` 启动应用的网页版（Vue 3 + Vite） |
 | `npm run app:build` | 构建应用的网页版，产物在 `apps/tessera/dist/` |

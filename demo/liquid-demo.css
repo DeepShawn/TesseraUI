@@ -1,0 +1,57 @@
+body { margin: 0; min-height: 100vh; color: var(--ts-text-primary); background: var(--ts-bg-canvas); font: .9375rem/1.65 "Geist Variable", system-ui, sans-serif; }
+:root[data-design="fusion"] body { font: var(--ts-font-body); }
+.ld-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px 24px; max-width: 1200px; margin: auto; padding: max(20px, env(safe-area-inset-top)) 28px 20px; }
+.ld-brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ld-brand strong { font-size: 1.125rem; font-weight: 600; letter-spacing: -.03em; }
+.ld-brand a, .ld-footer a { color: var(--ts-text-secondary); text-decoration: underline; text-underline-offset: 4px; }
+.ld-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; min-width: 0; }
+.ld-main { max-width: 1200px; margin: auto; padding: 24px 28px 88px; overflow-wrap: anywhere; overflow-x: clip; }
+.ld-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin: 10px 0 30px; }
+.ld-kicker { margin: 0 0 12px; color: var(--ts-text-secondary); font-size: .75rem; font-weight: 600; letter-spacing: .14em; }
+.ld-intro h1 { margin: 0; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.35; }
+.ld-intro p:not(.ld-kicker) { margin: 16px 0 0; max-width: 40rem; color: var(--ts-text-secondary); font-size: 1rem; }
+.ld-upstream { color: var(--ts-accent-text); white-space: nowrap; font-size: .8125rem; text-decoration: none; }
+.ld-stage { min-height: 360px; border-radius: 32px; padding: clamp(20px, 5vw, 56px); margin-bottom: 40px; }
+.ld-stage .glass-stage-navigation { width: min(100%, 336px); }
+.ld-stage .glass-preview-sample { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.ld-stage .glass-preview-sample strong { font-size: 1.5rem; font-weight: 500; }
+.ld-stage .glass-preview-sample p { font-size: .875rem; }
+.ld-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.ld-section { min-width: 0; padding: 28px 0; border-top: 1px solid var(--ts-border-subtle); }
+.ld-section h2 { margin: 0 0 24px; font-size: .75rem; font-weight: 600; letter-spacing: .12em; }
+.ld-row { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 16px; min-width: 0; }
+.ld-row > * { max-inline-size: 100%; }
+.ld-row .lg-radio-group { flex-wrap: wrap; }
+.ld-check { display: inline-flex; align-items: center; gap: 10px; }
+.ld-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; min-width: 0; }
+.ld-field > .lg-input { width: 100%; min-width: 0; }
+.ld-field input { min-width: 0; }
+.ld-field > span { color: var(--ts-text-secondary); font-size: .8125rem; }
+.ld-slider { width: min(260px, 100%); }
+.ld-feedback { min-height: 1.5em; margin: 16px 0 0; font-size: .8125rem; color: var(--ts-text-secondary); }
+.ld-settings-content { display: grid; gap: 12px; padding: 24px; min-width: 0; overflow-wrap: anywhere; }
+.ld-settings-content p { margin: 0; color: var(--ts-text-secondary); font-size: .875rem; }
+.ld-settings-content .lg-select { width: 100%; min-width: 0; }
+.ld-settings-content select { max-width: 100%; text-overflow: ellipsis; }
+/* This settings form keeps its header in flow as enlarged controls grow. */
+.ld-settings .lg-modal-bar.lg-sheet-bar { position: relative; inset: auto; order: -1; flex: none; }
+.ld-settings .lg-modal-card:has(> .lg-modal-bar) .lg-modal-body { padding-top: 20px; scroll-padding-top: 20px; }
+.ld-settings .lg-modal-card:has(> .lg-modal-bar) .lg-modal-scroll { --lg-edge-top-size: 0px; }
+.ld-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 40px; margin-top: 20px; border-top: 1px solid var(--ts-border-subtle); color: var(--ts-text-secondary); font-size: .8125rem; }
+/* Grow labels only with user text scaling. At 16px these use the upstream
+   control/tab heights; normal-mode rendering and motion are not retuned. */
+.ld-controls .lg-segmented { --lg-control-size: max(32px, calc(3rem - 16px)); }
+.ld-controls :is(.lg-tab, .lg-tab-copy) { line-height: 1.25; }
+.ld-controls .lg-tab-text { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.ld-stage .glass-stage-navigation { --lg-tab-height: max(32px, calc(3rem - 16px)); }
+.ld-stage .lg-tab-text { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.ld-row .lg-button { height: auto; min-height: var(--lg-control-size, 2.5rem); white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .ld-header { padding-inline: 18px; }
+  .ld-controls { width: 100%; gap: 12px; }
+  .ld-controls .lg-segmented { flex: 1 1 180px; }
+  .ld-main { padding: 12px 18px 64px; }
+  .ld-intro { grid-template-columns: minmax(0, 1fr); }
+  .ld-gallery { grid-template-columns: minmax(0, 1fr); }
+  .ld-stage { min-height: 360px; gap: 32px; }
+}

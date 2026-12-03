@@ -84,7 +84,7 @@ const Surface = component("LgSurface", {}, function Surface({ at }: { at: RefObj
  * of: the list is a card of glass under the field, or over it where there's
  * more room.
  */
-export const Combobox = /* @__PURE__ */ forwardRef<ComboboxProps, HTMLInputElement>("LgCombobox", { props: ["items", "defaultValue", "inputValue", "onInputValueChange", "filter", "size", "empty", "icon", "style"], models: {value: "onValueChange"} }, function Combobox(
+export const Combobox = /* @__PURE__ */ forwardRef<ComboboxProps, HTMLInputElement>("LgCombobox", { props: ["items", "defaultValue", "filter", "size", "empty", "icon", "style"], booleans: ["disabled"], models: { value: "onValueChange", inputValue: "onInputValueChange" } }, function Combobox(
   {
     items,
     value: controlled,

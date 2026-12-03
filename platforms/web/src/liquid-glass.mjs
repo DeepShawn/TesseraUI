@@ -28,7 +28,8 @@ export function observeLiquidGlass() {
 
   const sync = () => {
     frame = 0;
-    const hosts = solid.matches || page.dataset.contrast === 'more' ? [] : [...page.querySelectorAll(selector())];
+    const hosts = solid.matches || page.dataset.contrast === 'more' || page.dataset.transparency === 'reduce'
+      ? [] : [...page.querySelectorAll(selector())];
     panes.value = hosts.map((host) => {
       if (!keys.has(host)) keys.set(host, ++nextKey);
       return { host, key: keys.get(host), variant: host.dataset.liquidGlass === 'clear' ? 'clear' : 'regular' };
@@ -45,7 +46,7 @@ export function observeLiquidGlass() {
   });
   observer.observe(page, {
     subtree: true, childList: true, attributes: true,
-    attributeFilter: ['data-material', 'data-liquid-glass', 'data-contrast', 'data-shape'],
+    attributeFilter: ['data-material', 'data-liquid-glass', 'data-contrast', 'data-transparency', 'data-shape'],
   });
   solid.addEventListener('change', schedule);
   sync();

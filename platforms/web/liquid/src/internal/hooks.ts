@@ -18,6 +18,7 @@
  */
 import {
   nextTick,
+  useId as vueUseId,
   cloneVNode,
   Comment,
   defineComponent,
@@ -34,6 +35,7 @@ import {
   watch,
   type Component,
   type ComponentObjectPropsOptions,
+  type ComponentPublicInstance,
   type InjectionKey,
   type SetupContext,
   type ShallowRef,
@@ -143,10 +145,9 @@ export function useCallback<T extends (...args: never[]) => unknown>(callback: T
   return useMemo(() => callback, deps);
 }
 
-let ids = 0;
-/** An id unique on the page, the same for as long as the component lasts. */
+/** Stable across client updates and SSR hydration. */
 export function useId(): string {
-  return slot(() => `lg-${(++ids).toString(36)}`);
+  return slot(() => `lg-${vueUseId()}`);
 }
 
 /** Lets a parent reach the component's element through a forwarded `ref`. */
@@ -293,7 +294,9 @@ export type Props = Record<string, unknown>;
  * listeners and the rest), and the component's slots as `children`.
  */
 /** How a component is typed for JSX and templates: by the props it takes. */
-export type LiquidComponent<P> = (props: P & { children?: ReactNode; key?: string | number; ref?: unknown }) => JSXElement;
+export type LiquidComponent<P, E = never> = new () =>
+  ComponentPublicInstance<P & { children?: ReactNode; key?: string | number; ref?: unknown }> &
+  { readonly element: E | null };
 
 export function component<P extends object>(
   name: string,
@@ -334,7 +337,9 @@ export type CSSProperties = Record<string, string | number | undefined>;
 /** A component or a tag name, for what an item renders as. */
 export type ElementType = Component | string;
 /** The attributes of an element: loose, as Vue checks them at runtime. */
-export type HTMLAttributes<_T = Element> = Record<string, any>;
+export interface HTMLAttributes<_T = Element> {
+  [attribute: string]: any;
+}
 export type ButtonHTMLAttributes<T = HTMLButtonElement> = HTMLAttributes<T>;
 export type InputHTMLAttributes<T = HTMLInputElement> = HTMLAttributes<T>;
 export type SelectHTMLAttributes<T = HTMLSelectElement> = HTMLAttributes<T>;
@@ -425,7 +430,7 @@ export function forwardRef<P = Props, E = Element>(
   name: string,
   spec: Spec,
   render: (props: P & Props, ref: RefObject<E | null>, context: SetupContext) => VNodeChild,
-): LiquidComponent<P & { modelValue?: unknown }> {
+): LiquidComponent<P & { modelValue?: unknown }, E> {
   const models = Object.entries(spec.models ?? {});
   const declared: Record<string, unknown> = {};
   // A hyphenated name, as aria-label, stays an attribute: Vue would make a prop of it camelCase.
@@ -439,6 +444,7 @@ export function forwardRef<P = Props, E = Element>(
   return defineComponent({
     name,
     props: declared as ComponentObjectPropsOptions,
+    emits: models.length ? ["update:modelValue", ...models.map(([model]) => `update:${model}`)] : [],
     inheritAttrs: false,
     setup(rawProps, context) {
       // The element it hands its parent. Vue fills a parent's ref as it patches, before
@@ -465,43 +471,39 @@ export function forwardRef<P = Props, E = Element>(
       });
       const state = setupHooks();
       // A change reported by a model's callback also updates `v-model`. Made once, so effects that depend on it don't run again.
-      let latest: Props = {};
       const reporters = Object.fromEntries(
         models.map(([model, callback], index) => [
           callback,
           (value: unknown) => {
-            (latest[`__${callback}`] as ((value: unknown) => void) | undefined)?.(value);
-            (latest[`onUpdate:${model}`] as ((value: unknown) => void) | undefined)?.(value);
-            if (index === 0) (latest["onUpdate:modelValue"] as ((value: unknown) => void) | undefined)?.(value);
+            ((rawProps as Props)[callback] as ((value: unknown) => void) | undefined)?.(value);
+            context.emit(`update:${model}`, value);
+            if (index === 0) context.emit("update:modelValue", value);
           },
         ]),
       );
       return () =>
         renderWith(state, name, () => {
-          const merged: Props = {};
-          for (const [key, value] of Object.entries(context.attrs)) merged[key.includes("-") && !key.startsWith("data-") && !key.startsWith("aria-") ? camel(key) : key] = value;
-          for (const [key, value] of Object.entries(rawProps)) if (value !== undefined) merged[key] = value;
+          const props: Props = {};
+          for (const [key, value] of Object.entries(context.attrs)) props[key.includes("-") && !key.startsWith("data-") && !key.startsWith("aria-") ? camel(key) : key] = value;
+          for (const [key, value] of Object.entries(rawProps)) if (value !== undefined) props[key] = value;
           // A template's `style="…"` comes as text; the controls spread it into an object.
-          if (typeof merged.style === "string") merged.style = parseStyle(merged.style);
-          else if (Array.isArray(merged.style)) merged.style = Object.assign({}, ...merged.style.map((part: unknown) => (typeof part === "string" ? parseStyle(part) : part)));
+          if (typeof props.style === "string") props.style = parseStyle(props.style);
+          else if (Array.isArray(props.style)) props.style = Object.assign({}, ...props.style.map((part: unknown) => (typeof part === "string" ? parseStyle(part) : part)));
           // A number for a length, as React takes it.
-          if (merged.style && typeof merged.style === "object") merged.style = px(merged.style as CSSProperties);
-          if ("class" in merged) {
-            merged.className = merged.class;
-            delete merged.class;
+          if (props.style && typeof props.style === "object") props.style = px(props.style as CSSProperties);
+          if ("class" in props) {
+            props.className = props.class;
+            delete props.class;
           }
-          for (const [model, callback] of models) {
-            merged[`__${callback}`] = merged[callback];
-            if (merged[model] === undefined && models[0]![0] === model && merged.modelValue !== undefined) merged[model] = merged.modelValue;
-          }
-          latest = merged;
-          const props: Props = { ...merged };
-          delete props.modelValue;
-          delete props["onUpdate:modelValue"];
-          for (const [model, callback] of models) {
-            delete props[`__${callback}`];
-            delete props[`onUpdate:${model}`];
-            props[callback] = reporters[callback];
+          if (models.length) {
+            const [primary] = models[0]!;
+            if (props[primary] === undefined && props.modelValue !== undefined) props[primary] = props.modelValue;
+            delete props.modelValue;
+            delete props.modelModifiers;
+            for (const [model, callback] of models) {
+              delete props[`${model}Modifiers`];
+              props[callback] = reporters[callback];
+            }
           }
           const children = context.slots.default?.();
           if (present(children)) props.children = children;
@@ -510,7 +512,7 @@ export function forwardRef<P = Props, E = Element>(
           return render(props as P & Props, handle, context);
         });
     },
-  }) as unknown as LiquidComponent<P & { modelValue?: unknown }>;
+  }) as unknown as LiquidComponent<P & { modelValue?: unknown }, E>;
 }
 
 const unitless = new Set([

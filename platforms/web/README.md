@@ -42,7 +42,7 @@ import { slider, datePicker } from './dist/modules/forms.js';
 ## 风格
 
 ```js
-Tessera.setDesign('liquid');  // LiquidUI：系统色与系统字体，圆融外观，液态玻璃，玻璃开关与滑块
+Tessera.setDesign('liquid');  // LiquidUI 令牌：Geist、圆融与液态玻璃；真实控件请使用下方 Vue 接口
 Tessera.setDesign('fusion');  // 结合版：Tessera 的配色与软衬线，流韵外观，液态玻璃，玻璃开关与滑块
 Tessera.setDesign('tessera'); // 默认：拼贴外观，实色
 ```
@@ -76,7 +76,7 @@ const open = ref(false);
 
 在结合版下，它们的 `--lg-*` 变量取自 Tessera 令牌，和 Tessera 组件放在同一页面也协调。[`demo/liquid.html`](../../demo/liquid.html) 展示全部组件，完整的应用示例见 [`apps/tessera`](../../apps/tessera)。
 
-组件的光学与动画逻辑沿用 LiquidUI 原有实现：`liquid/src/internal/hooks.ts` 在 Vue 的响应式与生命周期上提供 `useState`、`useEffect` 等原有写法所需的语义，组件对外仍是标准的 Vue 组件。开发 LiquidUI 时运行 `npm run test:liquid` 与 `npm run typecheck:liquid`。
+组件同步正式上游 Vue 版 `DeepShawn/LiquidUI@090f183`；来源、保留的无障碍差异及上游像素回归见 [`liquid/UPSTREAM.md`](liquid/UPSTREAM.md)。组件的光学与动画逻辑沿用 LiquidUI 原有实现：`liquid/src/internal/hooks.ts` 在 Vue 的响应式与生命周期上提供 `useState`、`useEffect` 等原有写法所需的语义，组件对外仍是标准的 Vue 组件。开发 LiquidUI 时运行 `npm run test:liquid` 与 `npm run typecheck:liquid`。
 
 ## Liquid Glass
 
@@ -93,7 +93,7 @@ const open = ref(false);
 </section>
 ```
 
-Glisse 的 `--lg-*` 变量在 `.ts-liquid-pane` 上映射到 Tessera 令牌（`--ts-material-glass`、`--ts-shadow-color`、`--ts-text-primary`、`--ts-accent-solid`、`--ts-focus-ring` 等），所以材质跟随 TesseraUI 的浅色、深色主题和三种外观的圆角。开启增强对比度、系统降低透明度或强制颜色时，界面回退到实色。浏览器支持决定折射方式。Liquid Glass 由 `liquid/` 中内置的 LiquidUI（Glisse）源码构建，不再依赖外部仓库。
+Tessera / Fusion 下，Glisse 的 `--lg-*` 变量在 `.ts-liquid-pane` 上映射到 Tessera 令牌（Liquid 风格保留上游值）（`--ts-material-glass`、`--ts-shadow-color`、`--ts-text-primary`、`--ts-accent-solid`、`--ts-focus-ring` 等），所以材质跟随 TesseraUI 的浅色、深色主题和三种外观的圆角。开启增强对比度、系统降低透明度或强制颜色时，界面回退到实色。浏览器支持决定折射方式。Liquid Glass 由 `liquid/` 中内置的 LiquidUI（Glisse）源码构建，不再依赖外部仓库。
 
 ## 声明式组件
 

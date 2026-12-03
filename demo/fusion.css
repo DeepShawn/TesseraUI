@@ -1,0 +1,138 @@
+/* Fusion — solid mineral tiles carry the collection; LiquidUI controls float
+   above them. All selectors are scoped, leaving the upstream LiquidUI theme alone. */
+.fusion-showcase {
+  --fusion-line: var(--ts-border-subtle);
+  --fusion-panel: var(--ts-bg-surface);
+  --fusion-quiet: var(--ts-text-secondary);
+  --fusion-accent: var(--ts-accent-text);
+  min-inline-size: 0;
+  color: var(--ts-text-primary);
+  font-family: var(--ts-font-sans);
+  overflow-wrap: anywhere;
+}
+.fusion-showcase *, .fusion-detail * { box-sizing: border-box; }
+.fusion-showcase :is(h1, h2, h3, p, figure, section), .fusion-detail :is(h3, p) { margin: 0; }
+.fusion-showcase :is(button, input) { -webkit-tap-highlight-color: transparent; }
+.fusion-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: 24px 44px;
+}
+.fusion-intro { min-inline-size: 0; }
+.fusion-eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--fusion-quiet);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .08em;
+}
+.fusion-sign { flex: none; inline-size: 14px; block-size: 14px; border-radius: 5px 2px 5px 2px; background: var(--ts-accent-solid); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.fusion-edition { padding-inline-start: 10px; border-inline-start: 1px solid var(--fusion-line); font-family: var(--ts-font-mono); font-size: .625rem; font-weight: 400; }
+.fusion-showcase .fusion-title {
+  margin-block: 24px 20px;
+  font-family: var(--ts-font-serif);
+  font-variation-settings: var(--ts-font-serif-axes);
+  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+}
+.fusion-title em { color: var(--fusion-accent); font-style: normal; }
+.fusion-lead { max-inline-size: 29rem; color: var(--fusion-quiet); font-size: .9375rem; line-height: 1.85; }
+.fusion-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-block-start: 28px; }
+.fusion-collection-note { color: var(--fusion-quiet); font-size: .75rem; line-height: 1.5; }
+.fusion-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-inline-size: 0;
+  min-block-size: 340px;
+  padding: 24px;
+  gap: 80px;
+  border-radius: 28px 28px 8px 28px;
+}
+.fusion-board-backdrop { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
+.fusion-board-caption { position: relative; padding: 5px 9px; border-radius: 4px; background: #EAE5D9; color: #254D45; font-size: .6875rem; font-weight: 600; line-height: 1.5; letter-spacing: .08em; max-inline-size: 100%; }
+.fusion-hero-plaque { position: relative; display: grid; gap: 5px; max-inline-size: 100%; padding: 17px 22px; border-radius: 20px 20px 7px 20px; }
+.fusion-plaque-kicker { font-size: .625rem; line-height: 1.5; letter-spacing: .08em; }
+.fusion-hero-plaque strong { font-family: var(--ts-font-serif); font-size: 1.5rem; font-weight: 500; line-height: 1.4; }
+.fusion-plaque-meta { font-size: .6875rem; line-height: 1.5; }
+.fusion-showcase .fusion-library { padding-block-start: 28px; border-block-start: 1px solid var(--fusion-line); scroll-margin-block-start: 88px; outline: none; }
+.fusion-library:focus-visible { outline: 2px solid var(--ts-focus-ring); outline-offset: 8px; }
+.fusion-library-heading { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-block-end: 22px; }
+.fusion-library-heading h2 { margin-block-start: 8px; font: 500 1.75rem/1.4 var(--ts-font-serif); font-variation-settings: var(--ts-font-serif-axes); letter-spacing: -.025em; }
+.fusion-result-count { color: var(--fusion-quiet); font: .75rem/1.5 var(--ts-font-mono); }
+.fusion-filterbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block-end: 24px; }
+.fusion-search { flex: 1 1 16rem; min-inline-size: 0; max-inline-size: 100%; }
+.fusion-filter { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 100%; }
+.fusion-layout { flex: none; }
+.fusion-collection { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 18px; }
+.fusion-study { display: flex; flex-direction: column; min-inline-size: 0; background: var(--fusion-panel); border: 1px solid var(--fusion-line); border-radius: 18px 18px 7px 18px; box-shadow: 0 2px 0 color-mix(in srgb, var(--ts-text-primary) 3%, transparent); }
+.fusion-study-picture { position: relative; padding: 8px 8px 0; }
+.fusion-art { display: block; inline-size: 100%; aspect-ratio: 1.6; border-radius: 11px 11px 4px 11px; }
+.fusion-study-index { position: absolute; inset: 18px auto auto 19px; display: inline-grid; place-items: center; min-inline-size: 26px; min-block-size: 26px; padding: 4px; border: 1px solid rgb(43 41 37 / .13); border-radius: 50%; background: #F6F2E9; color: #49463F; font: .625rem/1 var(--ts-font-mono); }
+.fusion-study-content { display: flex; flex-direction: column; flex: 1; gap: 10px; min-inline-size: 0; padding: 18px; }
+.fusion-study-category { color: var(--ts-text-secondary); font-size: .6875rem; line-height: 1.6; letter-spacing: .04em; }
+.fusion-study h3 { font: 500 1.1875rem/1.4 var(--ts-font-serif); }
+.fusion-study-open { display: flex; justify-content: space-between; align-items: center; gap: 12px; inline-size: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.fusion-study-open svg { flex: none; inline-size: 18px; block-size: 18px; color: var(--fusion-quiet); }
+.fusion-study-open:hover { color: var(--fusion-accent); }
+.fusion-study-open:focus-visible { outline: 2px solid var(--ts-focus-ring); outline-offset: 5px; border-radius: 3px; }
+.fusion-study-description { display: none; color: var(--fusion-quiet); font-size: .8125rem; line-height: 1.8; }
+.fusion-study-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-block-start: auto; padding-block-start: 5px; }
+.fusion-color-strip { display: inline-flex; gap: 4px; padding-block: 6px; }
+.fusion-color-strip i { display: block; inline-size: 16px; block-size: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+.fusion-color-strip i:first-child { border-start-start-radius: 8px; }
+.fusion-color-strip i:last-child { border-end-end-radius: 8px; }
+.fusion-collection[data-layout="list"] { grid-template-columns: minmax(0, 1fr); }
+.fusion-collection[data-layout="list"] .fusion-study { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); }
+.fusion-collection[data-layout="list"] .fusion-study-picture { display: flex; padding: 8px; min-inline-size: 0; }
+.fusion-collection[data-layout="list"] .fusion-art { block-size: 100%; min-block-size: 150px; object-fit: cover; }
+.fusion-collection[data-layout="list"] .fusion-study-description { display: block; }
+.fusion-empty { display: grid; justify-items: center; gap: 16px; padding: 44px 20px; border: 1px dashed var(--fusion-line); border-radius: 18px; text-align: center; }
+.fusion-empty h3 { font: 500 1.25rem/1.5 var(--ts-font-serif); }
+.fusion-empty p { color: var(--fusion-quiet); font-size: .875rem; line-height: 1.7; }
+.fusion-library-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 20px 8px; color: var(--fusion-quiet); font-size: .6875rem; line-height: 1.6; }
+.fusion-save-status { min-block-size: 1.6em; }
+.fusion-detail { color: var(--ts-text-primary); font-family: var(--ts-font-sans); overflow-wrap: anywhere; }
+/* The panel title stays above its independently scrolling content. Intrinsic
+   header height also accommodates a wrapped title at large system text sizes. */
+.fusion-detail .lg-modal-bar { position: relative; order: -1; flex: none; }
+.fusion-detail .lg-modal-card .lg-modal-body { padding-block-start: 20px; scroll-padding-block-start: 20px; }
+.fusion-detail .lg-modal-card .lg-modal-scroll { --lg-edge-top-size: 0px; }
+.fusion-detail .lg-sheet-title { overflow: visible; }
+.fusion-detail-body { display: grid; gap: 18px; min-inline-size: 0; padding: 8px 24px 28px; }
+.fusion-detail-body .fusion-art { max-block-size: 240px; }
+.fusion-detail-description { font-size: .9375rem; line-height: 1.8; }
+.fusion-detail-body h3 { font: 500 1.125rem/1.5 var(--ts-font-serif); }
+.fusion-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.25rem, 100%), 1fr)); gap: 8px; }
+.fusion-palette > div { display: grid; gap: 8px; min-inline-size: 0; }
+.fusion-palette i { block-size: 48px; border-radius: 8px 8px 3px 8px; border: 1px solid rgb(0 0 0 / .1); }
+.fusion-palette code { font-size: .6875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.fusion-detail-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; inline-size: 100%; }
+/* Layout accommodation for Dynamic Type; optical parameters stay with LiquidUI. */
+.fusion-showcase .lg-button:not([data-icon="only"]), .fusion-detail-actions .lg-button { min-block-size: var(--lg-control-size, 2.5rem); block-size: auto; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+.fusion-showcase .fusion-search input { min-inline-size: 0; }
+@media (max-width: 900px) {
+  .fusion-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .fusion-board { min-block-size: 280px; }
+  .fusion-lead { max-inline-size: 36rem; }
+}
+@media (max-width: 520px) {
+  .fusion-hero { padding-block-start: 8px; padding-block-end: 32px; }
+  .fusion-showcase .fusion-title { margin-block: 20px 16px; }
+  .fusion-board { min-block-size: 280px; padding: 20px; gap: 60px; }
+  .fusion-hero-plaque { padding: 14px 18px; }
+  .fusion-search { flex-basis: 100%; }
+  .fusion-filter { flex: 1; }
+  .fusion-collection[data-layout="list"] .fusion-study { grid-template-columns: minmax(0, 1fr); }
+  .fusion-collection[data-layout="list"] .fusion-art { min-block-size: 0; block-size: auto; }
+}

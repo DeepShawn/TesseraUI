@@ -38,10 +38,10 @@
   --ts-space-10: 40px;
   --ts-space-12: 48px;
   --ts-space-16: 64px;
-  --ts-size-sm: 32px;
-  --ts-size-md: 40px;
-  --ts-size-lg: 48px;
-  --ts-size-touch-min: 44px;
+  --ts-size-sm: 2rem;
+  --ts-size-md: 2.5rem;
+  --ts-size-lg: 3rem;
+  --ts-size-touch-min: 2.75rem;
   --ts-radius-grout: 6px;
   --ts-radius-sm: 8px;
   --ts-radius-md: 14px;
@@ -358,8 +358,8 @@
 
 /* ---------- 风格：liquid ---------- */
 :root[data-design="liquid"] {
-  --ts-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI Variable Text", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
-  --ts-font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI Variable Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+  --ts-font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --ts-font-serif: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei UI", sans-serif;
   --ts-font-serif-axes: normal;
   --ts-bg-canvas: #F2F2F7;
   --ts-bg-surface: #FFFFFF;

@@ -1,3 +1,4 @@
+import { defineComponent, h } from "vue";
 import { act, fireEvent, render, screen } from "./utils";
 import { component, type ReactNode } from "../src/internal/hooks";
 import { afterEach, expect, test, vi } from "vitest";
@@ -92,6 +93,22 @@ test("draws a row as the element it's given", async () => {
   const help = screen.getByRole("link", { name: "Help" });
   expect(help.getAttribute("href")).toBe("/help");
   expect(help.className).toContain("lg-sidebar-menu-button");
+});
+
+test("a link supplied through the render slot can keep the selection on the current row", async () => {
+  await render(
+    <App defaultValue="inbox">
+      <SidebarMenuButton value="inbox">Inbox</SidebarMenuButton>
+      {h(SidebarMenuButton, { value: "help" }, {
+        render: () => <a href="/help" onClick={(event: Event) => event.preventDefault()}>Help</a>,
+      })}
+    </App>,
+  );
+  const help = screen.getByRole("link", { name: "Help" });
+  await fireEvent.click(help);
+  expect(help.classList.contains("lg-sidebar-menu-button")).toBe(true);
+  expect(help.hasAttribute("data-active")).toBe(false);
+  expect(screen.getByRole("button", { name: "Inbox" }).hasAttribute("data-active")).toBe(true);
 });
 
 test("opens the row that's pressed", async () => {
@@ -428,4 +445,17 @@ test("keeps a trigger written in the sidebar out of the panel that slides away",
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   await fireEvent.click(trigger);
   expect(panel.parentElement!.getAttribute("data-state")).toBe("expanded");
+});
+
+test("useSidebar stays reactive when called once in setup", async () => {
+  const Toggle = defineComponent({
+    setup() {
+      const sidebar = useSidebar();
+      return () => <button onClick={sidebar.toggleSidebar}>{sidebar.state}</button>;
+    },
+  });
+  await render(<SidebarProvider><Toggle /></SidebarProvider>);
+  await fireEvent.click(screen.getByRole("button", { name: "expanded" }));
+  await fireEvent.click(screen.getByRole("button", { name: "collapsed" }));
+  expect(screen.getByRole("button", { name: "expanded" })).toBeTruthy();
 });

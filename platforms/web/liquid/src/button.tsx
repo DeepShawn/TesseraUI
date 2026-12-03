@@ -59,7 +59,9 @@ export const Button = /* @__PURE__ */ forwardRef<ButtonProps, HTMLButtonElement>
   const shown = useRef<unknown[] | null>(null);
   const natural = useRef<number | null>(null);
   const holds = [children, icon, loading, size, spin];
-  if (ref.current && shown.current?.some((held, i) => held !== holds[i]) && !ref.current.hasAttribute("data-morphing")) {
+  // A reactive slot and its parent may both update before Vue flushes layout
+  // effects. Keep the first measurement, made while the old label is on screen.
+  if (natural.current === null && ref.current && shown.current?.some((held, i) => held !== holds[i]) && !ref.current.hasAttribute("data-morphing")) {
     natural.current = widthOf(ref.current);
   }
 

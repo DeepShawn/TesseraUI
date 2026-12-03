@@ -6,7 +6,7 @@
 
 /* 令牌桥：Glisse 的材质变量取自 Tessera 令牌，随浅色、深色主题与矿物色一起切换。
    圆角由 border-radius: inherit 从宿主继承，所以拼贴、圆融、流韵三种外观无需另配。 */
-.ts-liquid-pane {
+:root:not([data-design="liquid"]) .ts-liquid-pane {
   --lg-glass: color-mix(in srgb, var(--ts-material-glass) 80%, transparent);
   --lg-glass-clear: color-mix(in srgb, var(--ts-material-glass) 20%, transparent);
   --lg-drop: color-mix(in srgb, var(--ts-shadow-color) 22%, transparent);
@@ -26,20 +26,28 @@
 }
 
 /* 浮层保留 Tessera 的投影层级，只去掉实色描边，玻璃边缘由 Glisse 绘制。 */
-:root .ts-popover:has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-2); }
-:root :is(dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-3); }
+:root:not([data-design="liquid"]) .ts-popover:has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-2); }
+:root:not([data-design="liquid"]) :is(dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) { box-shadow: var(--ts-shadow-3); }
 
 .ts-toast:has(> .ts-liquid-pane) { color: var(--ts-text-primary); }
 .ts-toast:has(> .ts-liquid-pane) .ts-button.ts-text { color: var(--ts-accent-text); }
 
+/* Apply immediately, including the frame before the observer removes its panes. */
+:root[data-transparency="reduce"] :is([data-liquid-glass], .ts-navbar, .ts-tabbar, .ts-menu, .ts-toast, .ts-popover, dialog.ts-dialog, .ts-sheet, .ts-drawer):has(> .ts-liquid-pane) {
+  background: var(--ts-bg-elevated);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-transparency="reduce"] .ts-liquid-pane { display: none !important; }
+
 }
 
 /* 缩短导航与卡片的模糊半径，保留 Glisse 在边缘折射出的轮廓。 */
-.ts-liquid-pane[data-variant="regular"] {
+:root:not([data-design="liquid"]) .ts-liquid-pane[data-variant="regular"] {
   --lg-blur: var(--ts-liquid-blur, 7px);
 }
 
-.ts-liquid-pane {
+:root:not([data-design="liquid"]) .ts-liquid-pane {
   --lg-rim-shine: var(--ts-liquid-shine, .48);
 }
 

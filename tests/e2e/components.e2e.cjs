@@ -797,21 +797,49 @@ async function check(name, fn) {
       const r = document.documentElement;
       return { design: r.dataset.design, shape: r.dataset.shape, material: r.dataset.material, accent: getComputedStyle(r).getPropertyValue('--ts-accent-solid').trim() };
     });
-    await check('LiquidUI 风格切换到圆融，沿用设置的材质', async () => {
+    await check('LiquidUI 风格进入真实 Vue 展示，圆融与用户材质保持一致', async () => {
+      // The main demo's style control now navigates to the upstream Vue gallery.
+      // Reloading the preceding material-query URL reopens its settings dialog.
+      if (await settings.isVisible()) await closeSettings();
+      await ip.locator('#design label', { hasText: 'LiquidUI' }).click();
+      await ip.waitForURL((url) => url.pathname.endsWith('/demo/liquid.html') && url.searchParams.get('design') === 'liquid');
+      await ip.getByRole('switch', { name: 'Wi-Fi', exact: true }).waitFor();
+      // Old bookmarks must reach that same gallery as well.
       await ip.goto(`${BASE}/demo/?design=liquid&force`);
+      await ip.waitForURL((url) => url.pathname.endsWith('/demo/liquid.html'));
+      await ip.getByRole('switch', { name: 'Wi-Fi', exact: true }).waitFor();
       await ip.waitForFunction(() => document.documentElement.dataset.design === 'liquid');
       assert.deepEqual(await rootState(), { design: 'liquid', shape: 'round', material: 'glass', accent: '#0066CC' });
       assert.equal(await panes.count(), 0);
-      assert.match(await ip.evaluate(() => getComputedStyle(document.body).fontFamily), /-apple-system/);
+      assert.equal(await ip.locator('.ts-switch, .ts-segmented, .ts-slider').count(), 0);
+      assert.equal(await ip.getByRole('radiogroup', { name: '风格', exact: true }).getByRole('radio', { name: 'LiquidUI', exact: true }).getAttribute('aria-checked'), 'true');
+      assert.match(await ip.evaluate(() => getComputedStyle(document.body).fontFamily), /Geist Variable/);
     });
-    await check('结合版切换到流韵，保留 Tessera 配色和用户材质', async () => {
-      await ip.locator('#design label', { hasText: '结合版' }).click();
+    await check('结合版切换到釉光工作台，保留 Tessera 配色和用户材质', async () => {
+      await ip.getByRole('radiogroup', { name: '风格', exact: true }).getByRole('radio', { name: '结合版', exact: true }).click();
       await ip.waitForFunction(() => document.documentElement.dataset.design === 'fusion');
-      assert.deepEqual(await rootState(), { design: 'fusion', shape: 'flow', material: 'glass', accent: '#0F6B63' });
+      await ip.getByRole('searchbox', { name: '搜索灵感', exact: true }).waitFor();
+      // The public UI respects the device's existing Flow capability policy.
+      // The forced Flow API contract is still checked on the legacy page below.
+      const shape = await ip.evaluate(async () => (await import('/platforms/web/dist/tessera.js')).flowCapable() ? 'flow' : 'round');
+      assert.deepEqual(await rootState(), { design: 'fusion', shape, material: 'glass', accent: '#0F6B63' });
+      assert.equal(new URL(ip.url()).searchParams.get('design'), 'fusion');
       assert.match(await ip.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lg-fill')), /#0F6B63/i);
     });
-    await check('切回 TesseraUI 风格，拼贴选中块跟随已选外观', async () => {
-      await ip.locator('#design label', { hasText: 'TesseraUI' }).click();
+    await check('返回 TesseraUI，三风格 API 与拼贴选中块保持兼容', async () => {
+      await ip.getByRole('banner').getByRole('link', { name: 'TesseraUI', exact: true }).click();
+      await ip.waitForURL((url) => url.pathname.endsWith('/demo/index.html'));
+      await ip.locator('#shape input:checked').waitFor({ state: 'attached' });
+      // Keep the original palette/default-shape checks for TS components. They
+      // use the API, because the public Liquid/Fusion controls navigate away.
+      for (const [design, shape, accent] of [['liquid', 'round', '#0066CC'], ['fusion', 'flow', '#0F6B63'], ['tessera', undefined, '#0F6B63']]) {
+        await ip.evaluate(async (design) => {
+          const { default: T } = await import('/platforms/web/dist/tessera.js');
+          T.setDesign(design, { force: true, material: 'glass' });
+        }, design);
+        await ip.waitForFunction((design) => (document.documentElement.dataset.design || 'tessera') === design, design);
+        assert.deepEqual(await rootState(), { design: design === 'tessera' ? undefined : design, shape, material: 'glass', accent });
+      }
       await ip.waitForFunction(() => !document.documentElement.dataset.design);
       assert.deepEqual(await rootState(), { design: undefined, shape: undefined, material: 'glass', accent: '#0F6B63' });
       await ip.waitForFunction(() => {
@@ -823,9 +851,13 @@ async function check(name, fn) {
     });
     await check('LiquidUI 组件展示页渲染 Vue 控件，结合版改用 Tessera 色', async () => {
       await ip.goto(`${BASE}/demo/liquid.html?design=fusion&force`);
-      await ip.locator('.lg-switch').first().waitFor({ timeout: 8000 });
+      await ip.getByRole('searchbox', { name: '搜索灵感', exact: true }).waitFor({ timeout: 8000 });
+      assert.equal(await ip.locator('.fusion-study').count(), 6);
       // 按钮颜色有过渡，等它落定
-      await ip.waitForFunction(() => getComputedStyle(document.querySelector('.lg-button[data-variant="filled"]')).backgroundColor === 'rgb(15, 107, 99)', null, { timeout: 4000 });
+      await ip.waitForFunction(() => getComputedStyle(document.querySelector('.fusion-hero-actions .lg-button[data-variant="filled"]')).backgroundColor === 'rgb(15, 107, 99)', null, { timeout: 4000 });
+      await ip.getByRole('radiogroup', { name: '风格', exact: true }).getByRole('radio', { name: 'LiquidUI', exact: true }).click();
+      await ip.getByRole('switch', { name: 'Wi-Fi', exact: true }).waitFor();
+      assert.equal(await ip.getByRole('switch', { name: 'Wi-Fi', exact: true }).getAttribute('aria-checked'), 'true');
     });
     await check('LiquidUI 分段指示器拖动后落在选中项，窄屏菜单保持在视口内', async () => {
       await ip.setViewportSize({ width: 320, height: 720 });
@@ -838,8 +870,9 @@ async function check(name, fn) {
       await ip.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
       await ip.mouse.up();
       await ip.waitForFunction(() => {
-        const selected = document.querySelector('.lg-segmented [role="radio"][aria-checked="true"]');
-        const lens = document.querySelector('.lg-segmented .lg-tab-lens');
+        const range = document.querySelector('[role="radiogroup"][aria-label="范围"]');
+        const selected = range.querySelector('[role="radio"][aria-checked="true"]');
+        const lens = range.querySelector('.lg-tab-lens');
         const a = selected.getBoundingClientRect(), b = lens.getBoundingClientRect();
         return selected.textContent === '月' && Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < 1;
       }, null, { timeout: 4000 });
@@ -861,16 +894,29 @@ async function check(name, fn) {
       assert.equal(await ip.locator('.glass-stage [data-drawn]').count(), 0);
       await material.selectOption('liquid-glass');
       await closeSettings();
+      // The new header is a layout around native LiquidUI controls. Mount an
+      // explicit legacy surface to retain the two-bundle SVG-id integration
+      // check without pretending that header still contains a TS glass pane.
+      await ip.evaluate(() => {
+        const surface = document.createElement('div');
+        surface.id = 'legacy-liquid-surface';
+        surface.dataset.liquidGlass = 'clear';
+        surface.setAttribute('aria-hidden', 'true');
+        surface.style.cssText = 'position:fixed;top:8px;left:8px;width:180px;height:44px;border-radius:22px;pointer-events:none';
+        document.body.append(surface);
+      });
       await ip.waitForFunction(() => {
         const bar = document.querySelector('.glass-stage > .glass-stage-navigation > .lg-tab-bar-glass');
         const backdrop = document.querySelector('.glass-stage-backdrop');
-        const header = document.querySelector('header > .ts-liquid-pane');
+        const legacy = document.querySelector('#legacy-liquid-surface > .ts-liquid-pane');
         return bar?.hasAttribute('data-rim') && backdrop?.naturalWidth
           && (bar.dataset.drawn === 'whole' || getComputedStyle(backdrop).filter.includes('#glisse-lens-'))
-          && header?.style.getPropertyValue('--lg-filter').includes('#glisse-backdrop-');
+          && legacy?.style.getPropertyValue('--lg-filter').includes('#glisse-backdrop-');
       }, null, { timeout: 8000 });
       const ids = await ip.locator('filter[id^="glisse-"]').evaluateAll((filters) => filters.map((filter) => filter.id));
+      assert.ok(ids.length > 0, '两种材质实现必须实际创建滤镜');
       assert.equal(ids.length, new Set(ids).size, ids.join(', '));
+      await ip.locator('#legacy-liquid-surface').evaluate((surface) => surface.remove());
       const search = ip.getByRole('tab', { name: '搜索' });
       await search.click();
       assert.equal(await search.getAttribute('aria-selected'), 'true');
